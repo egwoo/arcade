@@ -393,6 +393,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame);}
 loadLevel(0);requestAnimationFrame(frame);
 </script><!-- PAUSE -->
+<script>try{if(window.self===window.top)document.documentElement.classList.add('arc')}catch(e){}</script>
 <style>
 #pz{position:fixed;z-index:50;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,16,51,.55);color:#fff;font:900 15px system-ui,-apple-system,sans-serif;letter-spacing:-1px;display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
 #pzo{position:fixed;inset:0;z-index:60;background:rgba(12,8,36,.78);display:none;flex-direction:column;align-items:center;justify-content:space-around;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -403,11 +404,12 @@ loadLevel(0);requestAnimationFrame(frame);
 .pzs{font-weight:700;font-size:15px;opacity:.75}
 .pzb{font:800 20px system-ui,-apple-system,sans-serif;min-width:200px;padding:14px 30px;border-radius:999px;border:3px solid #fff;background:#fff;color:#1b1036;touch-action:none}
 .pzb.alt{background:transparent;color:#fff}
+.pzx{display:none}html.arc .pzx{display:block}
 </style>
 <button id="pz" aria-label="Pause">❚❚</button>
 <div id="pzo" role="dialog" aria-label="Paused">
-  <div class="pzh top"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button></div>
-  <div class="pzh"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button></div>
+  <div class="pzh top"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button><button class="pzb alt pzx" data-a="x">🏠 Exit to menu</button></div>
+  <div class="pzh"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button><button class="pzb alt pzx" data-a="x">🏠 Exit to menu</button></div>
 </div>
 <script>
 {
@@ -422,7 +424,7 @@ loadLevel(0);requestAnimationFrame(frame);
   ov.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation();
     const a = e.target.closest('[data-a]'); if (!a) return;
-    if (a.dataset.a === 'r') resume(); else location.reload();
+    if (a.dataset.a === 'r') resume(); else if (a.dataset.a === 'x') location.href = './'; else location.reload();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 }
