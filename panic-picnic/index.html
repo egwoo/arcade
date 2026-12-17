@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="apple-touch-icon" href="art/frank.png">
+<link rel="icon" href="art/frank.png">
+<title>Panic Picnic! • Arcade</title>
+<meta name="description" content="A mad dash through tiny games. Play solo or face a friend across one phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#52d2ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" as="font" href="fonts/titan.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="fonts/lilita.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="fonts/fredoka.woff2" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Titan;src:url(fonts/titan.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Lilita;src:url(fonts/lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;overscroll-behavior:none;background:#52d2ee}
+canvas,nav{position:absolute;inset:0;width:100%;height:100%;display:block}
+nav{pointer-events:none}
+nav button{position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border:0;color:transparent;outline:none;font-size:0;padding:0;border-radius:24px}
+nav button:focus-visible{outline:4px dashed white;outline-offset:2px;box-shadow:0 0 0 6px #251837}
+#safe{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
+#intro{position:absolute;top:44%;width:100%;text-align:center;color:#291734;font:32px Titan,system-ui;pointer-events:none}
+#message{position:fixed;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+<canvas aria-label="Panic Picnic game"></canvas>
+<nav aria-label="Game controls"></nav>
+<div id="safe"></div>
+<div id="intro">PANIC PICNIC!</div>
+<div id="message" role="status" aria-live="polite"></div>
+<noscript>This game needs JavaScript.</noscript>
+<script src="ink.js?v=1"></script>
+<script src="band.js?v=1"></script>
+<script src="games.js?v=1"></script>
+<script src="picnic.js?v=1"></script>
+</body>
+</html>
