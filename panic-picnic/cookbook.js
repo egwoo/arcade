@@ -6,7 +6,7 @@ const specialGames=[
   {factory:frogFeast,weird:true}, {factory:dogDash,weird:true},
   {factory:snowBrawl,fun:true}, {factory:baoBash,fun:true},
   ...[paintDuel,playChicken,puffVolley,toadCode,drumBattle,sugarSpin].map(factory=>({factory,fun:true})),
-  ...[cowBeam,planetPool].map(factory=>({factory,tv:true}))
+  ...[cowBeam,planetPool,hotRodents,tapeSwap,foodBall,dustStorm,lobsterLeague,closeUp].map(factory=>({factory,tv:true}))
 ].map(({factory,weird=false,fun=false,tv=false})=>({...factory(),factory,weird,fun,tv}));
 function packFor(g){return g.tv?'tv':g.fun?'fun':g.weird?'weird':'classic'}
 function gameList(id){

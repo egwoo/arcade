@@ -5,7 +5,7 @@ const version=new URL(self.location.href).searchParams.get('v');
 const prefix='arcade-panic-picnic-';
 const name=prefix+version;
 const root=self.registration.scope;
-const scripts=['ink','band','games','seconds','showdowns','weird','table','arena','midnight','encore','midway','funhouse','oddball','sideshow','studio','sports','cookbook','picnic'];
+const scripts=['ink','band','games','seconds','showdowns','weird','table','arena','midnight','encore','midway','funhouse','oddball','sideshow','studio','sports','afterdark','variety','cookbook','picnic'];
 const files=['./','manifest.webmanifest','art/frank.png',
   'fonts/titan.woff2','fonts/lilita.woff2','fonts/fredoka.woff2',
   ...scripts.map(s=>s+'.js?v='+version)].map(src=>new URL(src,root).href);

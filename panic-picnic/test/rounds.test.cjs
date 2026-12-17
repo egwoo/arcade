@@ -243,6 +243,11 @@ function move(game, g) {
       }
       if (g.phase === 1) return swipe([[0, -52], [0, 80]]);
       return press(g.cast.find(o => o.saved < 0).x, 70);
+    case 'vamp': return press(-160 + g.gap * (g.bad + .5), 61);
+    case 'wires': {
+      const o = g.ports.find(p => !p.fixed);
+      return swipe([[-119, o.left], [119, o.right]]);
+    }
     default: throw new Error('Missing input sequence for ' + game.id);
   }
 }
@@ -600,11 +605,11 @@ test('each challenge has a unique id, a practice sticker and exactly one home pa
   assert.equal(mixes.classic.list.length, 22);
   assert.equal(mixes.weird.list.length, 26);
   assert.equal(mixes.fun.list.length, 24);
-  assert.equal(mixes.tv.list.length, 11);
+  assert.equal(mixes.tv.list.length, 19);
   assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
   assert.equal(collection.length, games.length + specialGames.length);
   assert.equal(games.filter(g => g.boss).length, 7);
-  assert.equal(specialGames.length, 18);
+  assert.equal(specialGames.length, 24);
   for (const g of collection) {
     assert.equal(typeof stickerArt[g.id], 'function', g.name);
     assert.ok(api.packs[api.packFor(g)].includes(g));
@@ -1006,4 +1011,95 @@ test('Waddle Rescue buffers the next turn and reaches the nest with three swipes
   drag(api.game,g,[[0,0],[0,-85*g.dy]]);
   api.until(()=>g.result!==null);
   assert.equal(g.result,true);assert.equal(g.turns,3);
+});
+
+test('Hot Rodents rewards a clean race over holding the throttle at both ends of the speed range', () => {
+  for (const heat of [0,1]) {
+    const api=tableFixture('race'),game=api.game, [a,b]=api.board;
+    game.heat=heat;
+    const keys=[];
+    game.input(b,'down');
+    for(let j=0;j<640&&api.state.phase==='active';j++){
+      const distance=game.drivers[0].d%(236+107*Math.PI);
+      keys.push(distance<151||distance>236+107*Math.PI-43);
+      // Allow 300 ms for a player to react to each instruction.
+      if(keys.length>18)game.input(a,keys.shift()?'down':'up');
+      api.update(1/60);
+    }
+    api.expectPoint(0);
+    assert.ok(game.drivers[0].spin<0);
+    assert.ok(game.drivers[1].spin>0);
+  }
+});
+
+test('Mix Tape swaps the two compositions and ignores answers before the reveal ends', () => {
+  const api=tableFixture('tape'),game=api.game;
+  const note=(i,n)=>tap(game,api.board[i],(n-1)*105,i?-209:209);
+  for(let i=0;i<2;i++)for(const j of [i,2,1-i])note(i,j);
+  api.until(()=>game.phase===1);
+  note(0,1);
+  assert.equal(game.players[0].n,0);
+  api.until(()=>game.phase===2);
+  note(1,1);
+  for(const n of [1,2,0])note(0,n);
+  api.expectPoint(0);
+});
+
+test('both Fruitball teams can intercept and score without a second point on the rebound', () => {
+  for (const i of [0,1]){
+    const api=tableFixture('foos'), game=api.game;
+    for(let j=0;j<780&&api.state.phase==='active';j++){
+      game.input(api.board[i],j?'move':'down',game.ball.x-8,i?-196:196);
+      api.update(1/60);
+    }
+    assert.ok(game.hits>0);
+    api.expectPoint(i);
+    assert.equal(api.state.points[i],1);
+  }
+});
+
+test('Dust Up lets either fan clear its own side while the other stays still', () => {
+  for(let i=0;i<2;i++){
+    const api=tableFixture('dust'),game=api.game;
+    for(let j=0;j<440&&api.state.phase==='active';j++){
+      game.input(api.board[i],j?'move':'down',123*Math.sin(.035*j),i?-138:138);
+      api.update(1/60);
+    }
+    api.expectPoint(i);
+    assert.ok(game.count(i)<game.count(1-i));
+  }
+});
+
+test('Rock Paper Lobster respects last picks and every combination of the three moves', () => {
+  for(let x=0;x<3;x++)for(let y=0;y<3;y++){
+    const api=tableFixture('lobster'),game=api.game;
+    tap(game,api.board[0],104,195);
+    tap(game,api.board[0],(x-1)*104,195);
+    tap(game,api.board[1],(y-1)*104,-195);
+    api.until(()=>game.reveal);
+    tap(game,api.board[1],(y?0:104),-195);
+    api.expectPoint(x===y?-1:(x+2)%3===y?0:1);
+  }
+});
+
+test('Extreme Close-Up samples three distinct clues and scores wrong and simultaneous answers', () => {
+  for (const correct of [true,false]){
+    const api=tableFixture('zoom'),game=api.game;
+    assert.equal(new Set(game.choices).size,3);
+    for(const id of game.choices)assert.equal(typeof api.stickerArt[id],'function');
+    const x=(game.correct-1)*105;
+    tap(game,api.board[0],correct?x:((game.correct+1)%3-1)*105,205);
+    if(correct)tap(game,api.board[1],x,-205);
+    api.expectPoint(correct?-1:1);
+  }
+});
+
+test('a fast Trunk Show wobble cannot auto-clear while the wheel is untouched', () => {
+  const api=fixture();
+  for(const level of [0,6,10]){
+    api.play('circus',level);
+    for(const board of api.board)board.rate=2.5899;
+    api.until(()=>api.state.phase==='result');
+    for(const board of api.board)assert.equal(board.result,false);
+  }
 });

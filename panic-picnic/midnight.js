@@ -461,7 +461,7 @@ addWeird({
   scene:'cabaret',colors:['#6a469f','#e885bc'],seconds:3.7,yes:'WHEELY GOOD!',no:'TIMBER!',
   judge:(a,b)=>round(a.wobble)-round(b.wobble),
   init(g){
-    g.dir=g.rand()<.5?-1:1;g.x=0;g.top=0;g.lean=0;g.risk=0;g.wobble=0;g.go=.67;
+    g.dir=g.rand()<.5?-1:1;g.x=0;g.top=0;g.lean=0;g.risk=0;g.wobble=0;g.go=.67;g.steered=false;
     g.rate=2.37+g.rand()*.22;g.duration=3.68
   },
   update(g,dt){
@@ -471,10 +471,18 @@ addWeird({
     g.wobble+=abs(g.lean)*dt;
     g.risk=clamp(g.risk+dt*(abs(g.lean)>62?1:-1.5),0,.54);
     if(g.risk>=.54){g.finish(false);band.sound('trumpet')}
-    else if(g.t>=g.duration-.001){g.finish(true);g.burst(g.top,-44);band.sound('fanfare')}
+    else if(g.t>=g.duration-.001){
+      // A fast wobble can return to center before the fall threshold.
+      // Surviving the clock only counts if the player actually steered.
+      g.finish(g.steered);
+      if(g.steered){g.burst(g.top,-44);band.sound('fanfare')}
+    }
   },
   input(g,e,x){
-    if(isDown(e)||e==='move'){g.x=clamp(x,-106,106);g.lean=g.top-g.x}
+    if(isDown(e)||e==='move'){
+      g.x=clamp(x,-106,106);g.lean=g.top-g.x;
+      if(abs(g.x)>8)g.steered=true
+    }
   },
   draw(g){
     const t=g.t+g.after,z=g.result===false?clamp(g.after*2.4):0;

@@ -10,12 +10,18 @@ For a quick first match, lay the phone flat in portrait and sit at opposite ends
 - [Up to 11](https://egwoo.github.io/arcade/panic-picnic/?mix=eleven) is an eleven-round score attack. Each round brings a new speed, with bosses on rounds 4, 8 and 11. Solo players get all eleven chances. In two-player mode the higher score wins, with a tiebreaker if needed.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
 - The level rises after every four solo rounds or three duel rounds. Later on, an occasional **Turbo** or **Breather** changes the pace for both players together. The timer shows the seconds you have left. Shared boards change with the level too, from a faster egg to a shrinking dumpling ring.
-- **Practice** lets you pick any of the 83 challenges for a short duel. You can also try the 58 microgames and 7 bosses alone. Collect a star for each one you clear.
+- **Practice** lets you pick any of the 91 challenges for a short duel. You can also try the 60 microgames and 7 bosses alone. Collect a star for each one you clear.
 
-Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across 18 boards.
+Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across 24 boards.
 
 - In [Cowspiracy](https://egwoo.github.io/arcade/panic-picnic/?table=beam), slide to line up a cow, then lift to beam it up. Catch a pig for two points. First to three wins the round.
 - In [Planet Pool](https://egwoo.github.io/arcade/panic-picnic/?table=pool), flick anywhere on your end to launch your planet. The black hole changes sides after you sink a shot. First to two wins.
+- In [Hot Rodents](https://egwoo.github.io/arcade/panic-picnic/?table=race), hold to accelerate and lift on red before a bend.
+- In [Mix Tape](https://egwoo.github.io/arcade/panic-picnic/?table=tape), tap a short tune for your opponent. Memorize theirs and play it back first.
+- In [Fruitball](https://egwoo.github.io/arcade/panic-picnic/?table=foos), slide your whole pineapple team to kick the pea. Lift for a harder shot.
+- In [Dust Up](https://egwoo.github.io/arcade/panic-picnic/?table=dust), steer a fan behind the dust bunnies to blow them across the line. Fewer on your half wins.
+- In [Rock Paper Lobster](https://egwoo.github.io/arcade/panic-picnic/?table=lobster), put in your secret vote before the bell. Lobster cuts paper, paper wraps rock and rock crushes lobster.
+- In [Extreme Close-Up](https://egwoo.github.io/arcade/panic-picnic/?table=zoom), tap the matching sticker. You have one guess.
 - In [Snow Brawl](https://egwoo.github.io/arcade/panic-picnic/?table=snow), slide to dodge, then lift to throw. Snowballs can collide. Two hits melt your opponent.
 - In [Bao Bash](https://egwoo.github.io/arcade/panic-picnic/?table=bao), swipe to ram the other dumpling off the steamer. Watch out for the shrinking rim.
 - [Spray Day](https://egwoo.github.io/arcade/panic-picnic/?table=paint) is a tug of war over five stars. Hold a lane to paint it, then slide over and steal a different one.

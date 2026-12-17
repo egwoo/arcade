@@ -548,6 +548,30 @@ const band=(()=>{
       case 'putt':hiss(t,.036,.162,2211);note(451,117,.062,.198,bell);break;
       case 'wormhole':
         note(793,53,.4,.133,'sine');note(394,114,.231,.134,'triangle');run([84,79,72,67],.044,bell,.104);break;
+      case 'skid':note(956,361,.28,.081,'triangle');hiss(t,.26,.123,3671);note(1145,601,.168,.052,'sine',.042);break;
+      case 'reed':case 'keys':{
+        const f=hz([62,66,69][v]+(id==='reed'?0:12));
+        note(f*.98,f,.167,.164,id==='reed'?brass:bell);
+        note(f*2,f*2.01,.09,.052,'sine',.022);break
+      }
+      case 'rewind':
+        for(let j=0;j<13;j++)note(482+j*56,324+j*53,.04,.092,'triangle',j*.029);
+        hiss(t,.296,.095,4573);break;
+      case 'kickTap':note(316+v*34,153,.058,.125);hiss(t,.039,.129,1363);break;
+      case 'dryer':hiss(t,.262,.157,1470);note(131,283,.182,.092,'triangle');break;
+      case 'gong':
+        [156,233,378,539,853].forEach((f,j)=>note(f,f*.997,.53-j*.066,.158-j*.024,'sine'));
+        hiss(t,.148,.086,3390);break;
+      case 'buzzer':note(237,231,.097,.15,brass);note(346,346,.104,.101,'triangle');break;
+      case 'batWings':
+        for(let i=0;i<4;i++){hiss(t+i*.089,.069,.122,1671);note(344+i*64,467+i*63,.062,.115,bell,i*.089)}break;
+      case 'plugIn':note(165,72,.073,.26);run([71+v*2,78+v*2],.053,bell,.095);break;
+      case 'woof':
+        for(let j=0;j<2;j++){
+          const f=j?183:236;
+          note(f*.84,f*1.25,.054,.165,brass,j*.195);note(f*1.24,f*.62,.106,.183,brass,j*.195+.044);
+          hiss(t+j*.196,.104,.11,1214)
+        }break;
       case 'channel':
         hiss(t,.087,.23,6214);note(1290,282,.056,.121,'sine');run([67,79,83,88],.058,bell,.091);break;
       case 'fwoop':
