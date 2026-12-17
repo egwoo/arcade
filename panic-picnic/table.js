@@ -33,22 +33,33 @@ function nextTable(pool=specialGames){
   return tableDeck.pop().factory()
 }
 function openTable(game=null){
+  if(game)tablePage=tablePack(game);
   tableTour=true;series=[0,0];mode='duel';picked=game;duelGoal=game?3:5;go('ready')
 }
-let tableReturn='menu';
+let tableReturn='menu',tablePage='fun';
+function tablePack(game){return game.fun?'fun':'picnic'}
 function tableMenu(){
   const wide=landscape,{h,bg,full,up}=menuStage(wide);
-  const all=specialGames.slice().sort((a,b)=>Number(b.fun)-Number(a.fun)||Number(b.weird)-Number(a.weird));
-  place(0,-up);park(clock,bg,full,h*.614+up,true);pop();
+  const all=specialGames.filter(game=>tablePack(game)===tablePage).sort((a,b)=>Number(b.weird)-Number(a.weird));
+  place(0,-up);park(clock,bg,full,h*.614+up,tablePage);pop();
   smallButton('back',tableReturn==='menu'?'Back to title':'Back to practice',wide?-345:-161,38,backIcon,()=>go(tableReturn));
   const x=wide?-214:0;
-  shout('TABLE GAMES',x,wide?h*.322:68,wide?34:36,GOLD,wide?281:275,-.05);
-  txt('Two players • One board',x,wide?h*.454:124,18,MILK,'Fredoka',275,4);
+  shout('TABLE GAMES',x,wide?h*.282:50,wide?34:36,GOLD,wide?281:270,-.05);
+  txt('Two players • One board',x,wide?h*.395:91,18,MILK,'Fredoka',275,4);
+  const pages=['fun','picnic'],span=(wide?290:349)/pages.length;
+  pages.forEach((id,j)=>{
+    const tx=x+(j-(pages.length-1)*.5)*span,y=wide?h*.535:139;
+    const label=id==='picnic'?'PICNIC':mixes[id].title;
+    control('tab-'+id,'Show '+label+' boards',tx,y,span-2,45,()=>{tablePage=id;band.sound('whoosh')});
+    box(tx,y+3,span-7,40,20,INK,3);
+    box(tx,y,span-7,40,20,tablePage===id?GOLD:MILK,3);
+    txt(label,tx,y,16,INK,'Titan',span-17)
+  });
   const cols=2,rows=Math.ceil(all.length/cols);
-  const gap=wide?min(95,(h-28)/rows):min(127,(h-288)/rows);
+  const gap=wide?min(95,(h-28)/rows):min(132,(h-298)/rows);
   const bw=wide?189:162,bh=min(gap-12,wide?77:109);
   all.forEach((game,j)=>{
-    const x=(wide?157:0)+(j%cols-.5)*(bw+13),y=h*.5+(floor(j/cols)-(rows-1)*.5)*gap;
+    const x=(wide?157:0)+(j%cols-.5)*(bw+13),y=h*.5+(wide?0:27)+(floor(j/cols)-(rows-1)*.5)*gap;
     const key='table-'+game.id,pressed=heldButton===key;
     control(key,game.name,x,y,bw,bh,()=>openTable(game));
     place(x,y+(pressed?3:0));
@@ -63,7 +74,7 @@ function tableMenu(){
     if(prefs.cleared.includes(game.id))star(bw/2-6,-bh/2+6,13,GOLD,5,.53,2.8);
     pop()
   });
-  pill('table-shuffle','SHUFFLE ALL',x,wide?h*.664:h-76,wide?244:290,60,GOLD,()=>openTable(),23);
+  pill('table-shuffle','SHUFFLE ALL',x,wide?h*.755:h-66,wide?244:290,60,GOLD,()=>openTable(),23);
   pop()
 }
 function renderField(game){

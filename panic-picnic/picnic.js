@@ -213,7 +213,7 @@ function menu(){
   pill('solo','1 PLAYER',0,y,312,68,GOLD,()=>start('solo'),31,soloIcon);
   pill('duel','2 PLAYERS',0,y+gap,312,68,MINT,makeReady,31,duoIcon);
   pill('practice','PRACTICE',-85,y+gap*1.91,146,49,MILK,()=>{pagePack=practicePack();go('practice')},17);
-  pill('tables','TABLE GAMES',77,y+gap*1.91,164,49,'#ffb7e4',()=>{tableReturn='menu';go('tables')},17);
+  pill('tables','TABLE GAMES',77,y+gap*1.91,164,49,'#ffb7e4',()=>{tableReturn='menu';tablePage=mix==='classic'||mix==='weird'?'picnic':'fun';go('tables')},17);
   if(personalBest()){
     const bestY=wide?y+gap*2.59:h-25;
     box(0,bestY,138,30,16,INK);crown(-46,bestY+2,.42);txt('BEST  '+personalBest(),9,bestY,18,MILK,'Lilita',90)
@@ -380,7 +380,7 @@ function nextRound(){
   // Keep a phrase going across transitions, even as a shuffle switches packs.
   const songs=mix==='classic'?['rush','bounce']:mix==='weird'?['orbit','bounce','rush']:mix==='fun'?['carnival','orbit','bounce']:['carnival','rush','orbit','bounce'];
   const track=current.boss?'boss':current.shared?'stadium':picked||mode==='practice'?(current.fun?'carnival':current.weird?'orbit':'rush'):songs[set%songs.length];
-  band.play(track,(current.boss?157:track==='orbit'?135:139)+min(6,speed)*8+max(0,speed-6)*3+pulse*6);pointers.clear()
+  band.play(current.id==='bongo'?'':track,(current.boss?157:track==='orbit'?135:139)+min(6,speed)*8+max(0,speed-6)*3+pulse*6);pointers.clear()
 }
 function begin(){
   phase='active';elapsed=playTime=0;band.focus(current.id==='choir'||current.id==='song');band.sound(current.field?'whistle':current.id==='choir'?'click':'go');announce(current.call+' '+current.hint);

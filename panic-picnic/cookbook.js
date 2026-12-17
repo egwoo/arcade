@@ -4,7 +4,8 @@ const specialGames=[
   {factory:pieFight}, {factory:noodleTug}, {factory:eggHockey,weird:true}, {factory:shootout,weird:true},
   {factory:quickDraw,weird:true}, {factory:waffleCurl,weird:true},
   {factory:frogFeast,weird:true}, {factory:dogDash,weird:true},
-  {factory:snowBrawl,fun:true}, {factory:baoBash,fun:true}
+  {factory:snowBrawl,fun:true}, {factory:baoBash,fun:true},
+  ...[paintDuel,playChicken,puffVolley,toadCode,drumBattle,sugarSpin].map(factory=>({factory,fun:true}))
 ].map(({factory,weird=false,fun=false})=>({...factory(),factory,weird,fun}));
 function packFor(g){return g.fun?'fun':g.weird?'weird':'classic'}
 function gameList(id){
@@ -68,7 +69,7 @@ function mixPanel(){
   pill('mix-done','BACK',0,height/2-49,198,47,MILK,()=>go('menu'),20);pop()
 }
 const stickerArt={
-  ...weirdStickers,...funStickers,
+  ...weirdStickers,...funStickers,...midwayArt,
   snow(){snowFighter(0,4,.595,-.15,0,0,'mad',false,true)},
   bao(){sumoBun(0,2,.61,-.07,0,1)},
   draw(){cowboyHat(0,5,.486,-.14)},
@@ -122,7 +123,7 @@ function packTabs(x,y,w){
   pop()
 }
 function tablePortal(x,y,w,h){
-  pill('goto-tables','TABLE GAMES',x,y,w,h,MINT,()=>{tableReturn='practice';go('tables')},20,
+  pill('goto-tables','TABLE GAMES',x,y,w,h,MINT,()=>{tableReturn='practice';tablePage=pagePack==='fun'?'fun':'picnic';go('tables')},20,
     x=>{egg(x,0,.385,.1,clock,'shock')})
 }
 function practice(){

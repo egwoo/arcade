@@ -32,7 +32,7 @@ function fixture() {
     openTable, fieldLayout, fieldPoint, nextTable, pace, get prefs() { return prefs },
     get board() { return boards },
     get game() { return current },
-    get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner, speed, pulse } },
+    get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner, speed, pulse, playTime } },
     pick(id) {
       practiceIndex = collection.findIndex(g => g.id === id)
       makeReady(true)
@@ -546,11 +546,11 @@ test('each challenge has a unique id, a practice sticker and exactly one home pa
   const { collection, games, mixes, specialGames, stickerArt } = api;
   assert.equal(mixes.classic.list.length, 22);
   assert.equal(mixes.weird.list.length, 26);
-  assert.equal(mixes.fun.list.length, 10);
+  assert.equal(mixes.fun.list.length, 16);
   assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
   assert.equal(collection.length, games.length + specialGames.length);
   assert.equal(games.filter(g => g.boss).length, 5);
-  assert.equal(specialGames.length, 10);
+  assert.equal(specialGames.length, 16);
   for (const g of collection) {
     assert.equal(typeof stickerArt[g.id], 'function', g.name);
     assert.ok(api.packs[api.packFor(g)].includes(g));
@@ -769,4 +769,93 @@ test('Boss Rush cycles the whole cast, caps the rank and resets on a fresh run',
     assert.equal(api.board[0].rank, Math.min(3, n));
     solve(api);
   }
+});
+
+function tableFixture(id) {
+  const api = fixture();
+  api.pick(id);
+  api.until(() => api.state.phase === 'active');
+  api.at = seconds => api.until(() => api.state.playTime >= seconds);
+  api.expectPoint = side => {
+    api.until(() => api.state.phase === 'result');
+    assert.equal(api.state.roundWin, side, id);
+  };
+  return api;
+}
+
+test('equal spray cancels, and claiming two stars beats holding one lane', () => {
+  const api = tableFixture('paint'), game = api.game, [a,b] = api.board;
+  game.input(a,'down',0);game.input(b,'down',0);
+  api.at(1);
+  assert.equal(game.lanes[2],0);
+  game.input(b,'move',126);api.at(2);
+  game.input(b,'move',61);api.at(3);
+  game.input(b,'cancel',61);api.expectPoint(1);
+});
+
+test('Chicken Out locks one score per player and popping loses to any banked score', () => {
+  for (const bust of [false,true]) {
+    const api = tableFixture('chicken'), game = api.game, [a,b] = api.board;
+    api.at(1.4);tap(game,a);
+    const saved = game.locked[0];
+    api.at(game.red);tap(game,a);
+    assert.equal(game.locked[0],saved);
+    if (!bust) tap(game,b);
+    api.expectPoint(bust ? 0 : 1);
+    assert.equal(game.burst,bust);
+  }
+});
+
+test('Puffball gives each seal a shot and a late swipe misses the landing ring', () => {
+  const api = tableFixture('volley'), game = api.game;
+  const receiver = game.ball.receiver;
+  for (let n = 0; n < 4; n++) {
+    const b = game.ball;
+    game.input(api.board[b.receiver],'down',b.target);
+    api.until(() => game.hits === n+1);
+    assert.equal(game.ball.receiver,(receiver+n+1)%2);
+  }
+  game.input(api.board[receiver],'move',game.ball.target > 0 ? -122 : 122);
+  api.expectPoint(1-receiver);
+});
+
+test('a wrong rune stuns only that wizard, and a simultaneous spell draws', () => {
+  for (const mistake of [true,false]) {
+    const api = tableFixture('hex'), game = api.game;
+    if (mistake) tap(game,api.board[1],((game.code[0]+1)%3-1)*105,-202);
+    for (const j of game.code) {
+      for (const i of [0,1]) tap(game,api.board[i],(j-1)*105,i ? -206 : 206);
+      api.update(.065);
+    }
+    api.expectPoint(mistake ? 0 : -1);
+  }
+});
+
+test('eight accurate beats win and a second tap cannot improve a beat already played', () => {
+  const api = tableFixture('bongo'), game = api.game;
+  for (let n=0;n<8;n++) {
+    const beat=game.first+n*game.beat;
+    api.at(beat-.18);tap(game,api.board[1]);
+    const before=game.players[1].score;
+    api.at(beat);tap(game,api.board[0]);tap(game,api.board[1]);
+    assert.equal(game.players[1].score,before);
+  }
+  api.expectPoint(0);
+  assert.ok(game.players[0].score>=740);
+});
+
+test('the piñata wheel rewards lined-up swings and enforces recovery after a miss', () => {
+  const api=tableFixture('pinata'), game=api.game;
+  const offset=()=>Math.abs(Math.sin(game.angle(api.state.playTime)*2));
+  api.until(()=>offset()>.8);
+  tap(game,api.board[0]);
+  assert.equal(game.players[0].hit,false);
+  api.until(()=>offset()<.15);tap(game,api.board[0]);
+  assert.equal(game.players[0].n,0);
+  for(let n=0;n<3;n++){
+    api.until(()=>offset()<.15&&api.state.playTime>=game.players[1].ready);
+    tap(game,api.board[1]);
+    assert.equal(game.players[1].n,n+1);
+  }
+  api.expectPoint(1);
 });

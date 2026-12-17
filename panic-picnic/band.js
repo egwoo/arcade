@@ -390,6 +390,30 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'spray':hiss(t,.115,.149,4925);note(550+v*45,107+v*59,.086,.087,'triangle');break;
+      case 'rubber':{
+        const f=230+v*21;
+        note(f*.9,f,.071,.092,brass);note(f,f*1.55,.09,.075,'sine',.061);break
+      }
+      case 'henPop':
+        hiss(t,.123,.29,956);note(440,64,.18,.25,'triangle');
+        for(let n=0;n<4;n++)note(780-n*84,390+n*22,.105,.13,brass,.117+.087*n);break;
+      case 'flipper':
+        note(178,88,.104,.23);hiss(t,.036,.18,1504);note(321+v*12,795,.11,.157,'triangle',.024);break;
+      case 'bellyFlop':
+        hiss(t,.286,.316,2090);note(222,71,.18,.25);note(523,155,.21,.145,'sine',.07);break;
+      case 'spell':run([67+v*3,74+v*3],.04,bell,.095);break;
+      case 'hex':note(787,102,.28,.16,brass);hiss(t,.127,.131,3880);note(122,86,.108,.11,brass,.24);break;
+      case 'bongoBeat':{
+        // Count in, then play eight alternating bass and woodblock hits.
+        const f=hz([50,50,55,55,60,62,63,65,67,72][v]);
+        note(186,49,.17,.27);hiss(t,.052,.172,v%2?4094:1598);
+        note(f*1.21,f,.143,.174,bell);note(f*2.06,f*2,.13,.122,'triangle',.015);
+        if(v<9){hiss(t+.112,.024,.072,6520);note(f*1.5,f*1.5,.06,.052,bell,.119)}
+        break
+      }
+      case 'tom':note(v?362:430,v?134:177,.154,.216);hiss(t,.047,.163,2207);break;
+      case 'candy':hiss(t,.09,.214,1822);run([70+v*3,76+v*3,82+v*3],.038,bell,.085);break;
       case 'channel':
         hiss(t,.087,.23,6214);note(1290,282,.056,.121,'sine');run([67,79,83,88],.058,bell,.091);break;
       case 'fwoop':

@@ -2,19 +2,25 @@
 
 [Play on your phone](https://egwoo.github.io/arcade/panic-picnic/) · [Back to the arcade](https://egwoo.github.io/arcade/)
 
-For a quick first match, lay the phone flat in portrait and sit at opposite ends. Choose **Table Games → Pie Fight**. Both players tap **Tap when ready**. When your side says **HIT!**, tap anywhere on your half to send the pie back. Each volley gets faster. First to three wins.
+For a quick first match, lay the phone flat in portrait and sit at opposite ends. Choose **Table Games → Picnic → Pie Fight**. Both players tap **Tap when ready**. When your side says **HIT!**, tap anywhere on your half to send the pie back. Each volley gets faster. First to three wins.
 
 - **1 Player** gives you three hearts. Survive the shuffle as it speeds up. A boss arrives every sixth round and can restore one lost heart.
 - Bosses climb from **Rank 1** to **Rank 4** during a run or rematch series. Later encounters can add targets, shields, extra pairs or longer sequences. Solo Practice always uses Rank 1.
 - Choose [Boss Rush](https://egwoo.github.io/arcade/panic-picnic/?mix=rush) to face the whole lineup back to back. In solo Boss Rush, winning the last fight of a cycle restores one missing heart. Each new run starts at Rank 1.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
 - The level rises after every four solo rounds or three duel rounds. Later on, an occasional **Turbo** or **Breather** changes the pace for both players together. The timer shows the seconds you have left. Shared boards change with the level too, from a faster egg to a shrinking dumpling ring.
-- **Practice** lets you pick any of the 58 challenges for a short duel. You can also try the 43 microgames and 5 bosses alone. Collect a star for each one you clear.
+- **Practice** lets you pick any of the 64 challenges for a short duel. You can also try the 43 microgames and 5 bosses alone. Collect a star for each one you clear.
 
-Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across 10 boards.
+Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across 16 boards.
 
 - In [Snow Brawl](https://egwoo.github.io/arcade/panic-picnic/?table=snow), slide to dodge, then lift to throw. Snowballs can collide. Two hits melt your opponent.
 - In [Bao Bash](https://egwoo.github.io/arcade/panic-picnic/?table=bao), swipe to ram the other dumpling off the steamer. Watch out for the shrinking rim.
+- [Spray Day](https://egwoo.github.io/arcade/panic-picnic/?table=paint) is a tug of war over five stars. Hold a lane to paint it, then slide over and steal a different one.
+- [Chicken Out](https://egwoo.github.io/arcade/panic-picnic/?table=chicken) is a game of nerve. Tap once to bank your score. Last to tap before the balloon pops wins.
+- In [Puffball](https://egwoo.github.io/arcade/panic-picnic/?table=volley), slide your seal under the landing ring. Hit the fish off-center to angle your return.
+- In [Toad Code](https://egwoo.github.io/arcade/panic-picnic/?table=hex), match the symbol with one of three buttons. Finish first to turn your opponent into a toad.
+- In [Bongo Bros](https://egwoo.github.io/arcade/panic-picnic/?table=bongo), tap when your rings meet. Only the first tap counts on each beat.
+- In [Piñata Pop](https://egwoo.github.io/arcade/panic-picnic/?table=pinata), tap when a piñata enters your box. Hit three first.
 - In **Sauce Draw**, tap only on DRAW. Early taps give your opponent the point.
 - In **Waffle Curling**, drag toward the target and lift to lock in your shot. The closest pat of butter wins after both stop moving.
 - In **Tongue Tied**, slide to aim and lift to catch the fly. Eat two flies to win the point.
@@ -23,7 +29,7 @@ Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a w
 
 Use the top button on the title screen to choose All Games, [Funhouse](https://egwoo.github.io/arcade/panic-picnic/?mix=fun), [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original [Classics](https://egwoo.github.io/arcade/panic-picnic/?mix=classic). Each has a separate solo best. Your original best stays with Classics.
 
-**Funhouse** takes you to the fair. Fire Granny through a flaming hoop, scratch a dinosaur’s back, count sheep in a flying pig parade, and rescue a raccoon from The Clawfather. Snow Brawl and Bao Bash join in for two players.
+**Funhouse** takes you to the fair. Fire Granny through a flaming hoop, scratch a dinosaur’s back, count sheep in a flying pig parade, and rescue a raccoon from The Clawfather. Choose the Funhouse tab in Table Games for eight head-to-head challenges.
 
 **Extra Weird** includes 18 new microgames, two bosses and six Table Games. Stretch a giraffe around a black hole to eat Saturn, scan hamsters for a smuggled rubber duck, or sing backup for a shrimp. In Practice, tap a sticker to see the controls and play as many times as you like.
 
