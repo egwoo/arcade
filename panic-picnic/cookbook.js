@@ -3,14 +3,16 @@
 const specialGames=[
   {factory:pieFight}, {factory:noodleTug}, {factory:eggHockey,weird:true}, {factory:shootout,weird:true},
   {factory:quickDraw,weird:true}, {factory:waffleCurl,weird:true},
-  {factory:frogFeast,weird:true}, {factory:dogDash,weird:true}
-].map(({factory,weird=false})=>({...factory(),factory,weird}));
-function gameList(weird){
-  const fromPack=g=>!!g.weird===weird;
+  {factory:frogFeast,weird:true}, {factory:dogDash,weird:true},
+  {factory:snowBrawl,fun:true}, {factory:baoBash,fun:true}
+].map(({factory,weird=false,fun=false})=>({...factory(),factory,weird,fun}));
+function packFor(g){return g.fun?'fun':g.weird?'weird':'classic'}
+function gameList(id){
+  const fromPack=g=>packFor(g)===id;
   return [...games.filter(g=>fromPack(g)&&!g.boss), ...games.filter(g=>fromPack(g)&&g.boss), ...specialGames.filter(fromPack)]
 }
-const packs={classic:gameList(false),weird:gameList(true)};
-const collection=[...packs.classic,...packs.weird];
+const packs={classic:gameList('classic'),weird:gameList('weird'),fun:gameList('fun')};
+const collection=[...packs.classic,...packs.weird,...packs.fun];
 const mixes={
   all:{title:'ALL GAMES',list:collection,best:'bestAll'},
   weird:{title:'EXTRA WEIRD',list:packs.weird,best:'bestWeird'},
@@ -56,6 +58,8 @@ function mixPanel(){
 }
 const stickerArt={
   ...weirdStickers,
+  snow(){snowFighter(0,4,.595,-.15,0,0,'mad',false,true)},
+  bao(){sumoBun(0,2,.61,-.07,0,1)},
   draw(){cowboyHat(0,5,.486,-.14)},
   waffle(){waffle(0,0,.402);butter(1,-2,-.21,.9)},
   frogs(){frog(0,0,.49,.07,0,MINT,false)},

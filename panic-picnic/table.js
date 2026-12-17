@@ -24,7 +24,8 @@ function nextTable(pool=specialGames){
       [tableDeck[j],tableDeck[k]]=[tableDeck[k],tableDeck[j]]
     }
     if(!series.some(Boolean)&&roundNo<=3){
-      const k=tableDeck.findIndex(g=>g.field&&g.id!==lastId);
+      let k=tableDeck.findIndex(g=>g.fun&&g.id!==lastId&&!prefs.cleared.includes(g.id));
+      if(k<0)k=tableDeck.findIndex(g=>g.field&&g.id!==lastId);
       if(k>=0)tableDeck.push(tableDeck.splice(k,1)[0])
     }
     if(tableDeck.at(-1).id===lastId)tableDeck.unshift(tableDeck.pop())
@@ -37,7 +38,7 @@ function openTable(game=null){
 let tableReturn='menu';
 function tableMenu(){
   const wide=landscape,{h,bg,full,up}=menuStage(wide);
-  const all=specialGames.slice().sort((a,b)=>Number(b.weird)-Number(a.weird));
+  const all=specialGames.slice().sort((a,b)=>Number(b.fun)-Number(a.fun)||Number(b.weird)-Number(a.weird));
   place(0,-up);park(clock,bg,full,h*.614+up,true);pop();
   smallButton('back',tableReturn==='menu'?'Back to title':'Back to practice',wide?-345:-161,38,backIcon,()=>go(tableReturn));
   const x=wide?-214:0;
@@ -53,7 +54,7 @@ function tableMenu(){
     place(x,y+(pressed?3:0));
     capsule(0,0,bw,bh,MILK,pressed,18);
     if(wide){
-      place(-62,0,.81,sin(clock*3+j)*.09);printArt(game.id,72,72,stickerArt[game.id]);pop();
+      place(-62,0,min(.81,(bh-6)/68),sin(clock*3+j)*.09);printArt(game.id,72,72,stickerArt[game.id]);pop();
       txt(game.name.toUpperCase(),26,-2,18,INK,'Titan',118)
     }else{
       place(0,-12,min(1,(bh-22)/65),sin(clock*3+j)*.09);printArt(game.id,72,72,stickerArt[game.id]);pop();

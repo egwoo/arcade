@@ -28,7 +28,7 @@ function fixture() {
   vm.runInContext('Math.random = randomSource(493)', sandbox);
   const run = code => vm.runInContext(code, sandbox);
   const api = run(`({
-    games, collection, specialGames, stickerArt, mixes, chooseMix, start, update, togglePause, touch,
+    games, collection, specialGames, stickerArt, mixes, packFor, packs, chooseMix, start, update, togglePause, touch,
     openTable, fieldLayout, fieldPoint, nextTable, get prefs() { return prefs },
     get board() { return boards },
     get game() { return current },
@@ -504,16 +504,17 @@ test('long dogs cannot reverse through themselves, a last-moment turn dodges the
 });
 
 test('each challenge has a unique id, a practice sticker and exactly one home pack', () => {
-  const { collection, games, mixes, specialGames, stickerArt } = fixture();
+  const api = fixture();
+  const { collection, games, mixes, specialGames, stickerArt } = api;
   assert.equal(mixes.classic.list.length, 22);
   assert.equal(mixes.weird.list.length, 26);
   assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
   assert.equal(collection.length, games.length + specialGames.length);
   assert.equal(games.filter(g => g.boss).length, 4);
-  assert.equal(specialGames.length, 8);
+  assert.equal(specialGames.length, 10);
   for (const g of collection) {
     assert.equal(typeof stickerArt[g.id], 'function', g.name);
-    assert.ok(mixes[g.weird ? 'weird' : 'classic'].list.includes(g));
+    assert.ok(api.packs[api.packFor(g)].includes(g));
   }
   assert.match(read('../index.html'), new RegExp('href="panic-picnic/".*' + collection.length + ' tiny games'));
 });
@@ -593,4 +594,51 @@ test('Paper Jamzilla requires two separate pulls, both matching shapes and the r
   assert.equal(a.result, null);
   move(game, a);
   assert.equal(a.result, true);
+});
+
+test('snowballs cancel each other in flight and cannot follow a late dodge', () => {
+  const api = fixture();
+  api.pick('snow');
+  api.until(() => api.state.phase === 'active');
+  const game = api.game, [a, b] = api.board;
+  tap(game, a);
+  tap(game, b);
+  api.until(() => game.balls.length === 0);
+  assert.deepEqual(Array.from(game.players, p => p.health), [2, 2]);
+  for (let i = 0; i < 24; i++) api.update(1 / 60);
+  tap(game, a);
+  game.input(b, 'down', 120, -150);
+  api.until(() => game.balls.length === 0);
+  assert.equal(game.players[1].health, 2);
+  for (const health of [1, 0]) {
+    tap(game, a);
+    api.until(() => game.players[1].health === health);
+    api.update(.07);
+  }
+  assert.equal(api.state.roundWin, 0);
+});
+
+test('Bao Bash transfers momentum, allows a counter and shrinks to settle a stalemate', () => {
+  const api = fixture();
+  api.pick('bao');
+  const bump = i => drag(api.game, api.board[i], [[0, i ? -209 : 209], [0, i ? -95 : 95]]);
+  for (const i of [0, 1]) {
+    api.until(() => api.state.phase === 'active');
+    bump(i);
+    api.until(() => api.game.bump >= 0);
+    assert.ok(Math.abs(api.game.buns[1 - i].vy) > 230);
+    api.until(() => api.state.phase === 'result');
+    assert.equal(api.state.roundWin, i);
+  }
+  api.until(() => api.state.phase === 'active');
+  bump(0);
+  api.until(() => api.game.bump >= 0);
+  bump(1);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, 1);
+  api.until(() => api.state.phase === 'active');
+  bump(0);bump(1);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, -1);
+  assert.ok(api.game.radius < 145);
 });

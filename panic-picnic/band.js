@@ -338,6 +338,18 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'snowThrow':
+        hiss(t,.107,.21,3500);note(311+v*60,818,.16,.095,bell);note(166,448,.139,.14,'triangle');break;
+      case 'snowHit':
+        hiss(t,.16,.37,1071);hiss(t+.036,.16,.22,5521);note(208,53,.15,.32);note(861,354,.16,.1,bell,.083);break;
+      case 'ice':
+        hiss(t,.07,.21,7006);[1799,2069,2271,3312].forEach((f,j)=>note(f,f*.98,.1,.065,'sine',j*.017));break;
+      case 'bao':note(172+v*17,420,.105,.192,brass);note(99,63,.115,.23,'sine',.022);hiss(t,.068,.15,868);break;
+      case 'gong':
+        [146,222,316,469,691,992,1334].forEach((f,j)=>note(f*1.061,f,.4,.15/(1+j*.58),'sine'));
+        note(207,61,.145,.32);hiss(t,.036,.23,2940);break;
+      case 'broth':
+        hiss(t,.26,.28,1421);for(let j=0;j<6;j++)note(112+j*48,421+j*97,.087,.137,'sine',j*.049);break;
       case 'scanner':{
         const f=330+v*128;note(f*.67,f,.068,.112,bell);hiss(t,.043,.071,3700);break
       }

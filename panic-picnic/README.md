@@ -6,10 +6,12 @@ For a quick first match, lay the phone flat in portrait and sit at opposite ends
 
 - **1 Player** gives you three hearts. Survive the shuffle as it speeds up. A boss arrives every sixth round and can restore one lost heart.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
-- **Practice** lets you pick any of the 48 challenges for a short duel. You can also try the 36 microgames and four bosses alone. Collect a star for each one you clear.
+- **Practice** lets you pick any of the 50 challenges for a short duel. You can also try the 36 microgames and four bosses alone. Collect a star for each one you clear.
 
-Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across eight boards.
+Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across ten boards.
 
+- In [Snow Brawl](https://egwoo.github.io/arcade/panic-picnic/?table=snow), slide to dodge, then lift to throw. Snowballs can collide. Two hits melt your opponent.
+- In [Bao Bash](https://egwoo.github.io/arcade/panic-picnic/?table=bao), swipe to ram the other dumpling off the steamer. Watch out for the shrinking rim.
 - In **Sauce Draw**, tap only on DRAW. Early taps give your opponent the point.
 - In **Waffle Curling**, drag toward the target and lift to lock in your shot. The closest pat of butter wins after both stop moving.
 - In **Tongue Tied**, slide to aim and lift to catch the fly. Eat two flies to win the point.
