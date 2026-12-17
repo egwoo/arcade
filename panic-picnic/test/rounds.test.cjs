@@ -29,10 +29,10 @@ function fixture() {
   const run = code => vm.runInContext(code, sandbox);
   const api = run(`({
     games, collection, specialGames, stickerArt, mixes, packFor, packs, chooseMix, start, update, togglePause, touch,
-    openTable, fieldLayout, fieldPoint, nextTable, get prefs() { return prefs },
+    openTable, fieldLayout, fieldPoint, nextTable, pace, get prefs() { return prefs },
     get board() { return boards },
     get game() { return current },
-    get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner } },
+    get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner, speed, pulse } },
     pick(id) {
       practiceIndex = collection.findIndex(g => g.id === id)
       makeReady(true)
@@ -167,7 +167,7 @@ function solve(api) {
 
 test('every individual game is winnable at every speed and equal play draws', () => {
   const api = fixture();
-  for (let level = 0; level <= 6; level++) {
+  for (let level = 0; level <= 10; level++) {
     for (const game of api.games) {
       api.play(game.id, level);
       const [a, b] = api.board;
@@ -641,4 +641,46 @@ test('Bao Bash transfers momentum, allows a counter and shrinks to settle a stal
   api.until(() => api.state.phase === 'result');
   assert.equal(api.state.roundWin, -1);
   assert.ok(api.game.radius < 145);
+});
+
+test('the early pace stays familiar, later play mixes small tempo changes with a rising level', () => {
+  const api = fixture(), pulses = [];
+  api.start('solo');
+  for (let n = 1; n <= 44; n++) {
+    api.until(() => api.state.phase === 'active');
+    const { speed, pulse } = api.state;
+    assert.equal(speed, Math.min(10, Math.floor((n - 1) / 4)));
+    if (n <= 4) assert.equal(api.pace(), 1);
+    if (api.game.boss) assert.equal(pulse, 0);
+    else {
+      const base = 1 + Math.min(speed, 6) * .114 + Math.max(0, speed - 6) * .03;
+      assert.ok(Math.abs(api.pace() - base * (1 + .065 * pulse)) < .0001);
+      if (speed) pulses.push(pulse);
+    }
+    solve(api);
+  }
+  for (let n = 0; n + 5 <= pulses.length; n += 5) {
+    assert.deepEqual(pulses.slice(n, n + 5).sort(), [-1, 0, 0, 0, 1]);
+  }
+  assert.ok(api.pace() > 1.6);
+  api.start('practice');
+  assert.equal(api.pace(), 1);
+  assert.equal(api.state.pulse, 0);
+});
+
+test('Moo Cup trims aiming time after the opening kicks and preserves the save window', () => {
+  const api = fixture();
+  api.pick('kick');
+  for (let n = 1; n <= 5; n++) {
+    api.until(() => api.state.phase === 'active');
+    const game = api.game;
+    if (n <= 3) assert.equal(game.limit, 4.5);
+    else assert.ok(game.limit < 4.5 && game.limit > 4);
+    const k = game.kicker;
+    tap(game, api.board[k], 130, 0);
+    api.update(.2);
+    game.input(api.board[1-k], 'down', 115);
+    api.until(() => api.state.phase === 'result');
+    assert.equal(api.state.roundWin, k);
+  }
 });

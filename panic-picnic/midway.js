@@ -44,13 +44,15 @@ function snowPuff(x,y,age){
   }
 }
 function snowBrawl(){
-  const end=189,limit=8.5;
+  const end=189;
+  let limit=8.5;
   return {
     id:'snow',name:'Snow Brawl',shared:true,field:true,call:'HIT TWICE!',
     hint:'Slide to dodge • Lift to throw',rule:'Dodge and land two snowballs',
     trim:'#4553a2',colors:['#4d8fff','#5de5ee'],resultY:94,
     food(x,y,s,a,t){snowFighter(x,y,s*.85,a,t,0,'mad',false,true)},
     players:[],balls:[],puffs:[],rush:false,
+    tune(k){limit=8.5-k*2.7},
     init(g){
       this.players[g.i]={x:0,seek:0,fire:-1,health:2,hit:-1,held:false,sign:g.i?-1:1}
     },
@@ -66,7 +68,7 @@ function snowBrawl(){
       p.fire=playTime;
       // Aim at the opponent's current position. They can still sidestep or
       // shoot the ball down. Each thrown snowball rolls up more snow.
-      const flight=this.rush?.311:.468;
+      const flight=this.rush?.311:.468-.101*this.heat;
       this.balls.push({i:g.i,age:0,x:p.x,y:p.sign*(end-38),r:11,
         vx:(this.players[1-g.i].x-p.x)/flight,vy:-p.sign*(2*end-38)/flight});
       band.sound('snowThrow',g.i)
@@ -225,8 +227,9 @@ function baoBash(){
     },
     step(dt){
       if(this.freeze>0){this.freeze-=dt;return}
-      if(playTime>=3&&this.radius===145)band.sound('alarm');
-      this.radius=max(22,145-max(0,playTime-3)*21);
+      const shrink=3-1.6*this.heat;
+      if(playTime>shrink&&this.radius===145)band.sound('alarm');
+      this.radius=max(22,145-max(0,playTime-shrink)*(21+12*this.heat));
       const [a,b]=this.buns,n=Math.ceil(dt*210),h=dt/n,k=Math.exp(-4.03*h);
       for(let j=0;j<n;j++){
         for(const o of this.buns){

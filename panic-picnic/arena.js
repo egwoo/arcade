@@ -66,7 +66,7 @@ function quickDraw(){
         if(abs(a-b)<.027){fieldDraw();return}
         const i=a<b?0:1;
         band.sound('splat');finishTable(this.early?1-i:i)
-      }else if(playTime>this.cue+1.68)fieldDraw()
+      }else if(playTime>this.cue+1.68-this.heat*.91)fieldDraw()
     },
     resultText(i){
       if(roundWin!==i)return this.early?'JUMPED!':'SAUCED!';
@@ -145,6 +145,7 @@ function waffleCurl(){
     food(x,y,s,a,t){waffle(x,y,s*.68);butter(x+sin(t*5)*21,y,sin(t*5)*.12,s)},
     stones:[],rolling:false,startTime:0,hit:-1,hitX:0,hitY:0,limit:4.8,
     tx:(Math.random()<.5?-1:1)*(21+Math.random()*43),
+    tune(k){this.limit-=k*2.24;this.tx+=Math.sign(this.tx)*32*k},
     init(g){
       this.stones[g.i]={sign:g.i?-1:1,x:0,y:g.i?-home:home,vx:0,vy:0,turn:0,held:false,locked:false,dx:0,dy:0,power:0}
     },
@@ -284,6 +285,7 @@ function frogFeast(){
     hint:'Slide • Lift to catch flies',trim:'#0b8578',colors:['#53d6fd','#34b768'],
     food(x,y,s,a,t){frog(x,y,s,a,t,MINT);fly(x+51,y-42,.81,t,.32)},
     frogs:[],x:0,from:0,phase:Math.random()*TAU,live:0,limit:8.6,
+    tune(k){this.limit-=k*3.24},
     init(g){this.frogs.push({x:0,count:0,fire:-3,trying:false,latched:false,held:false})},
     input(g,e,x){
       const f=this.frogs[g.i];
@@ -301,7 +303,7 @@ function frogFeast(){
     resultText(i){return i===roundWin?'YUM!':'FLY BYE!'},
     step(){
       if(playTime>=this.live){
-        this.x=sin((playTime-this.live)*2.54+this.phase)*115;
+        this.x=sin((playTime-this.live)*(2.54+.75*this.heat)+this.phase)*115;
         const hits=[];
         for(const [i,f] of this.frogs.entries()){
           if(!f.trying||playTime-f.fire<.104)continue;
@@ -406,6 +408,7 @@ function dogDash(){
       place(x,y,s,a);houndHead(-33,0,1.01,-.16,t,0);houndHead(33,0,1.01,.16,t,1);pop()
     },
     dogs:[],tick:1.17,turns:0,interval:.263,
+    tune(k){this.tick-=.43*k},
     init(g){
       const s=g.i?-1:1;
       this.dogs[g.i]={dir:g.i?2:0,queue:[],anchor:null,steps:[5,6,7].map(y=>({x:offset*s,y:y*s})),hit:false}
@@ -431,7 +434,7 @@ function dogDash(){
     },
     step(){
       if(playTime<this.tick)return;
-      this.turns++;this.interval=max(.149,.264-.0037*this.turns);this.tick+=this.interval;
+      this.turns++;this.interval=max(.132,.264-.079*this.heat-.0037*this.turns);this.tick+=this.interval;
       const next=this.dogs.map(d=>{
         d.dir=d.queue.shift()??d.dir;
         return this.ahead(d,d.dir)

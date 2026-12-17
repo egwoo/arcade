@@ -49,7 +49,8 @@ function tableIntro(game,i,w,h){
   background(i,w,h,game.colors,clock);
   const t=clock;
   for(let j of [-1,1])bolt(j*126,-32+5*sin(t*9),1.45,.37*j);
-  game.food(0,-54,1.14,sin(t*7)*.24,t);
+  game.food(0,-50,1.06,sin(t*7)*.21,t);
+  levelBadge(0,-min(h/2-25,177),levelUp||!!pulse);
   shout(game.role?game.role(i):game.call,0,31,37,GOLD,316,-.055);
   txt(game.tell?game.tell(i):game.hint,0,86,22,INK,'Fredoka',325,4,MILK);
   statusBar(i,w,h)
@@ -142,10 +143,11 @@ function pieFight(){
   return {
     id:'pie',name:'Pie Fight',colors:['#ff95bb','#ec4757'],shared:true,call:'PIE FIGHT!',hint:'Tap when it says HIT!',food:pie,
     q:0,direction:Math.random()<.5?1:-1,pace:1.14,hits:0,strokes:[-9,-9],flash:[-1,-1],
+    tune(k){this.pace+=k*.85},
     init(){},
     hot(i){
       const side=i?1:-1;
-      return this.direction===side&&this.q*side>.23&&playTime>=this.flash[i]
+      return this.direction===side&&this.q*side>.23+this.heat*.085&&playTime>=this.flash[i]
     },
     counter(){return ''+this.hits},
     input(g,e){
@@ -180,6 +182,7 @@ function noodleTug(){
   return {
     id:'noodles',name:'Last Bite',colors:['#ffde75','#ffa247'],shared:true,call:'LAST BITE!',hint:'Tap fast to pull it your way',food:meatball,
     q:0,taps:[0,0],strokes:[-9,-9],lead:0,seconds:3.75,extra:false,
+    tune(k){this.seconds-=k*1.72},
     init(){},hot(){return false},
     counter(){return this.extra?'!':(max(0,this.seconds-playTime)).toFixed(1)},
     input(g,e){

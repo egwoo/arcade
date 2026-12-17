@@ -338,6 +338,10 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'turbo':
+        run([64,67,71,76,83],.038,brass,.076);hiss(t,.25,.12,3846);break;
+      case 'breath':
+        note(846,422,.31,.117,'sine');note(538,302,.26,.105,bell,.12);hiss(t,.29,.048,1156);break;
       case 'snowThrow':
         hiss(t,.107,.21,3500);note(311+v*60,818,.16,.095,bell);note(166,448,.139,.14,'triangle');break;
       case 'snowHit':

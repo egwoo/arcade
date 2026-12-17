@@ -285,9 +285,45 @@ function start(m){
   if(m!=='duel'||!series.some(Boolean))bossNo=mix==='classic'?0:floor(Math.random()*bossCount);
   go('play');nextRound()
 }
+// Eleven audible, visible speed steps. Content can add targets or tighten
+// tolerances through step seven. The last four shorten the clock further.
+// Preserve the original seven levels. After that, add smaller increases
+// so a long run keeps building without crushing the reaction windows.
+const tempos=[1,1.114,1.228,1.342,1.456,1.57,1.684,1.714,1.744,1.774,1.804];
+let pulse=0,pulses=[],levelUp=false;
+function rollPulse(){
+  // Only vary the tempo after the opening stretch. A small shuffled bag
+  // gives both sides the same surprise and guarantees time to recover.
+  if(roundNo===1)pulses=[];
+  if(!speed||current.boss||mode==='practice')return 0;
+  if(!pulses.length){
+    pulses=[1,0,0,-1,0];
+    for(let i=pulses.length-1;i>0;i--){
+      const k=floor(Math.random()*(i+1));[pulses[i],pulses[k]]=[pulses[k],pulses[i]]
+    }
+    if(pulses.at(-1)===pulse&&pulse){
+      const k=pulses.indexOf(0);pulses[k]=pulse;pulses[pulses.length-1]=0
+    }
+  }
+  return pulses.pop()
+}
+function pace(){
+  if(current.boss)return 1+min(6,speed)*.08+max(0,speed-6)*.02;
+  return tempos[speed]*(1+.065*pulse)
+}
+function paceLabel(){return pulse<0?'BREATHER!':pulse>0?'TURBO!':speed===10?'MAX SPEED!':'FASTER!'}
+function levelBadge(x,y,up=false){
+  const maxed=!pulse&&speed===tempos.length-1||pulse>0,w=up?188:104;
+  place(x,y);
+  box(0,2,w,30,15,INK,3);
+  box(0,0,w,28,14,pulse<0?MINT:maxed?'#ff5674':GOLD,3);
+  const text='LV '+(speed+1)+(up?'   '+paceLabel():'');
+  txt(text,6,0,17,maxed?MILK:INK,'Titan',w-38);
+  bolt(17-w*.5,-1,.46,-.17);pop()
+}
 function makeBoard(i,seed){
   const g={
-    i,level:speed,rand:randomSource(seed),t:0,u:0,after:0,result:null,finishedAt:Infinity,
+    i,level:min(6,speed),rand:randomSource(seed),t:0,u:0,after:0,result:null,finishedAt:Infinity,
     caption:'',bits:[],duration:current.seconds,
     finish(ok,label){
       if(this.result!==null)return;
@@ -306,7 +342,8 @@ function makeBoard(i,seed){
 function nextRound(){
   roundNo++;
   const old=speed;
-  speed=mode==='practice'?0:min(6,floor((roundNo-1)/(mode==='duel'?3:4)));
+  speed=mode==='practice'?0:min(tempos.length-1,floor((roundNo-1)/(mode==='duel'?3:4)));
+  levelUp=speed>old;
   const bosses=mixes[mix].list.filter(g=>g.boss);
   const shared=mixes[mix].list.filter(g=>g.shared);
   const bossRound=roundNo%(mode==='duel'?5:6)===0;
@@ -316,16 +353,26 @@ function nextRound(){
   else if(bossRound)current=bosses[bossNo++%bosses.length];
   else if(mode==='duel'&&roundNo%4===3)current=mix==='classic'?shared[duelNo++%shared.length].factory():nextTable(shared);
   else current=drawFromBag();
+  pulse=rollPulse();
+  if(current.shared){
+    current.heat=clamp(speed/(tempos.length-1)+pulse*.065);
+    if(current.tune)current.tune(current.heat)
+  }
   lastId=current.id;matchSeed=Math.random()*4294967296>>>0;
   boards=panes.map((_,i)=>makeBoard(i,matchSeed));
   elapsed=playTime=0;grace=Infinity;roundWin=-1;
-  phase=current.shared?'table':current.boss?'boss':roundNo===1&&mode!=='practice'?'count':speed>old?'faster':'start';
-  if(phase==='table')band.sound(picked&&roundNo>1?'whoosh':'fanfare');else if(phase==='boss')band.sound('alarm');else if(phase==='count')band.sound('ready',0);else if(phase==='faster')band.sound('speed');else band.sound('whoosh');
+  phase=current.shared?'table':current.boss?'boss':roundNo===1&&mode!=='practice'?'count':(levelUp||pulse)?'faster':'start';
+  if(pulse)band.sound(pulse>0?'turbo':'breath');
+  else if(phase==='table')band.sound(picked&&roundNo>1?'whoosh':'fanfare');
+  else if(phase==='boss')band.sound('alarm');
+  else if(phase==='count')band.sound('ready',0);
+  else if(phase==='faster')band.sound('speed');
+  else band.sound('whoosh');
   const set=floor((roundNo-1)/(mode==='duel'?5:6))+(mode==='duel'?series[0]+series[1]:0);
   // Keep a phrase going across transitions, even as a shuffle switches packs.
   const songs=mix==='classic'?['rush','bounce']:mix==='weird'?['orbit','bounce','rush']:['orbit','rush','bounce'];
   const track=current.boss?'boss':current.shared?'stadium':picked||mode==='practice'?(current.weird?'orbit':'rush'):songs[set%songs.length];
-  band.play(track,(current.boss?157:track==='orbit'?135:139)+speed*8);pointers.clear()
+  band.play(track,(current.boss?157:track==='orbit'?135:139)+min(6,speed)*8+max(0,speed-6)*3+pulse*6);pointers.clear()
 }
 function begin(){
   phase='active';elapsed=playTime=0;band.focus(current.id==='choir'||current.id==='song');band.sound(current.field?'whistle':current.id==='choir'?'click':'go');announce(current.call+' '+current.hint);
@@ -370,7 +417,7 @@ function update(dt){
       nextRound()
     }return
   }
-  const rate=1+speed*(current.boss?.08:.114);
+  const rate=pace();
   playTime+=dt;
   if(current.shared){current.step(dt);return}
   for(const g of boards){
@@ -432,6 +479,7 @@ function roundPanel(i,w,h){
     if(current.bossArt)current.bossArt(t);
     else if(current.id==='moo')saucer(0,-46+bob,1.24,sin(t*8)*.16,t);
     else goose(0,-35+bob,.68,sin(t*8)*.07,t);
+    levelBadge(0,-min(half-25,177));
     shout('BOSS!',0,29,46,GOLD,281,-.08);
     box(0,83,235,35,17,INK);txt(current.name.toUpperCase(),0,83,23,MILK,'Titan',214);
     statusBar(i,w,h);return
@@ -446,16 +494,17 @@ function roundPanel(i,w,h){
     }else{
       const fast=phase==='faster',p=clamp(elapsed/(fast?.83:.435));
       const match=duel&&points.includes(duelGoal-1);
-      const label=match?'MATCH POINT':fast?'FASTER!':mode==='practice'?'READY?':'ROUND '+roundNo;
+      const label=match?'MATCH POINT':fast?paceLabel():mode==='practice'?'READY?':'ROUND '+roundNo;
       for(let j=0;j<12;j++){
         const x=((p*404+j*153)%(w+160))-w*.5-80,y=sin(j*18)*115;
         line(x,y,x+24+j*3,y,3+j%3,'#ffffff73')
       }
       place((1-ease(p*4))*-w+clamp((p-.83)/.17)**3*w,6,1,-.062);
       box(0,15,w+16,83,0,INK);
-      box(0,15,w+16,73,0,duel?team[i]:GOLD);
+      box(0,15,w+16,73,0,pulse<0?MINT:pulse>0?'#ff6683':duel?team[i]:GOLD);
       for(let k of [-1,1])for(let j=0;j<3;j++)star(k*(169+j*39),16,11,MILK,5,.55,2,INK,t*3);
       shout(label,0,15,40,MILK,292);
+      if(mode!=='practice')levelBadge(0,82,match&&!!pulse);
       if(fast){bolt(-104,-71,.9,-.45);bolt(104,-71,.9,.48)}
       place(0,-65,1.12+.14*sin(p*PI),.15*sin(t*8));
       dot(0,0,34,MILK,3.4);printArt(current.id,72,72,stickerArt[current.id]);pop();
@@ -475,10 +524,13 @@ function roundPanel(i,w,h){
     shout(g.call||current.call,0,0,size,MILK,min(328,w-(!duel&&h<445?120:37)));pop();
     const bw=min(307,w-56),y=bot;
     txt(g.hint||(duel&&current.duelHint)||current.hint,0,y-9,20,INK,'Fredoka',bw,5,MILK);
-    box(0,y+13,bw,12,6,INK);
-    const len=max(0,(bw-6)*(1-g.u));
-    if(len)box(-(bw-6-len)/2,y+13,len,6,3,g.u>.72?RED:GOLD);
-    spark(-bw/2+len+2,y+13,6+sin(t*24)*1.5)
+    const width=bw-55,left=-bw/2,remaining=max(0,(g.duration-g.t)/pace());
+    box(left+width/2,y+13,width,13,6,INK);
+    const len=max(0,(width-6)*(1-g.u));
+    if(len)box(left+3+len/2,y+13,len,6,3,g.u>.72?RED:GOLD);
+    spark(left+len+2,y+13,6+sin(t*24)*1.5);
+    box(bw/2-23,y+9,47,20,10,INK);
+    txt((Math.ceil(remaining*10)/10).toFixed(1)+'s',bw/2-23,y+8,15,g.u>.72?'#ff9096':MILK,'Lilita',40)
   }else{
     const scale=.81+.19*backOut(clamp(delay*5));
     place(0,top,scale,-.063);shout(g.caption,0,0,35,g.result?GOLD:MILK,320);pop();

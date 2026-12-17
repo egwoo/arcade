@@ -140,6 +140,7 @@ function eggHockey(){
     hint:'Drag your paddle to score',colors:['#24bde2','#59eecc'],trim:'#376fa7',food(x,y,s,a,t){hockeyPuck(x,y,s*1.65,a,t)},
     puck:{x:0,y:0,vx:340*sin(angle),vy:340*cos(angle)*sign,spin:0},pads:[],
     trail:[],goal:76,rad:34,bump:-3,last:0,contacts:0,fast:false,
+    tune(k){this.widen=8-3.91*k;this.serve=.88-.29*k},
     init(g){
       if(!g.i)nextServe=-sign;
       const end=g.i?-1:1;
@@ -160,13 +161,13 @@ function eggHockey(){
       }else band.sound('rail')
     },
     step(dt){
-      if(playTime>8&&!this.fast){this.fast=true;band.sound('speed')}
-      this.goal=76+clamp((playTime-8)/5)*76;
-      this.rad=34-clamp((playTime-8)/4)*11;
+      if(playTime>this.widen&&!this.fast){this.fast=true;band.sound('speed')}
+      this.goal=76+clamp((playTime-this.widen)/5)*76;
+      this.rad=34-4*this.heat-clamp((playTime-this.widen)/4)*11;
       const steps=Math.ceil(dt*220),h=dt/steps,b=this.puck,r=22;
       for(let n=0;n<steps;n++){
         // Resolve the puck in small steps, including each paddle's own velocity.
-        if(playTime>.88){
+        if(playTime>this.serve){
           b.x+=h*b.vx;b.y+=h*b.vy;b.spin+=h*(b.vx*.011+1.1);
           if(abs(b.x)>BOARD_X-r){
             b.x=Math.sign(b.x)*(BOARD_X-r);b.vx=-Math.sign(b.x)*abs(b.vx);
@@ -184,7 +185,7 @@ function eggHockey(){
           const dist=hypot(ux,uy),fraction=min(1,h*1340/(dist||1));
           const vx=ux*fraction/h,vy=uy*fraction/h;
           p.x+=ux*fraction;p.y+=uy*fraction;
-          if(playTime<=.88)continue;
+          if(playTime<=this.serve)continue;
           const dx=b.x-p.x,dy=b.y-p.y,d=hypot(dx,dy);
           if(d>=r+this.rad)continue;
           const nx=d?dx/d:0,ny=d?dy/d:i?-1:1;
@@ -196,10 +197,10 @@ function eggHockey(){
             this.contact(b.x,b.y,i)
           }
         }
-        if(playTime<=.88)continue;
+        if(playTime<=this.serve)continue;
         // Keep glancing shots in play, and open the goals in a long rally.
         const speed=hypot(b.vx,b.vy)||1;
-        const goalSpeed=clamp(speed,334+min(185,playTime*11),this.fast?887:746);
+        const goalSpeed=clamp(speed,334+162*this.heat+min(185,playTime*11),this.fast?887:746);
         b.vx*=goalSpeed/speed;b.vy*=goalSpeed/speed;
         if(abs(b.vy)<96)b.vy=(Math.sign(b.vy)||sign)*96;
         if(playTime-this.last>2.8){
@@ -241,13 +242,13 @@ function eggHockey(){
       for(let i=0;i<2;i++){
         const p=this.pads[i],hit=playTime-p.hit<.16;
         teamPaddle(i,p.x,p.y,this.rad+(hit?2:0),t,hit);
-        if(playTime<.88&&!done)fieldCue(i,101,'DRAG!',team[i],19,landscape?94:114)
+        if(playTime<this.serve&&!done)fieldCue(i,101,'DRAG!',team[i],19,landscape?94:114)
       }
       if(!done){
         for(const [j,p] of this.trail.entries())dot(p.x,p.y,18-j*2,'#ffffff75');
         hockeyPuck(b.x,b.y,1,b.spin,t);
         if(playTime-this.bump<.29)fieldBurst(this.bx,this.by,(playTime-this.bump)*2,GOLD);
-        if(playTime>8&&playTime<8.68)for(let i=0;i<2;i++)fieldCue(i,75,'WIDE OPEN!',GOLD,15,142)
+        if(playTime>this.widen&&playTime<this.widen+.68)for(let i=0;i<2;i++)fieldCue(i,75,'WIDE OPEN!',GOLD,15,142)
       }else{
         const s=b.y>0?1:-1;
         fieldBurst(b.x,240*s,elapsed,GOLD);
@@ -292,6 +293,7 @@ function shootout(){
     food(x,y,s,a,t){spaceCow(x-18*s,y,s,0,t,'mad');football(x+37*s,y+15*s,24*s,a)},
     seek:0,keepX:0,keepTime:0,vel:0,aim:0,held:false,shot:null,saved:false,timedOut:false,limit:4.5,
     init(g){if(!g.i){this.kicker=nextStriker;nextStriker=1-nextStriker;this.side=this.kicker===0?1:-1}},
+    tune(k){this.limit-=2.25*k},
     role(i){return i===this.kicker?'KICK!':'SAVE!'},
     tell(i){return i===this.kicker?'Slide to aim • Lift to kick':'Read the kick • Slide early'},
     input(g,e,x){
