@@ -80,9 +80,9 @@ function tableBack(game,geo){
     }
     if(!landscape){
       box(-w/2+53,h/2-29,82,35,18,INK);star(-w/2+32,h/2-29,11,team[i]);
-      txt(points[i]+' / 5',-w/2+66,h/2-29,16,MILK,'Titan',46)
+      txt(points[i]+' / '+duelGoal,-w/2+66,h/2-29,16,MILK,'Titan',46)
     }else{
-      box(0,h/2-26,144,32,16,INK);txt(names[i].toUpperCase()+'  '+points[i]+' / 5',0,h/2-26,17,team[i],'Titan',120)
+      box(0,h/2-26,144,32,16,INK);txt(names[i].toUpperCase()+'  '+points[i]+' / '+duelGoal,0,h/2-26,17,team[i],'Titan',120)
     }
     const win=roundWin===i,beat=clamp(1-(playTime-game.strokes[i])/.22);
     const sx=faceX+(landscape?-side*beat*11:0),sy=faceY-(landscape?0:beat*11);
@@ -140,7 +140,7 @@ function finishTable(side){
 }
 function pieFight(){
   return {
-    id:'pie',shared:true,call:'PIE FIGHT!',hint:'Tap when it says HIT!',food:pie,
+    id:'pie',name:'Pie Fight',colors:['#ff95bb','#ec4757'],shared:true,call:'PIE FIGHT!',hint:'Tap when it says HIT!',food:pie,
     q:0,direction:Math.random()<.5?1:-1,pace:1.14,hits:0,strokes:[-9,-9],flash:[-1,-1],
     init(){},
     hot(i){
@@ -178,7 +178,7 @@ function pieFight(){
 }
 function noodleTug(){
   return {
-    id:'noodles',shared:true,call:'LAST BITE!',hint:'Tap fast to pull it your way',food:meatball,
+    id:'noodles',name:'Last Bite',colors:['#ffde75','#ffa247'],shared:true,call:'LAST BITE!',hint:'Tap fast to pull it your way',food:meatball,
     q:0,taps:[0,0],strokes:[-9,-9],lead:0,seconds:3.75,extra:false,
     init(){},hot(){return false},
     counter(){return this.extra?'!':(max(0,this.seconds-playTime)).toFixed(1)},

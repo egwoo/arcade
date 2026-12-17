@@ -170,7 +170,7 @@ addGame({
   id:'toast',scene:'kitchen',name:'Butter Fingers',call:'CATCH IT!',hint:'Slide the toast sideways',duelHint:'Slide under it first',colors:['#ffd1e9','#bd8aff'],seconds:3.8,
   yes:'BUTTER HALF!',no:'FLOOR BUTTER!',
   init(g){
-    g.x=0;g.fall=(64+g.rand()*64)*(g.rand()<.5?-1:1);g.time=2.12;g.lock=false;g.alignedAt=Infinity
+    g.x=0;g.fall=(64+g.rand()*64)*(g.rand()<.5?-1:1);g.time=2.12;g.duration=g.time;g.lock=false;g.alignedAt=Infinity
   },
   update(g){
     if(g.t>=g.time){
@@ -444,7 +444,7 @@ addGame({
   id:'jump',scene:'sprint',name:'Snail Grind',call:'JUMP!',hint:'Tap to clear the snail',duelHint:'Tap to jump • Highest wins',
   colors:['#402993','#fd8c97'],seconds:3.6,yes:'SNAILED IT!',no:'ROAD TOAST!',
   judge:(a,b)=>round(100*(a.timing/.427)**2)-round(100*(b.timing/.427)**2),
-  init(g){g.jump=null;g.pass=1.58+g.rand()*.45;g.x=89;g.wait=g.pass-1.36},
+  init(g){g.jump=null;g.pass=1.58+g.rand()*.45;g.x=89;g.duration=g.pass},
   update(g){
     g.x=-69+211*(g.pass-g.t);
     if(g.t>=g.pass){

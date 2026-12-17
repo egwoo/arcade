@@ -204,6 +204,19 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'snore':
+        note(125,245,.15,.083,brass);note(248,139,.193,.075,brass,.15);
+        hiss(t,.28,.063,461);break;
+      case 'meow':
+        note(389,705,.12,.131,brass);note(705,229,.32,.115,brass,.11);
+        note(790,535,.32,.056,'sine',.083);break;
+      case 'toot':
+        for(let j=0;j<9;j++)note(198+j*17,90+j*21,.053,.12,'sawtooth',j*.063);break;
+      case 'dunk':
+        note(329,1246,.204,.151,'triangle');hiss(t+.34,.154,.27,1714);
+        for(let j=0;j<6;j++)note(170+57*j,505+83*j,.081,.129,'sine',.37+j*.044);break;
+      case 'slice':hiss(t,.082,.26,2720+v*390);note(240+v*90,1550,.069,.12,'triangle');note(836+397*v,429,.061,.093,bell,.035);break;
+      case 'zap':note(978+v*96,129+v*73,.071,.077,brass);break;
       case 'fanfare':run([60,67,72,76,79,84],.06,brass,.136);break;
       case 'slurp':hiss(t,.05,.09,1850);note(243+v*24,534+v*42,.071,.105,bell);break;
       case 'chomp':hiss(t,.085,.22,1354);note(281,62,.13,.233,brass);break;

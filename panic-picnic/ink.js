@@ -1,6 +1,22 @@
 'use strict';
 // Shared drawing vocabulary. All illustrations use the same ink, key light and rounded nib.
-const canvas = document.querySelector('canvas'), c = canvas.getContext('2d',{alpha:false});
+const canvas = document.querySelector('canvas');
+let c = canvas.getContext('2d',{alpha:false});
+// Cache expensive static ink at print resolution. Motion and hit-testing stay in logical pixels.
+const prints=new Map();
+function printArt(id,w,h,illustrate){
+  let sheet=prints.get(id);
+  if(!sheet){
+    sheet=document.createElement('canvas');sheet.width=3*w;sheet.height=3*h;
+    const original=c;
+    try{
+      c=sheet.getContext('2d');c.lineJoin=c.lineCap='round';c.scale(3,3);c.translate(w/2,h/2);
+      illustrate()
+    }finally{c=original}
+    prints.set(id,sheet)
+  }
+  c.drawImage(sheet,-w/2,-h/2,w,h)
+}
 const INK='#291931', MILK='#fff9e4', GOLD='#ffda38', RED='#ff4760', MINT='#49efcc', SKY='#47d6ff';
 const {sin,cos,PI,sqrt,abs,min,max,floor,round,hypot,atan2,pow}=Math, TAU=2*PI;
 const clamp=(x,l=0,h=1)=>min(h,max(l,x)), lerp=(a,b,u)=>a+(b-a)*u;
@@ -317,10 +333,15 @@ function scenery(style,w,h,t){
       rect(l,76,w,h*.48,'#743591');
       for(let x=l;x<w/2;x+=26)dot(x,92,5,t%1>.5?MILK:GOLD);
       break;
+    case 'bedtime':
     case 'space':
       for(let i=0;i<43;i++){
         const x=sin(i*17)*w/2,y=top+(i*139+t*36)%h;
         if(i%6)dot(x,y,1.6,'#fffeefaf');else spark(x,y,4+2*wave(t+i))
+      }
+      if(style==='bedtime'){
+        rect(l,73,w,h*.5,'#453284');line(l,73,w/2,73,5,INK);
+        for(let i=0;i<h/2-73;i+=33)rect(l,104+i,w,3,'#382366')
       }
       break;
   }
