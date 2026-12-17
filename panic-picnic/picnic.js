@@ -3,6 +3,7 @@ const nav=document.querySelector('nav'),safe=document.querySelector('#safe');
 const announce=s=>{document.querySelector('#message').textContent=s};
 let W,H,D,area,landscape=false,panes=[],buttons=new Map(),activeButtons=new Set(),heldButton=null;
 let screen='menu',paused=false,clock=0,age=0,previous=0,mode='solo',speed=0,roundNo=0,lives=3,score=0;
+let bossNo=0,series=[0,0];
 let deck=[],lastId='',current,boards=[],points=[0,0],ready=[false,false],winner=-1,roundWin=-1;
 let phase='',elapsed=0,playTime=0,grace=0,practiceIndex=0,returnScreen='',record=false,matchSeed=0;
 const pointers=new Map(),prefs={music:true,effects:true,best:0};
@@ -30,11 +31,11 @@ function fit(){
   })
 }
 function go(page){
-  screen=page;age=0;heldButton=null;pointers.clear();
+  screen=page;age=0;band.focus(false);heldButton=null;pointers.clear();
   if(page==='menu'){band.play('picnic',126);announce('Panic Picnic. Choose one or two players.')}
   if(page==='ready'){ready=[false,false];band.play('picnic',126)}
   if(page==='practice')band.play('picnic',126);
-  if(page==='over'){band.play('');band.sound(mode==='duel'||record?'victory':'over')}
+  if(page==='over'){if(mode==='duel'){series[winner]++;ready=[false,false]}band.play('');band.sound(mode==='duel'||record?'victory':'over')}
   fit()
 }
 function activate(id,fn){
@@ -146,7 +147,7 @@ function menuStage(){
   const dx=area.x+area.w/2,dy=area.y+(area.h-h*s)/2;
   place(dx,dy,s);return {s,h,w:area.w/s,bg:W/s,up:dy/s,full:H/s}
 }
-function makeReady(){mode='duel';go('ready')}
+function makeReady(){mode='duel';series=[0,0];go('ready')}
 let boops=[-10,-10];
 function menu(){
   const {s,h,bg,up,full}=menuStage(),t=clock;
@@ -157,7 +158,7 @@ function menu(){
   // A fork, a fried egg and two food fugitives.
   oval(0,horizon+1,154,17,'#6a243044');
   fork(2,hero-33+sin(t*3)*5,1.24,.25+sin(t*4)*.15);
-  egg(1,hero-28+10*sin(t*4),.86,-.28+sin(t*5)*.08,t,'shock');
+  egg(1,hero+10+8*sin(t*4),.83,-.28+sin(t*5)*.08,t,'shock');
   for(let k of [-1,1]){
     const i=k<0?0:1,z=clamp((clock-boops[i])/.62),j=sin(z*PI);
     place(k*78,hero+6-abs(sin(t*6+i))*9-j*59,1.29,k*(.24+sin(t*5)*.058)+k*ease(z)*TAU);
@@ -218,7 +219,7 @@ function setup(){
 // but fingers, transient effects and outcomes belong to individual boards.
 function drawFromBag(){
   if(!deck.length){
-    deck=games.slice();
+    deck=games.filter(g=>!g.boss);
     for(let i=deck.length-1;i>0;i--){
       const j=floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]
     }
@@ -228,7 +229,7 @@ function drawFromBag(){
 }
 function start(m){
   mode=m;paused=false;score=roundNo=speed=0;lives=3;winner=-1;points=[0,0];deck=[];record=false;
-  go('play');nextRound()
+  bossNo=0;go('play');nextRound()
 }
 function makeBoard(i,seed){
   const g={
@@ -237,7 +238,7 @@ function makeBoard(i,seed){
     finish(ok,label){
       if(this.result!==null)return;
       this.result=ok;this.finishedAt=playTime;this.after=0;this.caption=label||(ok?current.yes:current.no);
-      if(ok&&mode==='duel')grace=min(grace,playTime+.5)
+      if(ok&&mode==='duel'&&!current.judge)grace=min(grace,playTime+.5)
     },
     burst(x,y){
       for(let j=0;j<16;j++){
@@ -252,27 +253,34 @@ function nextRound(){
   roundNo++;
   const old=speed;
   speed=mode==='practice'?0:min(6,floor((roundNo-1)/(mode==='duel'?3:4)));
-  current=mode==='practice'?games[practiceIndex]:drawFromBag();
+  const bosses=games.filter(g=>g.boss);
+  const bossRound=roundNo%(mode==='duel'?5:6)===0;
+  current=mode==='practice'?games[practiceIndex]:bossRound?bosses[bossNo++%bosses.length]:drawFromBag();
   lastId=current.id;matchSeed=Math.random()*4294967296>>>0;
   boards=panes.map((_,i)=>makeBoard(i,matchSeed));
   elapsed=playTime=0;grace=Infinity;roundWin=-1;
-  phase=roundNo===1&&mode!=='practice'?'count':speed>old?'faster':'start';
-  if(phase==='count')band.sound('ready',0);else if(phase==='faster')band.sound('speed');else band.sound('whoosh');
-  band.play('rush',139+speed*9);pointers.clear()
+  phase=current.boss?'boss':roundNo===1&&mode!=='practice'?'count':speed>old?'faster':'start';
+  if(phase==='boss')band.sound('alarm');else if(phase==='count')band.sound('ready',0);else if(phase==='faster')band.sound('speed');else band.sound('whoosh');
+  band.play(current.boss?'boss':'rush',(current.boss?157:139)+speed*8);pointers.clear()
 }
 function begin(){
-  phase='active';elapsed=playTime=0;band.sound('go');announce(current.call+' '+current.hint)
+  phase='active';elapsed=playTime=0;band.focus(current.id==='choir');band.sound(current.id==='choir'?'click':'go');announce(current.call+' '+current.hint)
 }
 function resolve(){
-  phase='result';elapsed=0;pointers.clear();
+  phase='result';band.focus(false);elapsed=0;pointers.clear();
   if(mode==='duel'){
     const [a,b]=boards;
-    if(a.result&&b.result&&abs(a.finishedAt-b.finishedAt)<.048)roundWin=-1;
+    if(a.result&&b.result&&current.judge){
+      const delta=current.judge(a,b);
+      roundWin=abs(delta)<.001?-1:delta<0?0:1
+    }else if(a.result&&b.result&&abs(a.finishedAt-b.finishedAt)<.048)roundWin=-1;
     else if(a.result||b.result)roundWin=a.result&&(!b.result||a.finishedAt<b.finishedAt)?0:1;
     if(roundWin>=0){points[roundWin]++;if(points[roundWin]>=5)winner=roundWin}
     band.sound(roundWin===-1?'oops':'win')
   }else{
-    if(boards[0].result){score++;band.sound('win')}else{lives--;band.sound('lose')}
+    if(boards[0].result){score++;
+      if(current.boss&&lives<3){lives++;boards[0].heartUp=true}
+      band.sound(current.boss?'victory':'win')}else{lives--;band.sound('lose')}
     if(mode==='solo'&&score>prefs.best){prefs.best=score;save();record=true}
   }
 }
@@ -281,8 +289,8 @@ function update(dt){
   clock+=dt;age+=dt;
   if(screen!=='play')return;
   elapsed+=dt;
-  if(phase==='count'||phase==='faster'||phase==='start'){
-    if(elapsed>=(phase==='count'?1.15:phase==='faster'?.83:.27))begin();
+  if(phase==='boss'||phase==='count'||phase==='faster'||phase==='start'){
+    if(elapsed>=(phase==='boss'?1.15:phase==='count'?1.15:phase==='faster'?.83:.34))begin();
     return
   }
   if(phase==='result'){
@@ -293,7 +301,7 @@ function update(dt){
       nextRound()
     }return
   }
-  const rate=1+speed*.114;
+  const rate=1+speed*(current.boss?.08:.114);
   playTime+=dt;
   for(const g of boards){
     if(g.result===null){
@@ -336,17 +344,27 @@ function drawBits(g){
     else{place(x,y,p,t*7+j);box(0,0,6,13,1,b.color,1.5);pop()}
   }
 }
-function stageScale(w,h){return min(1.19,w/355,(h-143)/222)}
+function stageScale(w,h){return min(1.19,w/355,(h-(mode==='duel'?145:164))/222)}
+function stageY(){return mode==='duel'?-8:-16}
 function roundPanel(i,w,h){
   const g=boards[i],duel=mode==='duel',t=clock;
-  const half=min(h/2,330),top=-half+37,bot=half-55;
+  const half=min(h/2,330),top=-half+37,bot=half-(duel?55:71);
+  if(phase==='boss'){
+    background(i,w,h,['#ff9147','#ee205c'],t);
+    const bob=3*sin(elapsed*10);
+    for(let j of [-1,1])bolt(j*123,-34+7*sin(t*11),1.49,.4*j);
+    goose(0,-35+bob,.68,sin(t*8)*.07,t);
+    shout('BOSS!',0,29,46,GOLD,281,-.08);
+    box(0,83,235,35,17,INK);txt('GOOSEZILLA',0,83,23,MILK,'Titan',214);
+    statusBar(i,w,h);return
+  }
   if(phase==='count'||phase==='start'||phase==='faster'){
     background(i,w,h,[duel?team[i]:GOLD,duel&&i?'#12b895':'#ff804e'],t);
     const f=phase==='count';
     if(f){
       mascots[i](0,-48,1.2,sin(t*8)*.18,t,'grin',true);
       shout(duel?'GET READY!':'3 LIVES!',0,50,39,MILK,329,-.056);
-      txt(duel?'Fastest wins the point':'How far can you get?',0,97,21,INK,'Fredoka',320)
+      txt(duel?'Quick hands, sharp timing!':'How far can you get?',0,97,21,INK,'Fredoka',320)
     }else{
       const k=phase==='faster';
       place(0,0,k?1:1+sin(elapsed*10)*.1,-.07);
@@ -359,13 +377,15 @@ function roundPanel(i,w,h){
   background(i,w,h,current.colors,t);
   const big=stageScale(w,h),isResult=phase==='result';
   const solved=g.result!==null,delay=solved?g.after:0;
-  place(0,(top+bot)/2+1,big);current.draw(g);drawBits(g);pop();
+  place(0,stageY(),big);
+  if(current.scene)scenery(current.scene,w/big,(h+36)/big,t);
+  current.draw(g);drawBits(g);pop();
   if(!solved){
     const size=min(43,34+(h-348)*.08);
     place(0,top,1+.11*sin(PI*clamp(elapsed/.23)),-.036);
-    shout(current.call,0,0,size,MILK,min(328,w-(!duel&&h<445?120:37)));pop();
+    shout(g.call||current.call,0,0,size,MILK,min(328,w-(!duel&&h<445?120:37)));pop();
     const bw=min(307,w-56),y=bot;
-    txt(current.hint,0,y-9,20,INK,'Fredoka',bw,5,MILK);
+    txt(g.hint||(duel&&current.duelHint)||current.hint,0,y-9,20,INK,'Fredoka',bw,5,MILK);
     box(0,y+13,bw,12,6,INK);
     const len=max(0,(bw-6)*(1-g.u));
     if(len)box(-(bw-6-len)/2,y+13,len,6,3,g.u>.72?RED:GOLD);
@@ -373,8 +393,8 @@ function roundPanel(i,w,h){
   }else{
     const scale=.81+.19*backOut(clamp(delay*5));
     place(0,top,scale,-.063);shout(g.caption,0,0,35,g.result?GOLD:MILK,320);pop();
-    let word=g.result?'NICE!':'OOPS!';
-    if(duel)word=isResult?(roundWin<0?'DRAW!':roundWin===i?'+1 POINT!':'MISSED IT!'):(g.result?'DONE!':'OUT!');
+    let word=g.heartUp?'+1 LIFE!':g.result?'NICE!':'OOPS!';
+    if(duel)word=isResult?(roundWin<0?'DRAW!':roundWin===i?'+1 POINT!':g.result?'SO CLOSE!':'MISSED IT!'):(g.result?'DONE!':'OUT!');
     box(0,bot,185,38,19,INK);txt(word,0,bot,22,g.result?GOLD:MILK,'Titan',162)
   }
   statusBar(i,w,h)
@@ -440,19 +460,47 @@ function practice(){
   pill('playone','PLAY THIS ONE',0,h*.881,298,64,GOLD,()=>start('practice'),24);
   pop()
 }
+function duelResult(){
+  eachPane((i,w,h)=>{
+    const won=i===winner,k=1-i,half=min(245,h/2);
+    background(i,w,h,[team[i],i?'#24c3d1':'#ff8745'],clock);
+    if(won){place(-w/2,-h/2);confetti(age,w,h,33);pop()}
+    shout(won?'YOU WIN!':i?'IN A PICKLE!':'TOASTED!',0,-half*.79,36,MILK,327,-.048);
+    const y=-half*.105,scale=min(1.36,half/163);
+    oval(-87,y+half*.356,55,9,'#56134f40');
+    const bounce=won?12*abs(sin(clock*6)):0;
+    mascots[i](-87,y-bounce,scale,(won?-.15:.22)+.08*sin(clock*5),clock,won?'joy':'dead',true);
+    if(won)crown(-99,y-bounce-61*scale,scale,-.21);
+    else{
+      for(let j=0;j<3;j++)star(-87+cos(j*2.1+clock*4)*41,y-scale*68+sin(j*2.1+clock*4)*7,9,GOLD,5,.58,2.4,INK,clock)
+    }
+    box(61,y,162,108,24,INK);
+    txt('YOU      THEM',61,y-34,14,MILK,'Fredoka',137);
+    txt(points[i]+' - '+points[k],61,y,40,team[i],'Titan',134);
+    txt('MATCHES  '+series[i]+' - '+series[k],61,y+34,15,MILK,'Lilita',130);
+    if(!ready[i])pill('again'+i,'REMATCH',0,half*.666,237,52,MILK,()=>{
+      if(age<.32)return;
+      ready[i]=true;band.sound('ready',i);if(ready.every(Boolean))start('duel')
+    },23);
+    else shout('READY!',0,half*.655,32,MILK,264,-.055)
+  });
+  separate();
+  smallButton('toMenu','Back to title',area.x+area.w/2,area.y+area.h/2,backIcon,()=>go('menu'),MILK,18)
+}
 function over(){
-  const {h,bg,full,up}=menuStage(),duel=mode==='duel',k=duel?winner:0;
+  if(mode==='duel'){duelResult();return}
+  const {h,bg,full,up}=menuStage(),k=0;
   place(0,-up);park(clock,bg,full,h*.604+up);pop();
-  if(duel||record){place(-bg/2,-up);confetti(age,bg,full,65);pop()}
-  shout(duel?names[k].toUpperCase()+' WINS!':record?'NEW BEST!':'GAME OVER',0,h*.154,46,GOLD,338,-.065);
+  if(record){place(-bg/2,-up);confetti(age,bg,full,65);pop()}
+  shout(record?'NEW BEST!':'GAME OVER',0,h*.154,46,GOLD,338,-.065);
   const y=h*.379;
   oval(0,y+88,94,12,'#37184d33');
   const hop=abs(sin(clock*6))*16;
-  mascots[k](0,y-hop,1.57,-.13+sin(clock*5)*.1,clock,duel||record?'joy':'dead',true);
-  if(duel||record)crown(-23,y-hop-95,1.54,-.28);
-  const label=duel?'FRANK  '+points[0]+'   -   '+points[1]+'  DILL':'SCORE  '+score+'     BEST  '+prefs.best;
+  mascots[k](0,y-hop,1.57,-.13+sin(clock*5)*.1,clock,record?'joy':'dead',true);
+  if(record)crown(-23,y-hop-95,1.54,-.28);
+  const label='SCORE  '+score+'     BEST  '+prefs.best;
   box(0,h*.578,282,49,25,INK);txt(label,0,h*.578,22,MILK,'Titan',251);
-  pill('replay',duel?'REMATCH':'TRY AGAIN',0,h*.721,290,66,GOLD,()=>duel?makeReady():start('solo'),27);
+  pill('replay','TRY AGAIN',0,h*.721,290,66,GOLD,()=>start('solo'),27);
   pill('title','TITLE SCREEN',0,h*.85,235,53,MILK,()=>go('menu'),20);pop()
 }
 function cancelInputs(){
@@ -471,7 +519,7 @@ function touch(e,kind){
   const p=pointers.get(e.pointerId);if(!p)return;
   const {cx,cy,s,flip,wu,hu}=p.pane,gs=stageScale(wu,hu),d=(flip?-1:1)/s;
   // The art is centered between the command ribbon and the answer strip.
-  p.x=(e.clientX-cx)*d/gs;p.y=((e.clientY-cy)*d+8)/gs;
+  p.x=(e.clientX-cx)*d/gs;p.y=((e.clientY-cy)*d-stageY())/gs;
   if(p.g.result===null)current.input(p.g,kind,p.x,p.y);
   if(kind==='up'||kind==='cancel')pointers.delete(e.pointerId)
 }

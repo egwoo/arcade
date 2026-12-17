@@ -2,12 +2,15 @@
 // Tiny live band. A 16-step sequencer schedules to the audio clock, never the display clock.
 const band=(()=>{
   let ctx,bus,master,drums,delay,noise,step=0,when=0,song='',tempo=126;
-  let music=true,fx=true,stopped=false;
+  let music=true,fx=true,stopped=false,soft=false,bell,brass;
+  const recent=Object.create(null);
   const hz=n=>440*2**((n-69)/12);
   function unlock(){
     try{
       if(!ctx){
         ctx=new (window.AudioContext||window.webkitAudioContext)();
+        bell=ctx.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.12,.035,.31,.045,.006,.02]));
+        brass=ctx.createPeriodicWave(new Float32Array(11),new Float32Array([0,1,.77,.51,.28,.12,.15,.1,.06,.05,.04]));
         master=ctx.createDynamicsCompressor();master.threshold.value=-16;master.knee.value=9;
         master.ratio.value=5;master.attack.value=.004;master.release.value=.12;
         master.connect(ctx.destination);
@@ -24,7 +27,7 @@ const band=(()=>{
   }
   function levels(){
     if(!ctx)return;
-    for(const [channel,enabled,value] of [[bus,music,.62],[drums,fx,.89]]){
+    for(const [channel,enabled,value] of [[bus,music,soft?.165:.62],[drums,fx,.89]]){
       channel.gain.setTargetAtTime(enabled&&!stopped?value:0,ctx.currentTime,.016)
     }
   }
@@ -36,7 +39,7 @@ const band=(()=>{
     source.connect(g);g.connect(out);if(echo)g.connect(delay);return at+dur+tail+.02
   }
   function tone(type,f,at,dur,v,out=drums,end=f,attack=.003,tail=.09,echo=false){
-    const o=ctx.createOscillator();o.type=type;
+    const o=ctx.createOscillator();if(typeof type==='string')o.type=type;else o.setPeriodicWave(type);
     o.frequency.setValueAtTime(f,at);
     if(f!==end)o.frequency.exponentialRampToValueAtTime(max(20,end),at+dur);
     const stop=envelope(o,out,at,dur,v,attack,tail,echo);o.start(at);o.stop(stop)
@@ -82,10 +85,76 @@ const band=(()=>{
         [83,0,0,0,80,0,0,0,76,0,77,0,76,0,71,0]]
     }
   };
+  // The menu band plays the offbeats on a little plucked chord and
+  // answers the woody mallet melody with a whistle on the second phrase.
+  function picnicBeat(bar,n,at,l,b,lead){
+    if(n===0||n===8||n===14&&bar%2){
+      tone('sine',142,at,.09,.37,bus,58,.001,.079);
+      hiss(at,.012,.062,640,bus)
+    }
+    if(n===4||n===12){
+      for(let j=0;j<3;j++)hiss(at+j*.011,.023,.133,1560+j*490,bus);
+      tone('sine',510,at,.037,.075,bus,374)
+    }
+    if(n%2===0||n===15)hiss(at,n%4?.037:.02,n%4?.08:.046,6100,bus,1.02);
+    if(n%8===0||n===7||n===14){
+      const f=hz(b-12+(n===8?7:n===7?12:n===14?7:0));
+      tone('triangle',f*1.06,at,n%4?.095:.32,.31,bus,f,.006,.165);
+      tone('sine',f*2,at,.2,.102,bus,f*1.997,.002,.075)
+    }
+    if(n===2||n===6||n===10||n===15&&bar%2){
+      const chord=b===45?[12,15,19,24]:[12,16,19,b===43?22:24];
+      for(let j=0;j<4;j++){
+        const f=hz(b+chord[j]);tone(bell,f*1.008,at+j*.007,n===6?.053:.105,.066,bus,f,.001,.089)
+      }
+      hiss(at,.023,.048,1900,bus)
+    }
+    if(lead){
+      const f=hz(lead-(bar>=4?12:0));
+      tone(bell,f,at,.106,.185,bus,f*.997,.002,.242,true);
+      tone('sine',f*3.97,at,.025,.039,bus,f*3.99,.001,.026);
+      if(bar>=4){
+        tone('sine',f*1.84,at,.065,.116,bus,f*2,.016,.17,true);
+        tone('triangle',f*.5,at,.119,.083,bus,f*.5,.004,.09)
+      }
+    }
+    if((bar===3||bar===7)&&n>=12){
+      tone('sine',540-80*(n-12),at,.067,.148,bus,215-40*(n-12),.003,.088);
+      hiss(at,.017,.09,1200,bus)
+    }
+  }
+  function bossBeat(bar,n,at,l,b,lead){
+    const f=hz(b-12);
+    if(n%4===0||n===3||n===11||n===14){
+      const pitch=f*(n===14||n===11?1.5:1);
+      tone('sine',218,at,.14,.5,bus,47,.001,.07);
+      tone(brass,pitch,at,.143,.194,bus,pitch*.978,.01,.12);
+      tone('triangle',pitch*1.005,at,.15,.164,bus,pitch,.01,.1);
+      hiss(at,.047,.12,420,bus)
+    }
+    if(n%4===2||n===15){
+      const drum=n===6||n===14?142:221;
+      tone('sine',drum*1.45,at,.11,.256,bus,drum*.78,.001,.131);
+      hiss(at,.036,.212,1040,bus)
+    }
+    if(n===4||n===12||bar===3&&n>12){
+      hiss(at,.11,.24,2140,bus);hiss(at+.013,.045,.15,1200,bus);
+      tone(brass,233,at,.047,.106,bus,172)
+    }
+    if(n%2===0||n>11)hiss(at,n%4===0?.036:.021,.078,7300,bus);
+    if(lead){
+      const f=hz(lead-12);
+      tone(brass,f*.947,at,l*1.27,.154,bus,f,.022,.076,true);
+      tone('triangle',f*2,at,l*1.39,.119,bus,f*2.01,.019,.069);
+      if(n%4===0)tone(brass,f*1.5,at,l*1.25,.071,bus,f*1.495,.028,.105)
+    }
+  }
   function beat(i,at,l){
     const m=tunes[song],bar=floor(i/16)%m.bass.length,n=i%16,b=m.bass[bar],lead=m.lead[bar][n];
-    const hard=song==='boss',quick=tempo>154;
-    if(n===0||n===8||n===11||hard&&n%4===0){
+    if(song==='picnic')return picnicBeat(bar,n,at,l,b,lead);
+    if(song==='boss')return bossBeat(bar,n,at,l,b,lead);
+    const quick=tempo>154;
+    if(n===0||n===8||n===11){
       tone('sine',165,at,.115,.49,bus,48,.001,.07);
       hiss(at,.014,.075,900,bus)
     }
@@ -94,7 +163,7 @@ const band=(()=>{
       tone('triangle',225,at,.05,.13,bus,130)
     }
     if(!(n%2)||quick&&n>11)hiss(at,n===14?.057:.016,n%4?.087:.041,8600,bus);
-    if(n===0||n===6||n===8||n===14||hard&&n===3){
+    if(n===0||n===6||n===8||n===14){
       const f=hz(b+(n===6?7:n===8?12:n===14?(bar%2?10:7):0)-12);
       tone('triangle',f*1.03,at,l*(n%4?1.35:3.25),.34,bus,f,.004,.1);
       tone('sine',f*2,at,l*1.4,.09,bus)
@@ -109,14 +178,14 @@ const band=(()=>{
       const f=hz(lead),dur=l*(m.lead[bar][n+2]?1.08:1.98);
       tone('triangle',f*.991,at,dur,.136,bus,f,.01,.12,true);
       tone('sine',f*2.003,at,.067,.04,bus,f*2,.001,.05);
-      tone(hard?'sawtooth':'square',f*.5,at,dur,.028,bus,f*.501,.008,.07);
+      tone('square',f*.5,at,dur,.028,bus,f*.501,.008,.07);
       if(quick&&n%4===0)tone('sine',f*1.5,at+.018,.08,.052,bus)
     }
   }
   function schedule(){
     if(!ctx||!song||stopped||!music||ctx.state!=='running')return;
     const l=15/tempo;when=max(when,ctx.currentTime+.006);
-    while(when<ctx.currentTime+.12){beat(step,when+(step%2?.105*l:0),l);when+=l;step++}
+    while(when<ctx.currentTime+.12){beat(step,when+(step%2?(song==='picnic'?.18:.082)*l:0),l);when+=l;step++}
   }
   function play(id,bpm=130){
     if(song!==id){step=0;when=ctx?ctx.currentTime+.04:0}
@@ -125,6 +194,8 @@ const band=(()=>{
   function sound(id,v=0){
     if(!ctx||!fx||stopped)return;
     const t=ctx.currentTime+.004;
+    if(t-(recent[id]??-1)<.024)return;
+    recent[id]=t;
     function note(f,end,dur=.1,g=.15,type='sine',d=0){tone(type,f,t+d,dur,g,drums,end)}
     function run(notes,inc=.08,type='triangle',dur=.13){
       notes.forEach((n,i)=>{
@@ -133,6 +204,32 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'honk':{
+        const f=195+v*42;
+        note(f*.7,f,.053,.14,brass);note(f*1.03,f*.75,.108,.184,brass,.039);
+        note(f*1.53,f*1.19,.125,.108,brass,.027);hiss(t,.056,.143,825);break
+      }
+      case 'alarm':
+        for(let i=0;i<3;i++){note(180,389,.174,.158,brass,i*.231);note(262,525,.151,.086,'triangle',i*.231)}
+        break;
+      case 'launch':note(150,1680,.5,.183,'triangle');note(220,2780,.52,.092,'sine',.05);hiss(t,.37,.184,1350);break;
+      case 'tweet':{
+        const f=hz([76,79,84][v]);
+        note(f*.62,f,.045,.179,'sine');note(f,f*.95,.115,.161,bell,.039);
+        note(f*1.87,f*1.76,.114,.041,'sine',.052);break
+      }
+      case 'clack':
+        for(let j=0;j<2;j++){hiss(t+.104*j,.018,.29,2530);note(527,255,.047,.224,bell,.104*j)}
+        break;
+      case 'sparkle':run([84,91,96,100],.043,bell,.124);break;
+      case 'scrub':hiss(t,.056,.133,3220);note(318,583,.078,.071,'triangle');break;
+      case 'bubble':note(220+v*28,497+v*43,.074,.18);break;
+      case 'flush':
+        for(let i=0;i<14;i++){
+          const d=i*.044,f=222+87*sin(i*2.1);
+          note(f,f*1.71,.052,.094,'sine',d);hiss(t+d,.069,.19,1293-61*i,drums,1.75)
+        }
+        note(250,64,.61,.163,'triangle');break;
       case 'click':note(427,806,.075,.16);note(193,141,.055,.12);break;
       case 'ready':run([67+v*2,74+v*2]);break;
       case 'go':run([60,67,72,76],.046);break;
@@ -153,5 +250,5 @@ const band=(()=>{
       case 'raspberry':for(let i=0;i<13;i++)note(170-i*4,70-i*2,.032,.12,'sawtooth',i*.026);break;
     }
   }
-  return {unlock,play,sound,set(m,f){music=m;fx=f;levels()},pause(p){stopped=p;levels();if(ctx)when=ctx.currentTime+.04}};
+  return {unlock,play,sound,focus(value){soft=value;levels()},set(m,f){music=m;fx=f;levels()},pause(p){stopped=p;levels();if(ctx)when=ctx.currentTime+.04}};
 })();
