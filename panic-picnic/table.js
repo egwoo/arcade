@@ -14,16 +14,16 @@ function fieldPoint(x,y){
 function facePlayer(i){
   c.rotate(landscape?-PI/2:i?PI:0)
 }
-function nextTable(){
+function nextTable(pool=specialGames){
   if(!tableDeck.length){
     // Put new boards early in the first match. Don't repeat a board at
     // the boundary between two bags, even on a rematch.
-    tableDeck=specialGames.slice();
+    tableDeck=pool.slice();
     for(let j=tableDeck.length-1;j>0;j--){
       const k=floor(Math.random()*(j+1));
       [tableDeck[j],tableDeck[k]]=[tableDeck[k],tableDeck[j]]
     }
-    if(roundNo===1&&!series.some(Boolean)){
+    if(!series.some(Boolean)&&roundNo<=3){
       const k=tableDeck.findIndex(g=>g.field&&g.id!==lastId);
       if(k>=0)tableDeck.push(tableDeck.splice(k,1)[0])
     }
@@ -34,11 +34,12 @@ function nextTable(){
 function openTable(game=null){
   tableTour=true;series=[0,0];mode='duel';picked=game;duelGoal=game?3:5;go('ready')
 }
+let tableReturn='menu';
 function tableMenu(){
   const wide=landscape,{h,bg,full,up}=menuStage(wide);
   const all=specialGames.slice().sort((a,b)=>Number(b.weird)-Number(a.weird));
   place(0,-up);park(clock,bg,full,h*.614+up,true);pop();
-  smallButton('back','Back to title',wide?-345:-161,38,backIcon,()=>go('menu'));
+  smallButton('back',tableReturn==='menu'?'Back to title':'Back to practice',wide?-345:-161,38,backIcon,()=>go(tableReturn));
   const x=wide?-214:0;
   shout('TABLE GAMES',x,wide?h*.322:68,wide?34:36,GOLD,wide?281:275,-.05);
   txt('Two players • One board',x,wide?h*.454:124,18,MILK,'Fredoka',275,4);
@@ -87,10 +88,10 @@ function renderField(game){
     }
     pop();
     if(done){
-      place(0,sign*98,min(1,backOut(clamp(elapsed*7))+.01));
+      place(0,sign*(game.resultY||98),min(1,backOut(clamp(elapsed*7))+.01));
       facePlayer(i);
       const text=roundWin<0?'DRAW!':game.resultText?game.resultText(i):won?'+1 POINT!':'MISSED!';
-      shout(text,0,0,32,won?GOLD:MILK,landscape?191:290,-.06);
+      shout(text,0,0,32,won?GOLD:MILK,landscape?163:290,-.06);
       if(won)twinkles(clock,0,0,landscape?88:119,43,8);
       pop()
     }
@@ -101,6 +102,10 @@ function fieldCue(i,y,label,col=MILK,size=18,maxW=180){
   place(0,(i?-1:1)*y);facePlayer(i);
   box(0,0,maxW,33,17,INK);txt(label,0,-1,size,col,'Titan',maxW-20);
   pop()
+}
+function fieldDraw(){
+  for(const g of boards)g.finish(false);
+  resolve()
 }
 function fieldBurst(x,y,age,col){
   if(age<0||age>.56)return;
@@ -279,7 +284,7 @@ let nextStriker=Math.random()<.5?0:1;
 function shootout(){
   return {
     id:'kick',name:'Moo Cup',weird:true,shared:true,field:true,call:'MOO CUP!',
-    hint:'Slide to aim • Lift to kick',colors:['#55dc9a','#0ea798'],trim:'#257160',
+    hint:'Slide to aim • Lift to kick',rule:'Kick or save • Swap each turn',colors:['#55dc9a','#0ea798'],trim:'#257160',
     food(x,y,s,a,t){spaceCow(x-18*s,y,s,0,t,'mad');football(x+37*s,y+15*s,24*s,a)},
     seek:0,keepX:0,vel:0,aim:0,held:false,shot:null,saved:false,timedOut:false,limit:4.5,
     init(g){if(!g.i){this.kicker=nextStriker;nextStriker=1-nextStriker;this.side=this.kicker===0?1:-1}},

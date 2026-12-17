@@ -282,6 +282,22 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'squirt':
+        for(let j=0;j<5;j++)note(140+62*j,460+110*j,.04,.143,'sine',j*.025);
+        hiss(t,.17,.17,1900);break;
+      case 'draw':
+        for(const r of [1,1.5]){note(370*r,517*r,.093,.125,bell);note(516*r,494*r,.17,.114,brass,.091)}
+        break;
+      case 'skate':
+        hiss(t,.45,.224,3312,drums,1.4);note(470,205,.51,.1,'triangle');break;
+      case 'tongue':note(241,919,.109,.12,'triangle');note(847,233,.117,.123,bell,.111);break;
+      case 'gulp':
+        note(180,475,.072,.21,'sine');note(445,92,.134,.184,brass,.067);hiss(t+.16,.043,.164,840);break;
+      case 'yip':{
+        const f=v?333:261;
+        note(f,f*2.1,.041,.12,brass);note(f*2,f*.82,.079,.11,brass,.04);break
+      }
+      case 'bonk':note(352,87,.096,.26,bell);hiss(t,.042,.19,970);note(169,59,.181,.23,'triangle',.079);break;
       case 'elastic':
         note(122,916,.113,.23,'triangle');note(918,249,.147,.141,brass,.09);
         note(260,620,.138,.17,'sine',.204);break;

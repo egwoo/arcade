@@ -29,7 +29,7 @@ function fixture() {
   const run = code => vm.runInContext(code, sandbox);
   const api = run(`({
     games, collection, specialGames, mixes, chooseMix, start, update, togglePause, touch,
-    openTable, fieldLayout, fieldPoint, get prefs() { return prefs },
+    openTable, fieldLayout, fieldPoint, nextTable, get prefs() { return prefs },
     get board() { return boards },
     get game() { return current },
     get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner } },
@@ -244,6 +244,7 @@ test('the noodle tiebreak goes to the next tap', () => {
 
 test('a full five-point match includes a shared round and a boss without double scoring', () => {
   const api = fixture();
+  api.chooseMix('classic');
   api.start('duel');
   for (let i = 1; i <= 5; i++) {
     api.until(() => api.state.phase === 'active');
@@ -354,18 +355,82 @@ test('table shuffle draws every board before repeating', () => {
   const api = fixture();
   api.openTable();
   api.start('duel');
-  const ids = new Set();
-  for (let i = 0; i < api.specialGames.length; i++) {
-    api.until(() => api.state.phase === 'active');
-    const game = api.game;
+  const ids = new Set([api.game.id]);
+  assert.ok(api.game.field);
+  for (let i = 1; i < api.specialGames.length; i++) {
+    const game = api.nextTable();
     assert.ok(game.shared);
     assert.ok(!ids.has(game.id));
     ids.add(game.id);
-    if (game.id === 'noodles') tap(game, api.board[1]);
-    if (game.id === 'hockey') {
-      for (let j = 0; j < 55; j++) api.update(1 / 60);
-      Object.assign(game.puck, { x: 0, y: -255, vx: 0, vy: -450 });
-    }
-    api.until(() => api.state.phase === 'result');
   }
+  assert.equal(ids.size, api.specialGames.length);
+});
+
+test('Sauce Draw punishes the decoy, rewards the real cue, and draws for simultaneous taps', () => {
+  const api = fixture();
+  api.pick('draw');
+  api.until(() => api.state.phase === 'active' && api.game.faked);
+  tap(api.game, api.board[1]);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, 0);
+  api.until(() => api.state.phase === 'active' && api.game.due);
+  tap(api.game, api.board[1]);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, 1);
+  api.until(() => api.state.phase === 'active' && api.game.due);
+  tap(api.game, api.board[0]);
+  tap(api.game, api.board[1]);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, -1);
+  assert.deepEqual(Array.from(api.state.points), [1, 1]);
+});
+
+test('curling releases both pats together and preserves reflected shot symmetry', () => {
+  const api = fixture();
+  api.pick('waffle');
+  api.until(() => api.state.phase === 'active');
+  const g = api.game;
+  drag(g, api.board[0], [[0, 184], [g.tx / 1.94, 84]]);
+  api.update(.35);
+  assert.equal(g.stones[0].y, 194);
+  drag(g, api.board[1], [[0, -184], [g.tx / 1.94, -84]]);
+  api.until(() => api.state.phase === 'result');
+  assert.ok(g.hit > 0);
+  assert.ok(Math.abs(g.stones[0].y + g.stones[1].y) < .001);
+  assert.equal(api.state.roundWin, -1);
+  api.until(() => api.state.phase === 'active');
+  drag(api.game, api.board[0], [[0, 182], [api.game.tx / 1.94, 82]]);
+  drag(api.game, api.board[1], [[0, -182], [0, -149]]);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, 0);
+  assert.ok(api.game.dist(api.game.stones[0]) < .1);
+});
+
+test('both frogs can catch a fly, and two catches score one point', () => {
+  const api = fixture();
+  api.pick('frogs');
+  api.until(() => api.state.phase === 'active');
+  const game = api.game;
+  for (const i of [0, 1, 0]) {
+    api.update(.016);
+    tap(game, api.board[i], game.x, 156);
+    for (let j = 0; j < 33; j++) api.update(1 / 60);
+  }
+  assert.equal(api.state.roundWin, 0);
+  assert.deepEqual(Array.from(game.frogs, f => f.count), [2, 1]);
+  assert.deepEqual(Array.from(api.state.points), [1, 0]);
+});
+
+test('long dogs cannot reverse through themselves, a last-moment turn dodges the wall', () => {
+  const api = fixture();
+  api.pick('dogs');
+  api.until(() => api.state.phase === 'active');
+  const game = api.game;
+  drag(game, api.board[0], [[0, 0], [0, 60]]);
+  assert.equal(game.dogs[0].queue.length, 0);
+  api.until(() => game.turns === 13);
+  drag(game, api.board[0], [[0, 0], [60, 0]]);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, 0);
+  assert.ok(game.dogs[1].hit);
 });

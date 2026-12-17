@@ -1,7 +1,9 @@
 'use strict';
 // All games can be sampled from the start. Stars are souvenirs, never locks.
 const specialGames=[
-  {factory:pieFight}, {factory:noodleTug}, {factory:eggHockey,weird:true}, {factory:shootout,weird:true}
+  {factory:pieFight}, {factory:noodleTug}, {factory:eggHockey,weird:true}, {factory:shootout,weird:true},
+  {factory:quickDraw,weird:true}, {factory:waffleCurl,weird:true},
+  {factory:frogFeast,weird:true}, {factory:dogDash,weird:true}
 ].map(({factory,weird=false})=>({...factory(),factory,weird}));
 function gameList(weird){
   const fromPack=g=>!!g.weird===weird;
@@ -54,6 +56,10 @@ function mixPanel(){
 }
 const stickerArt={
   ...weirdStickers,
+  draw(){cowboyHat(0,5,.486,-.14)},
+  waffle(){waffle(0,0,.402);butter(1,-2,-.21,.9)},
+  frogs(){frog(0,0,.49,.07,0,MINT,false)},
+  dogs(){houndHead(0,2,.97,-.15,0,0)},
   hockey(){egg(0,0,.58,-.13,0,'shock')},
   kick(){football(0,0,26,0)},
   pluck(){
@@ -100,6 +106,10 @@ function packTabs(x,y,w){
   }
   pop()
 }
+function tablePortal(x,y,w,h){
+  pill('goto-tables','TABLE GAMES',x,y,w,h,MINT,()=>{tableReturn='practice';go('tables')},20,
+    x=>{egg(x,0,.385,.1,clock,'shock')})
+}
 function practice(){
   const wide=landscape, list=packs[pagePack],regular=list.filter(g=>!g.shared),shared=list.filter(g=>g.shared);
   const {h,bg,full,up}=menuStage(wide);
@@ -114,7 +124,8 @@ function practice(){
     shout('PRACTICE',-232,h*.25,32,GOLD,240,-.06);count(-166,37);
     packTabs(-232,h*.407,245);
     txt('2 PLAYERS ONLY',-232,h*.562,17,INK,'Fredoka',231,4,MILK);
-    shared.forEach((g,j)=>token(g,-232,h*(.686+.176*j),197,54));
+    if(shared.length>2)tablePortal(-232,h*.747,218,66);
+    else shared.forEach((g,j)=>token(g,-232,h*(.686+.176*j),197,54));
     const cols=regular.length<=9?3:5,rows=Math.ceil(regular.length/cols);
     regular.forEach((g,i)=>token(g,129+(i%cols-(cols-1)/2)*88,h/2+(floor(i/cols)-(rows-1)/2)*84,71))
   }else{
@@ -129,7 +140,8 @@ function practice(){
     });
     const row=h-118;
     box(0,row,208,30,15,INK);txt('2 PLAYERS ONLY',0,row,16,MILK,'Titan',192);
-    shared.forEach((g,j)=>token(g,(j-(shared.length-1)/2)*178,row+62,shared.length===1?223:166,59))
+    if(shared.length>2)tablePortal(0,row+62,294,58);
+    else shared.forEach((g,j)=>token(g,(j-(shared.length-1)/2)*178,row+62,shared.length===1?223:166,59))
   }
   pop()
 }

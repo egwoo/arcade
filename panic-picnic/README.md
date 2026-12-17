@@ -2,13 +2,19 @@
 
 [Play on your phone](https://egwoo.github.io/arcade/panic-picnic/) · [Back to the arcade](https://egwoo.github.io/arcade/)
 
-For a quick first match, lay the phone flat in portrait and sit at opposite ends. Choose **Practice → Pie Fight → 2 Players**. Both players tap **Tap when ready**. When your side says **HIT!**, tap anywhere on your half to send the pie back. Each volley gets faster. First to three wins.
+For a quick first match, lay the phone flat in portrait and sit at opposite ends. Choose **Table Games → Pie Fight**. Both players tap **Tap when ready**. When your side says **HIT!**, tap anywhere on your half to send the pie back. Each volley gets faster. First to three wins.
 
 - **1 Player** gives you three hearts. Survive the shuffle as it speeds up. A boss arrives every sixth round and can restore one lost heart.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
-- **Practice** lets you pick any of the 31 challenges for a short duel. You can also try the 24 microgames and three bosses alone. Collect a star for each one you clear.
+- **Practice** lets you pick any of the 35 challenges for a short duel. You can also try the 24 microgames and three bosses alone. Collect a star for each one you clear.
 
-Choose **Table Games** for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot, or slide the goalie to block. Roles swap after every kick. Choose **Shuffle All** to play a mix of boards to five points.
+Choose **Table Games** for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot, or slide the goalie to block. Roles swap after every kick. Choose **Shuffle All** for a race to five points across eight boards.
+
+- In **Sauce Draw**, tap only on DRAW. Early taps give your opponent the point.
+- In **Waffle Curling**, drag toward the target and lift to lock in your shot. The closest pat of butter wins after both stop moving.
+- In **Tongue Tied**, slide to aim and lift to catch the fly. Eat two flies to win the point.
+- In **Long Dogs**, swipe on your half to change direction. Avoid the walls and both tails.
+- In **Last Bite**, tap faster than your opponent to pull the meatball toward you.
 
 Use the top button on the title screen to choose All Games, [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original Classics. Each has a separate solo best.
 
