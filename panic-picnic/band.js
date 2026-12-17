@@ -93,6 +93,18 @@ const band=(()=>{
         [84,0,0,0,88,0,0,86,0,0,84,0,81,0,79,0],
         [76,0,0,0,0,0,79,0,0,0,84,0,0,0,0,0]]
     },
+    stadium:{
+      bass:[41,48,50,46,41,48,46,48],
+      lead:[
+        [72,0,0,0,77,0,76,0,77,0,0,0,81,0,0,0],
+        [79,0,0,0,76,0,0,0,0,0,72,0,74,0,76,0],
+        [77,0,0,81,0,0,77,0,74,0,0,0,0,0,69,0],
+        [70,0,0,0,74,0,0,0,77,0,0,0,0,0,0,0],
+        [72,0,0,0,77,0,76,0,77,0,0,0,81,0,0,0],
+        [84,0,0,79,0,0,76,0,79,0,0,0,0,0,0,0],
+        [82,0,0,0,81,0,0,0,77,0,0,74,0,0,77,0],
+        [79,0,0,0,0,0,0,0,72,0,0,0,74,0,76,0]]
+    },
     orbit:{
       bass:[48,48,53,53,50,55,52,45],
       lead:[
@@ -219,9 +231,53 @@ const band=(()=>{
       tone('sine',f,at,.071,.17,bus,f*.53,.003,.092);hiss(at,.015,.093,1210,bus)
     }
   }
+  // Stadium organ and a small brass section trade four-bar phrases.
+  function stadiumBeat(bar,n,at,l,b,lead){
+    if(n===0||n===3||n===8||n===10||n===14&&bar%2){
+      tone('sine',187,at,.105,.447,bus,52,.001,.086);
+      hiss(at,.016,.102,940,bus)
+    }
+    if(n===4||n===12||bar===7&&n===14){
+      for(let k=0;k<3;k++)hiss(at+.011*k,.04,.141,1277+k*580,k%2?left:right);
+      hiss(at,.089,.172,3502,bus);
+      tone('triangle',308,at,.063,.125,bus,123)
+    }
+    if(n%2===0||n===15)hiss(at,n===14?.061:.022,n%4?.08:.046,6242,bus,.96);
+    if(n===0||n===6||n===8||n===11||n===14){
+      const f=hz(b-12+(n===6||n===11?7:n===8?12:0));
+      tone('triangle',f*1.047,at,l*(n===0?3.9:1.72),.26,bus,f,.004,.09);
+      tone(brass,f*2,at,l*1.48,.094,bus,f*1.998,.006,.068)
+    }
+    if(n%4===2&&n<14){
+      const chord=[0,b===50?3:4,7,12];
+      for(const j of chord){
+        const f=hz(b+12+j);
+        tone('sine',f,at,l*1.17,.058,j%2?left:right,f*1.002,.005,.052);
+        tone('sine',f*2,at,l,.024,bus,f*2,.008,.063)
+      }
+    }
+    if(lead){
+      const f=hz(lead-12),d=l*(n%4?1.11:2.11);
+      if(bar<4){
+        tone(brass,f*.954,at,d,.138,bus,f,.016,.115,true);
+        tone('triangle',f*2,at+.014,d,.136,bus,f*2.01,.014,.092);
+        if(n%4===0)tone(brass,f*1.49,at+.017,d*.89,.064,left,f*1.5,.019,.088)
+      }else{
+        tone(bell,f*2,at,d,.148,bus,f*2,.001,.15,true);
+        tone('sine',f,at+.014,d,.124,left,f*1.003,.014,.08);
+        tone('triangle',f*3.003,at,d*.65,.045,right,f*3,.012,.075)
+      }
+    }
+    if(bar%4===3&&n>11){
+      const f=410-(n-12)*64;
+      tone('sine',f,at,.097,.172,bus,f*.45,.002,.101);
+      hiss(at,.022,.108,1180,bus)
+    }
+  }
   function beat(i,at,l){
     const m=tunes[song],bar=floor(i/16)%m.bass.length,n=i%16,b=m.bass[bar],lead=m.lead[bar][n];
     if(song==='picnic')return picnicBeat(bar,n,at,l,b,lead);
+    if(song==='stadium')return stadiumBeat(bar,n,at,l,b,lead);
     if(song==='orbit')return orbitBeat(bar,n,at,l,b,lead);
     if(song==='boss')return bossBeat(bar,n,at,l,b,lead);
     const quick=tempo>154,bounce=song==='bounce';
@@ -282,6 +338,60 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'scanner':{
+        const f=330+v*128;note(f*.67,f,.068,.112,bell);hiss(t,.043,.071,3700);break
+      }
+      case 'quack':
+        for(let j=0;j<2;j++){
+          const d=.11+j*.206;
+          note(304,410,.045,.16,brass,d);note(409,209,.113,.169,brass,d+.034);
+          note(750,468,.105,.067,'triangle',d+.042);hiss(t+d,.092,.11,1113)
+        }
+        break;
+      case 'aria':{
+        const f=hz([64,67,72][v]);
+        // Three harmonics add a vowel-like color to the shrimp's notes.
+        note(f*.82,f,.055,.144,brass);
+        note(f,f*1.008,.296,.185,brass,.048);
+        note(f*2,f*1.984,.26,.095,'sine',.052);
+        note(f*3,f*2.971,.25,.067,'sine',.051);break
+      }
+      case 'close':
+        note(665+v*46,253,.057,.115,'square');note(911,1041+v*85,.055,.119,bell,.042);break;
+      case 'drop':note(1083,267,.29,.126,'sine');note(1743,430,.33,.066,'sine',.04);break;
+      case 'scratch':
+        for(let j=0;j<4;j++){
+          const a=j%2;note(a?751:303,a?243:690,.059,.092,brass,j*.059);
+          hiss(t+j*.06,.064,.126,a?1450:2112)
+        }break;
+      case 'funk':run([64,67,72,74,76],.061,brass,.094);break;
+      case 'lullaby':run([81,84,79,76,72],.132,bell,.181);break;
+      case 'rip':
+        for(let j=0;j<11;j++){
+          hiss(t+j*.017,.022,.158,980+142*j);
+          note(205+j*23,113,.023,.069,'triangle',.017*j)
+        }break;
+      case 'jam':
+        note(554,86,.169,.196,brass);hiss(t,.25,.161,1587);run([55,60,64,67,72,76,79,84],.051,bell,.106);break;
+      case 'crunch':
+        for(let i=0;i<4;i++){
+          const d=.057*i;hiss(t+d,.036,.227,1020+i*360);note(358-39*i,94,.056,.145,brass,d)
+        }
+        note(215,712,.123,.116,'sine',.17);break;
+      case 'void':note(643,43,.51,.152,brass);note(670,86,.45,.107,'sine');hiss(t,.45,.152,2047);break;
+      case 'trumpet':
+        note(301,478,.12,.128,brass);note(478,218,.23,.155,brass,.119);
+        note(722,495,.23,.087,'triangle',.118);hiss(t,.27,.081,446);break;
+      case 'snip':
+        for(let i=0;i<2;i++){hiss(t+i*.12,.045,.238,3811);note(947,348,.039,.151,bell,i*.12)}
+        break;
+      case 'phone':note(v>3?770:697,v>3?770:697,.093,.112);note(1209+127*((v-1)%3),1209+127*((v-1)%3),.093,.08);break;
+      case 'hello':
+        for(let j=0;j<2;j++){
+          const d=.19+.25*j;note(438,440,.165,.138,bell,d);note(537,544,.164,.108,bell,d);
+          for(let k=0;k<4;k++)hiss(t+d+k*.031,.019,.053,3084)
+        }
+        break;
       case 'squirt':
         for(let j=0;j<5;j++)note(140+62*j,460+110*j,.04,.143,'sine',j*.025);
         hiss(t,.17,.17,1900);break;

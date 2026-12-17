@@ -28,7 +28,7 @@ function fixture() {
   vm.runInContext('Math.random = randomSource(493)', sandbox);
   const run = code => vm.runInContext(code, sandbox);
   const api = run(`({
-    games, collection, specialGames, mixes, chooseMix, start, update, togglePause, touch,
+    games, collection, specialGames, stickerArt, mixes, chooseMix, start, update, togglePause, touch,
     openTable, fieldLayout, fieldPoint, nextTable, get prefs() { return prefs },
     get board() { return boards },
     get game() { return current },
@@ -127,6 +127,31 @@ function move(game, g) {
         g.socks.some((other, k) => k !== j && other.type === o.type));
       return press(which.x, which.y);
     }
+    case 'neck':
+      return swipe([[g.x, g.y], [-56 * g.side, -Math.sign(g.hole) * 60],
+        [62 * g.side, -Math.sign(g.hole) * 60], [g.tx, g.ty]]);
+    case 'hats': return g.t >= g.ready && press(g.hats[g.win].x, 15);
+    case 'sort': return swipe([[0, 5], [g.items[g.n].dirty ? 99 : -99, 2]]);
+    case 'trim': return swipe([[-122, g.line], [117, g.line]]);
+    case 'phone': {
+      const n = g.digits[g.n] - 1;
+      return press(44 + (n % 3 - 1) * 71, 1 + Math.floor(n / 3) * 67);
+    }
+    case 'circus': return press(g.top, 58);
+    case 'xray': return swipe([[0, 32], [(g.answer - 1) * 108, 32]]);
+    case 'song': return press(-55, g.notes[g.note].y);
+    case 'ads': return press(g.windows[g.n].tx, g.windows[g.n].ty);
+    case 'bird':
+      return g.drop === null && Math.abs(g.x - g.side * 39 * Math.sin(Math.max(0, g.t - g.delay) * 1.83)) < 27 && press();
+    case 'disco':
+      if (g.mode === 1 && g.held) game.input(g, 'up');
+      if (g.mode !== 1 && !g.held) game.input(g, 'down');
+      return;
+    case 'paci': return swipe([[0, 10], [-g.tx / 1.65, 10 + (65 - g.ty) / 1.65]]);
+    case 'jam':
+      if (g.phase === 0) return swipe([[0, 0], [0, 85]]);
+      if (g.phase === 1) return press(105 * (g.codes[g.n] - 1), 65);
+      return swipe([[0, 0], [g.side * 94, 0]]);
     default: throw new Error('Missing input sequence for ' + game.id);
   }
 }
@@ -433,4 +458,96 @@ test('long dogs cannot reverse through themselves, a last-moment turn dodges the
   api.until(() => api.state.phase === 'result');
   assert.equal(api.state.roundWin, 0);
   assert.ok(game.dogs[1].hit);
+});
+
+test('each challenge has a unique id, a practice sticker and exactly one home pack', () => {
+  const { collection, games, mixes, specialGames, stickerArt } = fixture();
+  assert.equal(mixes.classic.list.length, 22);
+  assert.equal(mixes.weird.list.length, 26);
+  assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
+  assert.equal(collection.length, games.length + specialGames.length);
+  assert.equal(games.filter(g => g.boss).length, 4);
+  assert.equal(specialGames.length, 8);
+  for (const g of collection) {
+    assert.equal(typeof stickerArt[g.id], 'function', g.name);
+    assert.ok(mixes[g.weird ? 'weird' : 'classic'].list.includes(g));
+  }
+  assert.match(read('../index.html'), new RegExp('href="panic-picnic/".*' + collection.length + ' tiny games'));
+});
+
+test('dragging through a black hole between touch samples fails, a path around it succeeds', () => {
+  const api = fixture();
+  api.play('neck', 5);
+  const [a, b] = api.board;
+  drag(api.game, a, [[a.x, a.y], [a.x, a.hole], [a.tx, a.hole]]);
+  assert.ok(a.taken);
+  move(api.game, b);
+  api.update(1 / 60);
+  assert.equal(api.state.roundWin, 1);
+});
+
+test('cancelling an X-ray scan cannot lock in a choice, lifting over the duck can', () => {
+  const api = fixture();
+  api.play('xray', 2);
+  const [a, b] = api.board;
+  const target = (a.answer - 1) * 108;
+  api.game.input(a, 'down', target, 0);
+  api.game.input(a, 'cancel', target, 0);
+  api.game.input(a, 'up', target, 0);
+  assert.equal(a.choice, -1);
+  assert.equal(a.result, null);
+  drag(api.game, a, [[-105, 0], [105, 0], [target, 0]]);
+  tap(api.game, b, (b.shoe - 1) * 108, 0);
+  api.update(1 / 60);
+  assert.equal(api.state.roundWin, 0);
+});
+
+test('Disco Bones accepts a timely lift and penalizes a player who keeps dancing through red', () => {
+  const api = fixture();
+  api.play('disco', 3);
+  const [a, b] = api.board;
+  for (const board of api.board) api.game.input(board, 'down');
+  api.until(() => a.mode === 1);
+  api.game.input(b, 'up');
+  api.until(() => b.mode === 2);
+  assert.equal(a.result, false);
+  assert.equal(b.result, null);
+  api.game.input(b, 'down');
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.roundWin, 1);
+});
+
+test('a stray tap does not fire the pacifier, accuracy beats an earlier launch', () => {
+  const api = fixture();
+  api.play('paci', 1);
+  const [a, b] = api.board;
+  tap(api.game, a, 30, 0);
+  assert.equal(a.shot, null);
+  drag(api.game, a, [[0, 10], [-(a.tx - 17) / 1.65, 10 + (65 - a.ty) / 1.65]]);
+  api.until(() => a.result === true);
+  for (let i = 0; i < 40; i++) api.update(1 / 60);
+  move(api.game, b);
+  api.until(() => api.state.phase === 'result');
+  assert.equal(b.result, true);
+  assert.equal(api.state.roundWin, 1);
+});
+
+test('Paper Jamzilla requires two separate pulls, both matching shapes and the right unplug direction', () => {
+  const api = fixture();
+  api.play('jam', 0);
+  const a = api.board[0];
+  const game = api.game;
+  drag(game, a, [[0, 0], [0, 80], [0, -50], [0, 85]]);
+  assert.equal(a.papers, 1);
+  move(game, a);
+  assert.equal(a.phase, 1);
+  tap(game, a, 105 * (a.codes[1] - 1), 65);
+  assert.equal(a.n, 0);
+  move(game, a);
+  move(game, a);
+  assert.equal(a.phase, 2);
+  drag(game, a, [[0, 0], [-100 * a.side, 0]]);
+  assert.equal(a.result, null);
+  move(game, a);
+  assert.equal(a.result, true);
 });

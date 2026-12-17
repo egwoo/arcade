@@ -70,12 +70,12 @@ addWeird({
     }
     place(0,-23+sin(t*4)*3-bounce,1,tilt);
     for(let k of [-1,1]){
-      const x=k*(74+p*24),y=80-h*48-p*48;
+      const x=k*(74+p*24),y=80-h*32-p*64;
       line(k*44,17,x,y,7);fist(x,y,1.3,k*.24);
-      line(k*21,42,k*28,85,7);sneaker(k*28,85,k,.12*k)
+      line(k*21,42,k*28,85+11*p,7);sneaker(k*28,85+11*p,k,.12*k)
     }
     luna(0,0,1,0,t,g.result,!g.result);
-    boxers(0,98-66*h+(g.result===false?94*ease(g.after*3):0),1+.1*sin(PI*h),0);
+    boxers(0,98-45*h+(g.result===false?94*ease(g.after*3):0),1+.1*sin(PI*h),0);
     pop();
     if(g.result)twinkles(t,0,-14,92,71,10);
     else if(g.up===0&&g.result===null){
@@ -215,8 +215,20 @@ addWeird({
   },
   draw(g){
     const t=g.t+g.after,p=g.result?ease(g.after*2.6):0;
-    egg(g.cx,78,.61+g.after*.14,.05*sin(7*t),t,g.result?'joy':'shock');
-    if(g.result===true)twinkles(t,g.cx,56,58,41);
+    const flyUp=g.result?backOut(clamp((g.after-.21)*3.7)):0;
+    const eggY=78-70*flyUp;
+    if(flyUp>0){
+      for(let k of [-1,1]){
+        place(g.cx+36*k,eggY,k*flyUp,.44*k*sin(19*t),flyUp);
+        path('M0 5 Q20 -23 56 -36 Q80 -41 63 -17 Q85 -17 62 3 Q74 14 42 21 Q13 26 0 5Z','#b4e6ff',4);
+        path('M4 6 Q28 -23 61 -33 Q74 -37 45 -11 Q80 -19 43 6 Q75 5 37 15 Q15 18 4 6Z',MILK);
+        pop()
+      }
+      oval(g.cx,eggY-72*flyUp,34*flyUp,8.5*flyUp,null,10*flyUp,INK);
+      oval(g.cx,eggY-72*flyUp,34*flyUp,8.5*flyUp,null,5.2*flyUp,GOLD)
+    }
+    egg(g.cx,eggY,.61+flyUp*.69,.05*sin(7*t),t,g.result?'joy':'shock');
+    if(g.result===true)twinkles(t,g.cx,eggY,87,58);
     if(!g.result){
       for(let j=0;j<28;j++){
         const a=j/28*TAU+t*.35;dot(g.cx+cos(a)*88,g.cy+sin(a)*85,3.2,MILK)
@@ -233,7 +245,7 @@ addWeird({
       }
     }
     if(p<1)eggGhost(g.cx,g.cy+6*sin(t*6)+p*84,.81*(1-p),.11*sin(t*4)+p*6,t,g.pen);
-    else for(let k of [-1,1])star(g.cx+62*k,34+6*sin(t*5),17,GOLD,5,.6,2.1,INK,t*2)
+    else for(let k of [-1,1])star(g.cx+88*k,42+6*sin(t*5),12,GOLD,5,.6,2.1,INK,t*2)
   }
 },()=>eggGhost(0,6,.47,-.08,0))
 
@@ -369,14 +381,15 @@ addWeird({
       for(let i=0;i<5;i++)dot(lerp(-65,g.x,(i+1)/6),g.gap,3,MILK,1.5);
       arrow(g.x,g.gap,1.13,0,GOLD)
     }
-    const x=-73+260*j,y=g.y+180*k-44*j;
+    const x=-73+192*j,y=g.y+180*k-24*j;
     const cols=['#ff4772','#ff9637',GOLD,'#65e78c','#459fee','#a471ff'];
     for(let i=0;i<cols.length;i++){
       c.beginPath();
       for(let m=0;m<15;m++)c.lineTo(x-10-m*13,y+i*4-9+sin(m*.9+t*9)*5+2*m*j);
       finish(null,5,cols[i])
     }
-    skyLoo(x,y,.67,.0018*g.v-k*7,t,g.result===false);
+    skyLoo(x,y,.67+.29*j,.0018*g.v-k*7,t,g.result===false);
+    if(j>.66)twinkles(t,x,y,56,56,6);
     if(g.start===null){
       glove(-61,72+sin(t*12)*6,.83,-.32);
       arrow(-75,-49+8*sin(t*7),1.17,-PI/2,GOLD)

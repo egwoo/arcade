@@ -269,7 +269,7 @@ function drawFromBag(){
     }
     if(deck[deck.length-1].id===lastId)deck.unshift(deck.pop());
     if(roundNo===1){
-      const easy=mix==='classic'?['pluck','soda','flush','brush','find','teeth','ants']:['moon','static','id','bigfoot','spook'];
+      const easy=mix==='classic'?['pluck','soda','flush','brush','find','teeth','ants']:['moon','static','id','bigfoot','spook','phone','sort','ads','xray','trim'];
       if(mix==='all'&&prefs.cleared.some(id=>weirdStickers[id]))easy.push('pluck','soda','flush','brush','find','teeth','ants');
       const opener=deck.findIndex(g=>easy.includes(g.id)&&g.id!==lastId);
       if(opener>=0)deck.push(deck.splice(opener,1)[0])
@@ -322,11 +322,13 @@ function nextRound(){
   phase=current.shared?'table':current.boss?'boss':roundNo===1&&mode!=='practice'?'count':speed>old?'faster':'start';
   if(phase==='table')band.sound(picked&&roundNo>1?'whoosh':'fanfare');else if(phase==='boss')band.sound('alarm');else if(phase==='count')band.sound('ready',0);else if(phase==='faster')band.sound('speed');else band.sound('whoosh');
   const set=floor((roundNo-1)/(mode==='duel'?5:6))+(mode==='duel'?series[0]+series[1]:0);
-  const track=current.boss?'boss':current.weird||tableTour?'orbit':set%2?'bounce':'rush';
+  // Keep a phrase going across transitions, even as a shuffle switches packs.
+  const songs=mix==='classic'?['rush','bounce']:mix==='weird'?['orbit','bounce','rush']:['orbit','rush','bounce'];
+  const track=current.boss?'boss':current.shared?'stadium':picked||mode==='practice'?(current.weird?'orbit':'rush'):songs[set%songs.length];
   band.play(track,(current.boss?157:track==='orbit'?135:139)+speed*8);pointers.clear()
 }
 function begin(){
-  phase='active';elapsed=playTime=0;band.focus(current.id==='choir');band.sound(current.field?'whistle':current.id==='choir'?'click':'go');announce(current.call+' '+current.hint);
+  phase='active';elapsed=playTime=0;band.focus(current.id==='choir'||current.id==='song');band.sound(current.field?'whistle':current.id==='choir'?'click':'go');announce(current.call+' '+current.hint);
   if(current.field)for(const p of pointers.values())current.input(p.g,'down',p.x,p.y)
 }
 function resolve(){

@@ -6,9 +6,9 @@ For a quick first match, lay the phone flat in portrait and sit at opposite ends
 
 - **1 Player** gives you three hearts. Survive the shuffle as it speeds up. A boss arrives every sixth round and can restore one lost heart.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
-- **Practice** lets you pick any of the 35 challenges for a short duel. You can also try the 24 microgames and three bosses alone. Collect a star for each one you clear.
+- **Practice** lets you pick any of the 48 challenges for a short duel. You can also try the 36 microgames and four bosses alone. Collect a star for each one you clear.
 
-Choose **Table Games** for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot, or slide the goalie to block. Roles swap after every kick. Choose **Shuffle All** for a race to five points across eight boards.
+Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot, or slide the goalie to block. Roles swap after every kick. Choose **Shuffle All** for a race to five points across eight boards.
 
 - In **Sauce Draw**, tap only on DRAW. Early taps give your opponent the point.
 - In **Waffle Curling**, drag toward the target and lift to lock in your shot. The closest pat of butter wins after both stop moving.
@@ -16,7 +16,9 @@ Choose **Table Games** for a whole match on one board. Drag your paddle around y
 - In **Long Dogs**, swipe on your half to change direction. Avoid the walls and both tails.
 - In **Last Bite**, tap faster than your opponent to pull the meatball toward you.
 
-Use the top button on the title screen to choose All Games, [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original Classics. Each has a separate solo best.
+Use the top button on the title screen to choose All Games, [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original [Classics](https://egwoo.github.io/arcade/panic-picnic/?mix=classic). Each has a separate solo best. Your original best stays with Classics.
+
+**Extra Weird** includes 18 new microgames, two bosses and six Table Games. Stretch a giraffe around a black hole to eat Saturn, scan hamsters for a smuggled rubber duck, or sing backup for a shrimp. In Practice, tap a sticker to see the controls and play as many times as you like.
 
 Turn the phone sideways for side-by-side play. The speaker button controls music and effects separately. The browser saves your best score, stars and settings locally. Once the game has finished loading online and saved its offline copy, you can open the game link directly without a connection.
 
