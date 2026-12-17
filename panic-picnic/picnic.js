@@ -34,11 +34,16 @@ function fit(){
     p.wu=p.w/p.s;p.hu=p.h/p.s
   })
 }
+function menuMusic(){
+  if(mix==='fun')band.play('carnival',128);
+  else if(mix==='eleven')band.play('encore',144);
+  else band.play('picnic',126)
+}
 function go(page){
   screen=page;age=0;band.focus(false);heldButton=null;pointers.clear();activeButtons.clear();
-  if(page==='menu'){picked=null;tableTour=false;duelGoal=5;band.play(mix==='fun'?'carnival':'picnic',mix==='fun'?128:126);announce('Panic Picnic. Choose one or two players.')}
-  if(page==='ready'){ready=[false,false];band.play(mix==='fun'?'carnival':'picnic',mix==='fun'?128:126)}
-  if(page==='practice'||page==='details'||page==='tables'){picked=null;tableTour=false;duelGoal=5;band.play(mix==='fun'?'carnival':'picnic',mix==='fun'?128:126)}
+  if(page==='menu'){picked=null;tableTour=false;duelGoal=5;menuMusic();announce('Panic Picnic. Choose one or two players.')}
+  if(page==='ready'){ready=[false,false];menuMusic()}
+  if(page==='practice'||page==='details'||page==='tables'){picked=null;tableTour=false;duelGoal=5;menuMusic()}
   if(page==='over'){if(mode==='duel'){series[winner]++;ready=[false,false]}band.play('');band.sound(mode==='duel'||record?'victory':'over')}
   fit()
 }
@@ -139,6 +144,7 @@ function logo(y,s=1){
   pop()
 }
 function park(t,w,h,horizon,theme=mix){
+  if(theme==='eleven'){arenaLights(t,w,h,horizon);return}
   if(theme==='fun'){fairground(t,w,h,horizon);return}
   if(theme===true||theme==='weird'){weirdPark(t,w,h,horizon);return}
   const edge=horizon;
@@ -187,7 +193,8 @@ function menu(){
   // A fork, a fried egg and two food fugitives.
   oval(0,horizon+1,154,17,'#6a243044');
   fork(2,hero-33+sin(t*3)*5,1.24,.25+sin(t*4)*.15);
-  if(mix==='fun')raccoon(0,hero+3+7*sin(t*5),.88,-.07+sin(t*4)*.08,t,'joy',false);
+  if(mix==='eleven')elevenBadge(0,hero-12+sin(t*5)*8,1.51,-.11,t);
+  else if(mix==='fun')raccoon(0,hero+3+7*sin(t*5),.88,-.07+sin(t*4)*.08,t,'joy',false);
   else if(mix==='weird')eggGhost(0,hero+4+8*sin(t*4),.89,-.18+sin(t*5)*.08,t);
   else egg(1,hero+10+8*sin(t*4),.83,-.28+sin(t*5)*.08,t,'shock');
   for(let k of [-1,1]){
@@ -196,7 +203,7 @@ function menu(){
     mascots[i](0,0,1,0,t+i*.72,j>.1?'joy':i?'grin':'panic',true,i?-2.6:2.6);
     pop();
     control('boop'+i,'Boop '+names[i],k*78,hero,120,166,()=>{
-      boops[i]=clock;band.sound(i?'raspberry':'boing');band.play(mix==='fun'?'carnival':'picnic',mix==='fun'?128:126)
+      boops[i]=clock;band.sound(i?'raspberry':'boing');menuMusic()
     });
     for(let j=0;j<3;j++)line(k*(149+4*j),hero+27+j*12,k*(171+j*7),hero+35+j*12,4.5,MILK);
     star(k*157,hero-57+8*sin(4*t+i),13,GOLD,5,.57,3,INK,-.4+k*t*.6);
@@ -239,6 +246,10 @@ function eachPane(draw){
     draw(i,p.wu,p.hu);pop()
   }
 }
+// A fixed-length score attack. Practice, a chosen duel and the table
+// shuffle keep their usual rules, including when entered from Up to 11.
+function eleven(){return mix==='eleven'&&mode!=='practice'&&!picked&&!tableTour}
+function roundTag(){return roundNo>11?'OVERTIME':'ROUND '+roundNo+' / 11'}
 function setup(){
   const t=clock;
   eachPane((i,w,h)=>{
@@ -246,7 +257,7 @@ function setup(){
     rect(-w/2,-h/2,w,h,shade(-y,y,team[i],i?'#26caaa':'#ff9a33'));
     rays(0,0,w+h,18,t*.11,'#ffffff2b');
     shout(names[i].toUpperCase(),0,-y*.783,36,MILK,300,-.04);
-    txt((picked?picked.name+' • ':tableTour?'Table shuffle • ':'')+'First to '+duelGoal+' wins!',0,-y*.57,18,INK,'Fredoka',317);
+    txt(eleven()?'11 rounds • Most points wins!':(picked?picked.name+' • ':tableTour?'Table shuffle • ':'')+'First to '+duelGoal+' wins!',0,-y*.57,18,INK,'Fredoka',317);
     const tutorial=picked?.shared;
     oval(0,y*(tutorial?.191:.30),tutorial?54:63,10,'#45204632');
     mascots[i](0,-y*(tutorial?.178:.091)+4*sin(t*5),min(1.31,y/(tutorial?199:163)),.16*sin(t*3),t,ready[i]?'joy':'grin',true);
@@ -275,7 +286,7 @@ function drawFromBag(){
       const weird=['moon','static','id','bigfoot','spook','phone','sort','ads','xray','trim'];
       const acts=['sofa','gran','itch','spot','snap'];
       const easy=mix==='classic'?originals:mix==='weird'?weird:acts;
-      if(mix==='all'&&prefs.cleared.some(id=>funStickers[id]))easy.push(...originals,...weird);
+      if(mix==='eleven'||mix==='all'&&prefs.cleared.some(id=>funStickers[id]))easy.push(...originals,...weird);
       const opener=deck.findIndex(g=>easy.includes(g.id)&&g.id!==lastId);
       if(opener>=0)deck.push(deck.splice(opener,1)[0])
     }
@@ -347,16 +358,16 @@ function makeBoard(i,seed){
 function nextRound(){
   roundNo++;
   const old=speed;
-  speed=mode==='practice'?0:min(tempos.length-1,floor((roundNo-1)/(mode==='duel'?3:4)));
+  speed=mode==='practice'?0:min(tempos.length-1,eleven()?roundNo-1:floor((roundNo-1)/(mode==='duel'?3:4)));
   levelUp=speed>old;
   const bosses=mixes[mix].list.filter(g=>g.boss);
   const shared=mixes[mix].list.filter(g=>g.shared);
-  const bossRound=roundNo%(mode==='duel'?5:6)===0;
+  const bossRound=eleven()?[4,8,11].includes(roundNo):roundNo%(mode==='duel'?5:6)===0;
   if(mode==='practice')current=collection[practiceIndex];
   else if(mode==='duel'&&picked)current=picked.shared?picked.factory():picked;
   else if(mode==='duel'&&tableTour)current=nextTable();
   else if(bossRound||mix==='rush')current=bosses[bossNo++%bosses.length];
-  else if(mode==='duel'&&roundNo%4===3)current=mix==='classic'?shared[duelNo++%shared.length].factory():nextTable(shared);
+  else if(mode==='duel'&&(eleven()?roundNo===3||roundNo===7:roundNo%4===3))current=mix==='classic'?shared[duelNo++%shared.length].factory():nextTable(shared);
   else current=drawFromBag();
   // Rank follows encounters, even when a new boss takes the stage. Both
   // players get the same variant. Single-game practice always teaches rank 1.
@@ -379,7 +390,7 @@ function nextRound(){
   const set=floor((roundNo-1)/(mode==='duel'?5:6))+(mode==='duel'?series[0]+series[1]:0);
   // Keep a phrase going across transitions, even as a shuffle switches packs.
   const songs=mix==='classic'?['rush','bounce']:mix==='weird'?['orbit','bounce','rush']:mix==='fun'?['carnival','orbit','bounce']:['carnival','rush','orbit','bounce'];
-  const track=current.boss?'boss':current.shared?'stadium':picked||mode==='practice'?(current.fun?'carnival':current.weird?'orbit':'rush'):songs[set%songs.length];
+  const track=eleven()&&!current.boss?'encore':current.boss?'boss':current.shared?'stadium':picked||mode==='practice'?(current.fun?'carnival':current.weird?'orbit':'rush'):songs[set%songs.length];
   band.play(current.id==='bongo'?'':track,(current.boss?157:track==='orbit'?135:139)+min(6,speed)*8+max(0,speed-6)*3+pulse*6);pointers.clear()
 }
 function begin(){
@@ -398,12 +409,15 @@ function resolve(){
       roundWin=abs(delta)<.001?-1:delta<0?0:1
     }else if(a.result&&b.result&&abs(a.finishedAt-b.finishedAt)<.048)roundWin=-1;
     else if(a.result||b.result)roundWin=a.result&&(!b.result||a.finishedAt<b.finishedAt)?0:1;
-    if(roundWin>=0){points[roundWin]++;if(points[roundWin]>=duelGoal)winner=roundWin}
+    if(roundWin>=0)points[roundWin]++;
+    if(eleven()){
+      if(roundNo>=11&&points[0]!==points[1])winner=Number(points[1]>points[0])
+    }else if(roundWin>=0&&points[roundWin]>=duelGoal)winner=roundWin
     band.sound(roundWin===-1?'oops':'win')
   }else{
     if(boards[0].result){score++;
-      if(current.boss&&lives<3&&(mix!=='rush'||bossesFaced%mixes.rush.list.length===0)){lives++;boards[0].heartUp=true}
-      band.sound(current.boss?'victory':'win')}else{lives--;band.sound('lose')}
+      if(!eleven()&&current.boss&&lives<3&&(mix!=='rush'||bossesFaced%mixes.rush.list.length===0)){lives++;boards[0].heartUp=true}
+      band.sound(current.boss?'victory':'win')}else{if(!eleven())lives--;band.sound('lose')}
     if(mode==='solo'&&score>personalBest()){prefs[mixes[mix].best]=score;save();record=true}
   }
 }
@@ -421,7 +435,7 @@ function update(dt){
     for(const g of boards)g.after+=dt;
     if(elapsed>(mode==='duel'?1.05:.91)){
       if(mode==='practice'){go('details');return}
-      if(lives===0||winner>=0){go('over');return}
+      if(lives===0||winner>=0||eleven()&&mode==='solo'&&roundNo===11){go('over');return}
       nextRound()
     }return
   }
@@ -450,10 +464,20 @@ function statusBar(i,w,h){
   if(duel){
     box(0,y,halfW*2-24,29,16,INK);
     txt(names[i].toUpperCase(),-halfW+52,y,16,team[i],'Titan',66);
+    if(eleven()){
+      txt(roundTag(),7,y,16,MILK,'Titan',133);
+      txt(points[i]+' PTS',halfW-48,y,16,team[i],'Titan',61);
+      return
+    }
     for(let j=0;j<duelGoal;j++)star(-halfW+87+(halfW*2-143)/duelGoal*(j+.5),y,10,j<points[i]?team[i]:'#675879',5,.54);
     txt(points[i]+' / '+duelGoal,halfW-44,y,16,MILK,'Lilita',48)
   }else if(mode==='solo'){
     box(0,y-4,halfW*2-24,38,19,INK);
+    if(eleven()){
+      txt(roundTag(),-halfW+80,y-4,16,MILK,'Titan',116);
+      txt('SCORE   '+score,halfW-82,y-4,19,GOLD,'Titan',122);
+      return
+    }
     for(let j=0;j<3;j++)heart(-halfW+39+j*26,y-4,21,j<lives?RED:'#635376');
     txt('SCORE  '+score,19,y-4,19,MILK,'Titan',123);
     txt('LV '+(speed+1),halfW-43,y-4,17,GOLD,'Titan',51)
@@ -492,7 +516,7 @@ function roundPanel(i,w,h){
     txt('RANK '+(bossTier+1),-48,0,17,MILK,'Titan',70);
     for(let j=0;j<4;j++)star(2+23*j,0,10.8,j<=bossTier?GOLD:'#716584');
     pop();
-    shout('BOSS!',0,29,46,GOLD,281,-.08);
+    shout(eleven()&&roundNo===11?'FINAL BOSS!':'BOSS!',0,29,46,GOLD,281,-.08);
     box(0,83,235,35,17,INK);txt(current.name.toUpperCase(),0,83,23,MILK,'Titan',214);
     statusBar(i,w,h);return
   }
@@ -501,12 +525,12 @@ function roundPanel(i,w,h){
     const f=phase==='count';
     if(f){
       mascots[i](0,-48,1.2,sin(t*8)*.18,t,'grin',true);
-      shout(duel?'GET READY!':'3 LIVES!',0,50,39,MILK,329,-.056);
-      txt(duel?'Quick hands, sharp timing!':'How far can you get?',0,97,21,INK,'Fredoka',320)
+      shout(eleven()?'UP TO 11!':duel?'GET READY!':'3 LIVES!',0,50,39,MILK,329,-.056);
+      txt(eleven()?'11 rounds • 3 bosses • No lives lost':duel?'Quick hands, sharp timing!':'How far can you get?',0,97,21,INK,'Fredoka',320)
     }else{
       const fast=phase==='faster',p=clamp(elapsed/(fast?.83:.435));
-      const match=duel&&points.includes(duelGoal-1);
-      const label=match?'MATCH POINT':fast?paceLabel():mode==='practice'?'READY?':'ROUND '+roundNo;
+      const match=duel&&!eleven()&&points.includes(duelGoal-1);
+      const label=eleven()&&roundNo>11?'TIEBREAKER':match?'MATCH POINT':fast?paceLabel():mode==='practice'?'READY?':'ROUND '+roundNo;
       for(let j=0;j<12;j++){
         const x=((p*404+j*153)%(w+160))-w*.5-80,y=sin(j*18)*115;
         line(x,y,x+24+j*3,y,3+j%3,'#ffffff73')
@@ -634,13 +658,13 @@ function over(){
   const {h,bg,full,up}=menuStage(),k=0;
   place(0,-up);park(clock,bg,full,h*.604+up);pop();
   if(record){place(-bg/2,-up);confetti(age,bg,full,65);pop()}
-  shout(record?'NEW BEST!':'GAME OVER',0,h*.154,46,GOLD,338,-.065);
+  shout(eleven()?score===11?'PERFECT 11!':record?'NEW BEST!':'SHOW’S OVER!':record?'NEW BEST!':'GAME OVER',0,h*.154,46,GOLD,338,-.065);
   const y=h*.379;
   oval(0,y+88,94,12,'#37184d33');
   const hop=abs(sin(clock*6))*16;
-  mascots[k](0,y-hop,1.57,-.13+sin(clock*5)*.1,clock,record?'joy':'dead',true);
+  mascots[k](0,y-hop,1.57,-.13+sin(clock*5)*.1,clock,record||eleven()&&score>=6?'joy':'dead',true);
   if(record)crown(-23,y-hop-95,1.54,-.28);
-  const label='SCORE  '+score+'     BEST  '+personalBest();
+  const label=(eleven()?score+' / 11':'SCORE  '+score)+'     BEST  '+personalBest();
   box(0,h*.578,282,49,25,INK);txt(label,0,h*.578,22,MILK,'Titan',251);
   pill('replay','TRY AGAIN',0,h*.721,290,66,GOLD,()=>start('solo'),27);
   pill('title','TITLE SCREEN',0,h*.85,235,53,MILK,()=>go('menu'),20);pop()

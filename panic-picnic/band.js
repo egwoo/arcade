@@ -93,6 +93,18 @@ const band=(()=>{
         [84,0,0,0,88,0,0,86,0,0,84,0,81,0,79,0],
         [76,0,0,0,0,0,79,0,0,0,84,0,0,0,0,0]]
     },
+    encore:{
+      bass:[45,48,50,52,45,48,41,52],
+      lead:[
+        [81,0,0,84,0,0,88,0,0,86,0,84,81,0,0,0],
+        [79,0,84,0,0,0,86,0,88,0,0,0,84,0,79,0],
+        [81,0,0,86,0,0,89,0,0,88,0,86,81,0,0,0],
+        [80,0,83,0,0,0,88,0,0,0,0,0,83,0,80,0],
+        [81,0,0,84,0,0,88,0,0,91,0,88,84,0,0,0],
+        [79,0,84,0,0,0,88,0,91,0,0,0,88,0,84,0],
+        [81,0,0,84,0,0,89,0,0,88,0,84,81,0,0,0],
+        [80,0,83,0,0,0,88,0,0,86,0,83,80,0,76,0]]
+    },
     carnival:{
       bass:[46,46,51,52,46,43,48,41],
       lead:[
@@ -325,8 +337,43 @@ const band=(()=>{
       tone(bell,hz(lead),at,.122,.069,left)
     }
   }
+  // Up to 11. A stomping offbeat riff, bright twin lead and a short
+  // drum break at the turnaround. Microgame cues sit above the rhythm.
+  function encoreBeat(bar,n,at,l,b,lead){
+    if([0,3,6,8,11].includes(n)){
+      tone('sine',184,at,.103,.45,bus,47,.002,.083);
+      hiss(at,.018,.104,946,bus);
+      const f=hz(b+(n===3||n===11?7:n===6?12:0)-12);
+      tone('triangle',f*1.02,at,l*1.76,.31,bus,f,.006,.057);
+      tone(brass,f*2.05,at,l*1.17,.082,left,f*1.99,.004,.07)
+    }
+    if(n===4||n===12){
+      tone('triangle',290,at,.056,.145,bus,118);
+      for(let j=0;j<3;j++)hiss(at+j*.008,.066,.12,1300+900*j,j===1?right:left)
+    }
+    if(n%2===0||n===15)hiss(at,n%4?.043:.017,n%4?.077:.061,7400,right);
+    if(n%4===2||n===0||n===13){
+      for(const m of [0,7,12]){
+        const f=hz(b+m);
+        tone(brass,f*1.013,at+m*.00049,l*(n?1.02:2.15),.064,left,f*.994,.011,.059);
+        tone('triangle',f,at+.014,l*.87,.047,right,f*1.005,.004,.063)
+      }
+    }
+    if(lead){
+      const f=hz(lead);
+      tone(brass,f*.446,at,.041,.092,right,f*.502,.004,.039);
+      tone('triangle',f,at+.026,l*1.53,.129,bus,f*1.004,.013,.131,true);
+      tone('square',f*.502,at,l*1.64,.037,right,f*.5,.018,.091);
+      if(bar>=4)tone('sine',f*1.497,at+.036,l*1.1,.051,left)
+    }
+    if(bar%4===3&&n>=12){
+      tone('sine',320-48*(n-12),at,.073,.221,bus,102,.004,.093);
+      hiss(at+.012,.037,.119,1866,bus)
+    }
+  }
   function beat(i,at,l){
     const m=tunes[song],bar=floor(i/16)%m.bass.length,n=i%16,b=m.bass[bar],lead=m.lead[bar][n];
+    if(song==='encore')return encoreBeat(bar,n,at,l,b,lead);
     if(song==='carnival')return fairBeat(bar,n,at,l,b,lead);
     if(song==='picnic')return picnicBeat(bar,n,at,l,b,lead);
     if(song==='stadium')return stadiumBeat(bar,n,at,l,b,lead);
@@ -414,6 +461,19 @@ const band=(()=>{
       }
       case 'tom':note(v?362:430,v?134:177,.154,.216);hiss(t,.047,.163,2207);break;
       case 'candy':hiss(t,.09,.214,1822);run([70+v*3,76+v*3,82+v*3],.038,bell,.085);break;
+      case 'reel':
+        hiss(t,.085,.103,2694+v*132);note(141+v*15,103+v*33,.048,.083,bell);break;
+      case 'slideClick':note(140+v*43,431+v*86,.084,.15,'triangle');hiss(t,.024,.18,1282);break;
+      case 'alertCue':run([79+v*2,72+v*2],.075,brass,.087);break;
+      case 'train':
+        for(let j=0;j<2;j++)for(const f of [521,656,733])note(f*.87,f,j?.39:.134,.059,brass,j*.19);
+        hiss(t,.463,.104,2321);break;
+      case 'engine':
+        for(let j=0;j<11;j++)note(79+j*7,55+j*22,.07,.128,brass,j*.044);
+        hiss(t,.37,.082,633);break;
+      case 'brakes':
+        note(1668,721,.202,.058,'sine');note(961,470,.191,.068,'triangle',.021);
+        hiss(t,.187,.154,2154);run([60,55,67],.098,brass,.093);break;
       case 'channel':
         hiss(t,.087,.23,6214);note(1290,282,.056,.121,'sine');run([67,79,83,88],.058,bell,.091);break;
       case 'fwoop':

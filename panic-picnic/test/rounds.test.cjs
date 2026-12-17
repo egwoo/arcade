@@ -29,7 +29,7 @@ function fixture() {
   const run = code => vm.runInContext(code, sandbox);
   const api = run(`({
     games, collection, specialGames, stickerArt, mixes, packFor, packs, chooseMix, start, update, togglePause, touch,
-    openTable, fieldLayout, fieldPoint, nextTable, pace, get prefs() { return prefs },
+    openTable, fieldLayout, fieldPoint, nextTable, finishTable, fieldDraw, pace, get prefs() { return prefs },
     get board() { return boards },
     get game() { return current },
     get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner, speed, pulse, playTime } },
@@ -52,7 +52,7 @@ function fixture() {
     }
   })`);
   api.until = condition => {
-    for (let i = 0; i < 600 && !condition(); i++) api.update(1 / 60);
+    for (let i = 0; i < 900 && !condition(); i++) api.update(1 / 60);
     assert.ok(condition(), 'Timed out on ' + api.game.id + ' in ' + api.state.phase);
   };
   return api;
@@ -190,12 +190,36 @@ function move(game, g) {
       if (g.phase === 1) return swipe([[0, 60], [g.x, 60]]);
       return press();
     }
+    case 'mummy': return swipe([[102, -78], [102, 83]]);
+    case 'mug': return press(84, g.have[0] !== g.want[0] ? -35 : 36);
+    case 'mime': {
+      const a = g.moves[g.step] * Math.PI / 2;
+      return swipe([[0, 0], [-80 * Math.cos(a), -80 * Math.sin(a)]]);
+    }
+    case 'nope': if (g.target) return press(g.target.x <= 0 ? 118 : -118, 2); return;
+    case 'stilts': return press(-32, g.iGate ? 74 : -70);
+    case 'rails': {
+      const tile = g.tiles.find(v => v.turn);
+      return press(tile.x, g.flip * tile.y);
+    }
+    case 'juggle':
+      for (const o of g.hogs) if (o.y > 18 && o.vy > 0) press(o.x, 44);
+      return;
+    case 'car': {
+      if (g.phase === 0) {
+        const o = g.clowns.find(v => v.hit < 0);
+        return press(o.x, o.y);
+      }
+      if (g.phase === 1) return swipe([[(g.want - 1) * 106, 55], [-42, -41]]);
+      if (Math.abs(g.x - g.stop) < g.safe) press();
+      return;
+    }
     default: throw new Error('Missing input sequence for ' + game.id);
   }
 }
 
 function solve(api) {
-  for (let i = 0; i < 600 && api.state.phase === 'active'; i++) {
+  for (let i = 0; i < 900 && api.state.phase === 'active'; i++) {
     if (i >= 9 && i % 4 === 0) api.board.forEach(g => move(api.game, g));
     api.update(1 / 60);
   }
@@ -546,10 +570,10 @@ test('each challenge has a unique id, a practice sticker and exactly one home pa
   const { collection, games, mixes, specialGames, stickerArt } = api;
   assert.equal(mixes.classic.list.length, 22);
   assert.equal(mixes.weird.list.length, 26);
-  assert.equal(mixes.fun.list.length, 16);
+  assert.equal(mixes.fun.list.length, 24);
   assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
   assert.equal(collection.length, games.length + specialGames.length);
-  assert.equal(games.filter(g => g.boss).length, 5);
+  assert.equal(games.filter(g => g.boss).length, 6);
   assert.equal(specialGames.length, 16);
   for (const g of collection) {
     assert.equal(typeof stickerArt[g.id], 'function', g.name);
@@ -858,4 +882,56 @@ test('the piñata wheel rewards lined-up swings and enforces recovery after a mi
     assert.equal(game.players[1].n,n+1);
   }
   api.expectPoint(1);
+});
+
+test('Up to 11 reaches max speed with three bosses and a separate best even after misses', () => {
+  const api = fixture();
+  api.chooseMix('eleven');
+  for (const perfect of [true, false]) {
+    api.start('solo');
+    const bosses = [];
+    for (let n = 1; n <= 11; n++) {
+      api.until(() => api.state.phase === 'active');
+      assert.equal(api.state.speed, n - 1);
+      assert.equal(api.state.roundNo, n);
+      assert.equal(api.state.lives, 3);
+      if (api.game.boss) bosses.push([n, api.board[0].rank]);
+      if (perfect) solve(api);
+      else api.until(() => api.state.phase === 'result');
+    }
+    api.until(() => api.state.screen === 'over');
+    assert.deepEqual(bosses, [[4,0],[8,1],[11,2]]);
+    assert.equal(api.state.score, perfect ? 11 : 0);
+    assert.equal(api.prefs.bestEleven, 11);
+    assert.equal(api.prefs.bestAll, undefined);
+  }
+});
+
+test('Up to 11 duel plays every round and settles a tie on the next point', () => {
+  const api=fixture();
+  api.chooseMix('eleven');
+  api.start('duel');
+  for (let n = 1; n <= 11; n++) {
+    api.until(() => api.state.phase === 'active');
+    assert.equal(!!api.game.shared,[3,7].includes(n));
+    assert.equal(!!api.game.boss,[4,8,11].includes(n));
+    if(n<11)api.finishTable(n<=5?0:1);
+    else api.fieldDraw();
+    assert.equal(api.state.winner,-1);
+  }
+  api.until(()=>api.state.phase==='active');
+  assert.equal(api.state.roundNo,12);
+  assert.equal(api.state.speed,10);
+  api.finishTable(1);
+  api.until(()=>api.state.screen==='over');
+  assert.equal(api.state.winner,1);
+  assert.deepEqual(Array.from(api.state.points),[5,6]);
+  api.start('duel');
+  for(let n=1;n<=11;n++){
+    api.until(()=>api.state.phase==='active');
+    api.finishTable(0);
+    assert.equal(api.state.winner,n===11?0:-1);
+  }
+  api.until(()=>api.state.screen==='over');
+  assert.equal(api.state.roundNo,11);
 });

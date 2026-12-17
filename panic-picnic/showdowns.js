@@ -81,9 +81,9 @@ function tableBack(game,geo){
     }
     if(!landscape){
       box(-w/2+53,h/2-29,82,35,18,INK);star(-w/2+32,h/2-29,11,team[i]);
-      txt(points[i]+' / '+duelGoal,-w/2+66,h/2-29,16,MILK,'Titan',46)
+      txt(eleven()?points[i]+' PTS':points[i]+' / '+duelGoal,-w/2+66,h/2-29,16,MILK,'Titan',46)
     }else{
-      box(0,h/2-26,144,32,16,INK);txt(names[i].toUpperCase()+'  '+points[i]+' / '+duelGoal,0,h/2-26,17,team[i],'Titan',120)
+      box(0,h/2-26,144,32,16,INK);txt(names[i].toUpperCase()+'  '+points[i]+(eleven()?' PTS':' / '+duelGoal),0,h/2-26,17,team[i],'Titan',120)
     }
     const win=roundWin===i,beat=clamp(1-(playTime-game.strokes[i])/.22);
     const sx=faceX+(landscape?-side*beat*11:0),sy=faceY-(landscape?0:beat*11);

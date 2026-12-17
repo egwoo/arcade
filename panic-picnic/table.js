@@ -91,12 +91,15 @@ function renderField(game){
     place(0,sign*(BOARD_Y+(h*.5-BOARD_Y)*.46));facePlayer(i);
     if(landscape){
       box(0,0,33,178,17,INK);txt(names[i][0],0,-64,20,team[i],'Titan');
-      for(let k=0;k<duelGoal;k++)star(0,(k-(duelGoal-1)/2)*19,7.8,points[i]>k?team[i]:'#706384');
+      if(eleven()){
+        txt('RD',0,-14,14,MILK,'Titan');txt(''+roundNo,0,9,20,MILK,'Titan')
+      }else for(let k=0;k<duelGoal;k++)star(0,(k-(duelGoal-1)/2)*19,7.8,points[i]>k?team[i]:'#706384');
       txt(points[i]+'',0,64,18,MILK,'Titan')
     }else{
       box(0,0,245,33,17,INK);txt(names[i].toUpperCase(),-77,0,17,team[i],'Titan',70);
-      for(let k=0;k<duelGoal;k++)star(3+(k-(duelGoal-1)/2)*21,0,9.2,points[i]>k?team[i]:'#706384');
-      txt(points[i]+' / '+duelGoal,84,0,16,MILK,'Titan',53)
+      if(eleven())txt(roundTag(),0,0,15,MILK,'Titan',97);
+      else for(let k=0;k<duelGoal;k++)star(3+(k-(duelGoal-1)/2)*21,0,9.2,points[i]>k?team[i]:'#706384');
+      txt(eleven()?points[i]+' PTS':points[i]+' / '+duelGoal,84,0,16,MILK,'Titan',53)
     }
     pop();
     if(done){
