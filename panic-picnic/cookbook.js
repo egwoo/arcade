@@ -1,7 +1,61 @@
 'use strict';
 // All games can be sampled from the start. Stars are souvenirs, never locks.
-const collection=[...games.filter(g=>!g.boss),...games.filter(g=>g.boss),pieFight(),noodleTug()];
+const specialGames=[
+  {factory:pieFight}, {factory:noodleTug}, {factory:eggHockey,weird:true}, {factory:shootout,weird:true}
+].map(({factory,weird=false})=>({...factory(),factory,weird}));
+function gameList(weird){
+  const fromPack=g=>!!g.weird===weird;
+  return [...games.filter(g=>fromPack(g)&&!g.boss), ...games.filter(g=>fromPack(g)&&g.boss), ...specialGames.filter(fromPack)]
+}
+const packs={classic:gameList(false),weird:gameList(true)};
+const collection=[...packs.classic,...packs.weird];
+const mixes={
+  all:{title:'ALL GAMES',list:collection,best:'bestAll'},
+  weird:{title:'EXTRA WEIRD',list:packs.weird,best:'bestWeird'},
+  classic:{title:'CLASSICS',list:packs.classic,best:'best'}
+};
+let mix='all',pagePack='weird';
+function personalBest(){return prefs[mixes[mix].best]||0}
+function chooseMix(id,remember=false){
+  if(!Object.hasOwn(mixes,id))id='all';
+  mix=id;pagePack=mix==='classic'?'classic':'weird';
+  if(remember){prefs.mix=mix;save()}
+}
+function mixToggle(x,y){
+  const id='mix';
+  control(id,'Game mix: '+mixes[mix].title,x,y,207,46,()=>go('mix'));
+  place(x,y+(heldButton===id?3:0));
+  box(0,3,203,39,21,INK,3.5);box(0,0,203,39,21,MILK,3.5);
+  if(mix==='classic')frank(-79,1,.29,-.15,0);
+  else if(mix==='weird')eggGhost(-79,3,.271,-.08,0);
+  else {place(-80,0,.69);path('M-15 -10 L-9 -10 Q0 -10 5 6 L10 10 H16 M-15 10 H-10 Q-6 10 -3 5 M4 -6 L8 -10 H16 M10 -16 L16 -10 L10 -4 M10 4 L16 10 L10 16',null,5);pop()}
+  txt(mixes[mix].title+(mix==='all'?'  '+collection.length:''),0,0,17,INK,'Titan',129);
+  place(80,0);path('M-8 -4 H8 L0 6Z',INK,1.5);pop();pop()
+}
+function mixPanel(){
+  const {h,bg,full,up}=menuStage();
+  place(0,-up);park(clock,bg,full,h*.58+up);pop();pop();
+  overlayBase('GAME MIX',433);
+  for(const [j,id] of ['all','weird','classic'].entries()){
+    const data=mixes[id],y=-98+85*j,chosen=mix===id;
+    control('mix-'+id,data.title,0,y,293,71,()=>{chooseMix(id,true);go('menu')});
+    place(0,y+(heldButton==='mix-'+id?3:0));
+    capsule(0,0,292,70,chosen?GOLD:id==='weird'?'#d9baff':'#a4eeeb',heldButton==='mix-'+id,19);
+    if(id==='all'){dill(-102,0,.4,.13,clock);frank(-118,1,.42,-.23,clock)}
+    else if(id==='weird')eggGhost(-109,5,.423,-.17,clock);
+    else frank(-109,1,.446,-.23,clock);
+    txt(data.title,4,-11,21,INK,'Titan',182);
+    const best=prefs[data.best]||0;
+    txt(data.list.length+' games'+(best?'   •   Best '+best:''),4,14,16,INK,'Fredoka',175);
+    if(chosen){dot(115,0,16,INK);place(115,0,.67);path('M-11 0 L-3 8 L12 -9',null,6,MILK);pop()}
+    pop()
+  }
+  pill('mix-done','BACK',0,156,198,47,MILK,()=>go('menu'),20);pop()
+}
 const stickerArt={
+  ...weirdStickers,
+  hockey(){egg(0,0,.58,-.13,0,'shock')},
+  kick(){football(0,0,26,0)},
   pluck(){
     for(let k of [-1,1]){dot(k*14,-11,14,MILK,2.6);oval(k*11,-8,4,6,INK)}
     path('M-10 -13 C-29 4 -23 17 -10 14 Q-2 24 9 14 C26 14 22 -3 11 -11','#ff9170',3);
@@ -32,29 +86,50 @@ function token(g,x,y,w,h=w){
   if(prefs.cleared.includes(g.id))star(w/2-6,-h/2+6,12,GOLD,5,.56,2.7,INK,.22);
   pop()
 }
-function stickerCount(x,y){
-  box(x,y,149,34,17,INK);
-  star(x-53,y,11,GOLD,5,.54);txt(prefs.cleared.length+' / '+collection.length,x+11,y,18,MILK,'Titan',87)
+function packTabs(x,y,w){
+  place(x,y);
+  const span=w/2;
+  for(const [j,id] of ['classic','weird'].entries()){
+    const x=(j-.5)*span,selected=pagePack===id;
+    control('page-'+id,'Show '+mixes[id].title,x,0,span-2,46,()=>{
+      pagePack=id;band.sound('whoosh')
+    });
+    box(x,3,span-6,40,20,INK,3.4);
+    box(x,0,span-6,40,20,selected?GOLD:MILK,3.4);
+    txt(mixes[id].title,x,0,16,INK,'Titan',span-22)
+  }
+  pop()
 }
 function practice(){
-  const wide=landscape;
+  const wide=landscape, list=packs[pagePack],regular=list.filter(g=>!g.shared),shared=list.filter(g=>g.shared);
   const {h,bg,full,up}=menuStage(wide);
-  place(0,-up);park(clock,bg,full,h*.61+up);pop();
+  place(0,-up);park(clock,bg,full,h*.61+up,pagePack==='weird');pop();
+  const cleared=collection.reduce((sum,g)=>sum+Number(prefs.cleared.includes(g.id)),0);
+  const count=(x,y)=>{
+    box(x,y,94,32,17,INK);star(x-32,y,10,GOLD);
+    txt(cleared+'/'+collection.length,x+11,y,17,MILK,'Titan',61)
+  };
   if(wide){
     smallButton('back','Back to title',-345,38,backIcon,()=>go('menu'));
-    shout('PRACTICE',-227,h*.277,32,GOLD,240,-.06);stickerCount(-227,h*.423);
-    txt('2 PLAYERS ONLY',-227,h*.558,17,INK,'Fredoka',231,4,MILK);
-    for(let j=0;j<2;j++)token(collection[20+j],-227,h*(.686+.176*j),189,54);
-    for(let i=0;i<20;i++)token(collection[i],-47+(i%5)*88,h/2+(floor(i/5)-1.5)*84,71)
+    shout('PRACTICE',-232,h*.25,32,GOLD,240,-.06);count(-166,37);
+    packTabs(-232,h*.407,245);
+    txt('2 PLAYERS ONLY',-232,h*.562,17,INK,'Fredoka',231,4,MILK);
+    shared.forEach((g,j)=>token(g,-232,h*(.686+.176*j),197,54));
+    const cols=regular.length<=9?3:5,rows=Math.ceil(regular.length/cols);
+    regular.forEach((g,i)=>token(g,129+(i%cols-(cols-1)/2)*88,h/2+(floor(i/cols)-(rows-1)/2)*84,71))
   }else{
     smallButton('back','Back to title',-161,38,backIcon,()=>go('menu'));
-    shout('PRACTICE',0,50,35,GOLD,245,-.038);
-    stickerCount(0,102);
-    const span=min(94,(h-293)/5);
-    for(let i=0;i<20;i++)token(collection[i],(i%4-1.5)*87,h*.226+floor(i/4)*span,min(span-10,74));
-    const row=h*.226+span*4+min(89,h*.105);
+    shout('PRACTICE',-21,38,31,GOLD,204,-.038);count(133,38);
+    packTabs(0,93,342);
+    const rows=Math.ceil(regular.length/4),span=min(rows===5?94:107,(h-284)/rows);
+    const size=min(span-11,75),start=129+size/2+(h-281-rows*span)*.43;
+    regular.forEach((g,i)=>{
+      const n=min(4,regular.length-floor(i/4)*4);
+      token(g,(i%4-(n-1)/2)*87,start+floor(i/4)*span,size)
+    });
+    const row=h-118;
     box(0,row,208,30,15,INK);txt('2 PLAYERS ONLY',0,row,16,MILK,'Titan',192);
-    for(let j=0;j<2;j++)token(collection[20+j],(j-.5)*178,row+63,166,59)
+    shared.forEach((g,j)=>token(g,(j-(shared.length-1)/2)*178,row+62,shared.length===1?223:166,59))
   }
   pop()
 }
@@ -75,7 +150,8 @@ function sampleCard(game,x,y){
 }
 function details(){
   const wide=landscape,g=collection[practiceIndex],{h,bg,full,up}=menuStage(wide);
-  place(0,-up);park(clock,bg,full,h*.646+up);pop();
+  pagePack=g.weird?'weird':'classic';
+  place(0,-up);park(clock,bg,full,h*.646+up,pagePack==='weird');pop();
   smallButton('back','Back to practice',wide?-346:-161,36,backIcon,()=>go('practice'));
   const x=wide?188:0;
   shout(g.boss?'BOSS':g.shared?'SHOWDOWN':'PRACTICE',x,h*(wide?.163:.112),wide?34:36,GOLD,257,-.042);

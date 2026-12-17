@@ -93,6 +93,18 @@ const band=(()=>{
         [84,0,0,0,88,0,0,86,0,0,84,0,81,0,79,0],
         [76,0,0,0,0,0,79,0,0,0,84,0,0,0,0,0]]
     },
+    orbit:{
+      bass:[48,48,53,53,50,55,52,45],
+      lead:[
+        [76,0,0,79,0,0,76,0,74,0,72,0,0,0,67,0],
+        [0,0,72,0,0,0,76,0,79,0,0,0,0,0,81,0],
+        [84,0,0,81,0,0,84,0,81,0,77,0,0,0,72,0],
+        [0,0,77,0,0,0,81,0,79,0,77,0,0,0,76,0],
+        [74,0,0,77,0,0,81,0,84,0,0,0,81,0,77,0],
+        [79,0,0,0,74,0,0,0,77,0,0,74,0,0,71,0],
+        [76,0,0,79,0,0,83,0,86,0,0,0,83,0,79,0],
+        [81,0,0,76,0,0,72,0,69,0,0,0,71,0,72,0]]
+    },
     boss:{
       bass:[45,45,41,40],
       lead:[
@@ -166,9 +178,51 @@ const band=(()=>{
       if(n%4===0)tone(brass,f*1.5,at,l*1.25,.071,bus,f*1.495,.028,.105)
     }
   }
+  // A lopsided ska groove for the other side of the moon. The brass
+  // answers the theremin on alternate bars, with a little descending tom fill.
+  function orbitBeat(bar,n,at,l,b,lead){
+    if(n===0||n===8||n===11||n===14&&bar%2){
+      tone('sine',176,at,.103,.42,bus,47,.002,.114);
+      hiss(at,.017,.081,823,bus)
+    }
+    if(n===4||n===12){
+      hiss(at,.062,.21,1440,bus);hiss(at+.021,.035,.173,3000,bus);
+      tone('triangle',314,at,.054,.135,bus,175)
+    }
+    if(n%2===0||n===15)hiss(at,n%4?.036:.022,n%4?.085:.055,6400,left);
+    if(n%4===0||n===7||n===14){
+      const root=hz(b-12+({0:0,4:7,7:12,8:0,12:12,14:7})[n]);
+      tone('triangle',root*1.044,at,l*(n%2?1:2.62),.286,bus,root,.004,.115);
+      tone(bell,root*1.99,at,l*.93,.087,bus,root*2,.004,.071)
+    }
+    if(n%4===2){
+      const minor=b===45||b===50||b===52;
+      for(const j of [12,minor?15:16,19]){
+        const f=hz(b+j);
+        tone(brass,f,at+.004*(j-12),l*.56,.057,right,f*.983,.004,.065);
+        tone('sine',f*2,at+.011,l*.73,.035,left,f*2.003,.004,.049)
+      }
+    }
+    if(lead){
+      const f=hz(lead),d=l*(n===3||n>=14?1:1.51);
+      if(bar%2===0){
+        tone('sine',f*.842,at,.05,.143,bus,f,.014,.054);
+        tone('triangle',f,at+.039,d,.134,bus,f*1.003,.016,.131,true);
+        tone('sine',f*.5,at,d,.117,bus,f*.501,.003,.12)
+      }else{
+        tone(brass,f*.46,at,d,.12,bus,f*.5,.021,.092,true);
+        tone(bell,f,at,d*.64,.142,bus,f*.999,.002,.12)
+      }
+    }
+    if((bar===3||bar===7)&&n>=12){
+      const f=364-(n-12)*63;
+      tone('sine',f,at,.071,.17,bus,f*.53,.003,.092);hiss(at,.015,.093,1210,bus)
+    }
+  }
   function beat(i,at,l){
     const m=tunes[song],bar=floor(i/16)%m.bass.length,n=i%16,b=m.bass[bar],lead=m.lead[bar][n];
     if(song==='picnic')return picnicBeat(bar,n,at,l,b,lead);
+    if(song==='orbit')return orbitBeat(bar,n,at,l,b,lead);
     if(song==='boss')return bossBeat(bar,n,at,l,b,lead);
     const quick=tempo>154,bounce=song==='bounce';
     if(n===0||n===8||n===11||bounce&&n===6){
@@ -228,6 +282,37 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'elastic':
+        note(122,916,.113,.23,'triangle');note(918,249,.147,.141,brass,.09);
+        note(260,620,.138,.17,'sine',.204);break;
+      case 'shutter':
+        for(let j=0;j<2;j++){hiss(t+j*.107,.047,.35,1720+j*800);note(287,108,.037,.179,bell,j*.107)}
+        note(1155,1120,.07,.078,'sine',.21);break;
+      case 'wisp':note(230+v*85,378+v*86,.094,.095,bell);break;
+      case 'boo':
+        note(361,881,.176,.143,'triangle');note(881,151,.31,.194,'sine',.167);
+        note(415,187,.29,.067,brass,.13);break;
+      case 'stamp':hiss(t,.072,.23,1040);note(186,48,.164,.36);note(398,116,.091,.13,bell,.012);break;
+      case 'flap':hiss(t,.1,.119,997);note(179,415,.083,.145,brass);note(263,585,.111,.113,'sine',.029);break;
+      case 'jet':note(218,1870,.47,.145,'triangle');hiss(t,.45,.17,1440);break;
+      case 'shock':
+        for(let i=0;i<9;i++){const f=i%2?280:640;note(f,83,.033,.073,'sawtooth',i*.039);hiss(t+i*.039,.02,.151,2890)}
+        note(493,225,.252,.12,brass,.22);break;
+      case 'spin':
+        for(let i=0;i<8;i++){note(315,140,.098,.137,bell,i*.07);hiss(t+i*.07,.07,.115,1750-i*123)}
+        note(103,389,.51,.095,'triangle');break;
+      case 'smack':
+        note(294+v*53,96,.082,.192,'triangle');hiss(t,.058,.193,1770);note(619+v*74,369,.082,.112,bell,.02);break;
+      case 'rail':hiss(t,.018,.165,2130);note(762,583,.044,.103,bell);break;
+      case 'kick':note(197,47,.16,.37);hiss(t,.081,.28,912);hiss(t+.054,.2,.13,2683);break;
+      case 'moo':
+        note(101,182,.13,.18,brass);note(181,95,.38,.192,brass,.125);note(260,153,.336,.083,'triangle',.13);break;
+      case 'stadium':
+        hiss(t,.61,.177,1330);hiss(t+.041,.39,.18,890);
+        for(let i=0;i<5;i++)note(240+i*39,607+i*35,.27,.049,brass,i*.039);break;
+      case 'whistle':
+        note(1250,1664,.095,.082);note(1342,1738,.102,.053);hiss(t,.086,.065,2975);
+        note(1710,1394,.083,.074,'sine',.104);break;
       case 'snore':
         note(125,245,.15,.083,brass);note(248,139,.193,.075,brass,.15);
         hiss(t,.28,.063,461);break;

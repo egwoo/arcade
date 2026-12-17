@@ -28,7 +28,8 @@ function fixture() {
   vm.runInContext('Math.random = randomSource(493)', sandbox);
   const run = code => vm.runInContext(code, sandbox);
   const api = run(`({
-    games, collection, start, update, togglePause, touch,
+    games, collection, specialGames, mixes, chooseMix, start, update, togglePause, touch,
+    openTable, fieldLayout, fieldPoint, get prefs() { return prefs },
     get board() { return boards },
     get game() { return current },
     get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner } },
@@ -111,6 +112,21 @@ function move(game, g) {
     case 'moo':
       if (g.ready < 0) return swipe([[-102, 0], [102, 0], [-102, 0]]);
       return Math.abs(g.x) < 28 && press();
+    case 'moon': return swipe([[0, 68], [0, -22]]);
+    case 'bigfoot': return Math.abs(g.x) < 24 && press();
+    case 'spook':
+      return swipe(Array.from({ length: 21 }, (_, i) =>
+        [g.cx + 84 * Math.cos(i * .3), g.cy + 84 * Math.sin(i * .3)]));
+    case 'id': return press(g.same ? 82 : -82, 71);
+    case 'loo': return (g.start === null || g.v > 0 && g.y > g.gap + 3) && press();
+    case 'static': return swipe([[-140, 0], [140, 0], [-140, 0]]);
+    case 'octo': {
+      if (g.matched) return swipe(Array.from({ length: 21 }, (_, i) =>
+        [83 * Math.cos(i * .3), 83 * Math.sin(i * .3)]));
+      const which = g.socks.find((o, j) => j !== g.selected &&
+        g.socks.some((other, k) => k !== j && other.type === o.type));
+      return press(which.x, which.y);
+    }
     default: throw new Error('Missing input sequence for ' + game.id);
   }
 }
@@ -141,7 +157,8 @@ test('solo uses all regular games before repeating, with a boss every sixth roun
   const api = fixture();
   api.start('solo');
   const seen = new Set();
-  for (let i = 1; i <= 21; i++) {
+  for (let i = 1; seen.size < api.games.filter(g => !g.boss).length; i++) {
+    assert.ok(i < 90);
     api.until(() => api.state.phase === 'active');
     assert.equal(Boolean(api.game.boss), i % 6 === 0);
     if (!api.game.boss) {
@@ -262,4 +279,93 @@ test('offline shell covers the actual scripts, fonts, icon and manifest with one
   const expected = new Set([root, ...assets.map(asset => new URL(asset, root).href)]);
   assert.deepEqual(new Set(cacheList), expected);
   for (const asset of assets) assert.ok(readFileSync(join(__dirname, '..', asset.split('?')[0])).length);
+});
+
+test('each shuffle keeps its games, boss rotation and best score separate', () => {
+  const api = fixture();
+  for (const id of ['classic', 'weird', 'all']) {
+    api.chooseMix(id);
+    api.start('solo');
+    const list = api.mixes[id].list;
+    const regular = list.filter(g => !g.shared && !g.boss);
+    const seen = new Set();
+    for (let i = 1; i <= regular.length + Math.floor((regular.length - 1) / 5); i++) {
+      api.until(() => api.state.phase === 'active');
+      assert.ok(list.includes(api.game));
+      if (!api.game.boss) {
+        assert.ok(!seen.has(api.game.id));
+        seen.add(api.game.id);
+      }
+      solve(api);
+    }
+    assert.equal(api.prefs[api.mixes[id].best], api.state.score);
+    assert.equal(seen.size, regular.length);
+  }
+  assert.equal(api.prefs.best, 21);
+});
+
+test('hockey lets both players move at once, hit the egg, bank and score at either end', () => {
+  const api = fixture();
+  api.pick('hockey');
+  api.until(() => api.state.phase === 'active');
+  const game = api.game;
+  for (const i of [0, 1]) game.input(api.board[i], 'down', i ? 102 : -108, i ? -180 : 205);
+  for (let j = 0; j < 55; j++) api.update(1 / 60);
+  assert.equal(game.pads[0].x, -108);
+  assert.equal(game.pads[1].x, 102);
+  Object.assign(game.puck, { x: 147, y: 18, vx: 610, vy: 127 });
+  api.update(.06);
+  assert.ok(game.puck.vx < 0);
+  Object.assign(game.puck, { x: -108, y: 121, vx: 0, vy: 722 });
+  api.update(.06);
+  assert.ok(game.puck.vy < 0);
+  assert.ok(game.contacts > 0);
+  for (const sign of [-1, 1]) {
+    api.until(() => api.state.phase === 'active');
+    for (let j = 0; j < 54; j++) api.update(1 / 60);
+    Object.assign(api.game.puck, { x: 0, y: sign * 247, vx: 0, vy: sign * 600 });
+    api.until(() => api.state.phase === 'result');
+    assert.equal(api.state.roundWin, sign === 1 ? 1 : 0);
+  }
+});
+
+test('shootout alternates the striker, credits blocks, and lets the goalie react in flight', () => {
+  const api = fixture();
+  api.pick('kick');
+  let last = -1;
+  for (const save of [false, true]) {
+    api.until(() => api.state.phase === 'active');
+    const game = api.game;
+    const k = game.kicker;
+    assert.notEqual(k, last);
+    last = k;
+    game.input(api.board[k], 'down', 0, 90);
+    game.input(api.board[k], 'move', -108, 90);
+    game.input(api.board[k], 'up', -108, 90);
+    api.update(.06);
+    if (save) game.input(api.board[1 - k], 'down', -102, -170);
+    api.until(() => api.state.phase === 'result');
+    assert.equal(api.state.roundWin, save ? 1 - k : k);
+    assert.equal(game.saved, save);
+  }
+});
+
+test('table shuffle draws every board before repeating', () => {
+  const api = fixture();
+  api.openTable();
+  api.start('duel');
+  const ids = new Set();
+  for (let i = 0; i < api.specialGames.length; i++) {
+    api.until(() => api.state.phase === 'active');
+    const game = api.game;
+    assert.ok(game.shared);
+    assert.ok(!ids.has(game.id));
+    ids.add(game.id);
+    if (game.id === 'noodles') tap(game, api.board[1]);
+    if (game.id === 'hockey') {
+      for (let j = 0; j < 55; j++) api.update(1 / 60);
+      Object.assign(game.puck, { x: 0, y: -255, vx: 0, vy: -450 });
+    }
+    api.until(() => api.state.phase === 'result');
+  }
 });

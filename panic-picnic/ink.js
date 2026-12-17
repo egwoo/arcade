@@ -322,6 +322,7 @@ function scenery(style,w,h,t){
       }
       gingham(l,56,w,h*.5,25);rect(l,55,w,5,'#62234457');
       break;
+    case 'forest':pines(w,h,t);break;
     case 'sprint':
       citySky(w,h,t);break;
     case 'cabaret':

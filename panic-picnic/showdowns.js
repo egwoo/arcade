@@ -46,12 +46,12 @@ function atTable(g,q,side=0){
   return landscape?[g.x+g.r*q,g.y+side*g.s]:[g.x+side*g.s,g.y-g.r*q]
 }
 function tableIntro(game,i,w,h){
-  background(i,w,h,game.id==='pie'?['#ff8ec4','#ed495d']:['#ffd75e','#ff9149'],clock);
+  background(i,w,h,game.colors,clock);
   const t=clock;
   for(let j of [-1,1])bolt(j*126,-32+5*sin(t*9),1.45,.37*j);
   game.food(0,-54,1.14,sin(t*7)*.24,t);
-  shout(game.call,0,31,37,GOLD,316,-.055);
-  txt(game.hint,0,86,22,INK,'Fredoka',325,4,MILK);
+  shout(game.role?game.role(i):game.call,0,31,37,GOLD,316,-.055);
+  txt(game.tell?game.tell(i):game.hint,0,86,22,INK,'Fredoka',325,4,MILK);
   statusBar(i,w,h)
 }
 function tableBack(game,geo){
