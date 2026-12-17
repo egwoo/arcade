@@ -1,0 +1,265 @@
+// Run from the arcade root with node --test panic-picnic/test/rounds.test.cjs.
+// Load the same scripts and ordering as a phone, without starting the render loop.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const vm = require('node:vm');
+
+const read = file => readFileSync(join(__dirname, '..', file), 'utf8');
+const scripts = [...read('index.html').matchAll(/<script src="([^"?]+)/g)].map(match => match[1]);
+
+function fixture() {
+  const canvas = {
+    clientWidth: 390, clientHeight: 760,
+    getContext: () => ({}), addEventListener() {}, setPointerCapture() {},
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 760 })
+  };
+  const sandbox = vm.createContext({
+    devicePixelRatio: 2,
+    window: { addEventListener() {} },
+    document: {
+      addEventListener() {}, querySelector: () => canvas,
+      fonts: { load: () => new Promise(() => {}) }
+    },
+    performance: { now: () => 0 }
+  });
+  for (const src of scripts) vm.runInContext(read(src), sandbox, { filename: src });
+  vm.runInContext('Math.random = randomSource(493)', sandbox);
+  const run = code => vm.runInContext(code, sandbox);
+  const api = run(`({
+    games, collection, start, update, togglePause, touch,
+    get board() { return boards },
+    get game() { return current },
+    get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner } },
+    pick(id) {
+      practiceIndex = collection.findIndex(g => g.id === id)
+      makeReady(true)
+      start('duel')
+    },
+    play(id, level) {
+      mode = 'duel'
+      picked = null
+      go('play')
+      roundNo = 0
+      deck = [games.find(g => g.id === id)]
+      nextRound()
+      speed = level
+      boards = panes.map((_, i) => makeBoard(i, matchSeed))
+      begin()
+    }
+  })`);
+  api.until = condition => {
+    for (let i = 0; i < 600 && !condition(); i++) api.update(1 / 60);
+    assert.ok(condition(), 'Timed out on ' + api.game.id + ' in ' + api.state.phase);
+  };
+  return api;
+}
+
+function tap(game, board, x = 0, y = 0) {
+  game.input(board, 'down', x, y);
+  if (board.result === null) game.input(board, 'up', x, y);
+}
+
+function drag(game, board, points) {
+  game.input(board, 'down', ...points[0]);
+  for (const point of points.slice(1)) {
+    if (board.result !== null) return;
+    game.input(board, 'move', ...point);
+  }
+  if (board.result === null) game.input(board, 'up', ...points.at(-1));
+}
+
+// A move is issued every few ticks, using only ordinary tap, hold and drag inputs.
+function move(game, g) {
+  if (g.result !== null) return;
+  const press = (x, y) => tap(game, g, x, y);
+  const swipe = points => drag(game, g, points);
+  switch (game.id) {
+    case 'pluck': return swipe([[0, -30], [0, 60]]);
+    case 'soda': return press();
+    case 'fly': return g.arm && press();
+    case 'find': return press(g.items[g.pos].x, g.items[g.pos].y);
+    case 'toast': return !g.lock && press(g.fall, 70);
+    case 'puff':
+      if (g.start === null) game.input(g, 'down');
+      else if (g.size > g.target + .03) game.input(g, 'up');
+      return;
+    case 'flush':
+      return swipe(Array.from({ length: 39 }, (_, i) => [68 * Math.cos(i * .29), 68 * Math.sin(i * .29)]));
+    case 'brush': return swipe([[-110, 10], [110, 10], [-110, 10], [110, 10]]);
+    case 'stack': return Math.abs(g.x - g.base) < 26 && press();
+    case 'choir': return g.t >= g.listen && press((g.notes[g.step] - 1) * 108, 24);
+    case 'jump': return g.pass - g.t < .47 && g.jump === null && press();
+    case 'teeth': return swipe([[g.x, g.y], [g.tx, g.ty]]);
+    case 'goose': {
+      const spot = g.spots.find(s => !s.hit);
+      return spot ? press(spot.x, spot.y) : swipe([[0, 58], [0, -50]]);
+    }
+    case 'toot': return g.snore && !g.held && game.input(g, 'down');
+    case 'peas': return press(g.answer ? 78 : -78, 20);
+    case 'ants': {
+      const bug = g.bugs.find(b => b.isAnt && !b.hit);
+      return press(bug.x, bug.y);
+    }
+    case 'dunk': return swipe([[0, 68], [g.target, -60]]);
+    case 'chop': {
+      const a = g.moves[g.cut] * Math.PI / 2;
+      return swipe([[0, 0], [90 * Math.cos(a), 90 * Math.sin(a)]]);
+    }
+    case 'worm': return swipe(g.dots.map(o => [o.x, o.y]));
+    case 'moo':
+      if (g.ready < 0) return swipe([[-102, 0], [102, 0], [-102, 0]]);
+      return Math.abs(g.x) < 28 && press();
+    default: throw new Error('Missing input sequence for ' + game.id);
+  }
+}
+
+function solve(api) {
+  for (let i = 0; i < 600 && api.state.phase === 'active'; i++) {
+    if (i >= 9 && i % 4 === 0) api.board.forEach(g => move(api.game, g));
+    api.update(1 / 60);
+  }
+  assert.equal(api.state.phase, 'result', api.game.id);
+  for (const board of api.board) assert.equal(board.result, true, api.game.id);
+}
+
+test('every individual game is winnable at every speed and equal play draws', () => {
+  const api = fixture();
+  for (let level = 0; level <= 6; level++) {
+    for (const game of api.games) {
+      api.play(game.id, level);
+      const [a, b] = api.board;
+      assert.equal(JSON.stringify({ ...a, i: 0 }), JSON.stringify({ ...b, i: 0 }), game.id);
+      solve(api);
+      assert.equal(api.state.roundWin, -1, game.id);
+    }
+  }
+});
+
+test('solo uses all regular games before repeating, with a boss every sixth round', () => {
+  const api = fixture();
+  api.start('solo');
+  const seen = new Set();
+  for (let i = 1; i <= 21; i++) {
+    api.until(() => api.state.phase === 'active');
+    assert.equal(Boolean(api.game.boss), i % 6 === 0);
+    if (!api.game.boss) {
+      assert.ok(!seen.has(api.game.id));
+      seen.add(api.game.id);
+    }
+    solve(api);
+    assert.equal(api.state.score, i);
+    assert.equal(api.state.lives, 3);
+  }
+  assert.equal(seen.size, api.games.filter(g => !g.boss).length);
+});
+
+test('solo timeouts cost one heart and a successful boss can return one', () => {
+  const api = fixture();
+  api.start('solo');
+  api.until(() => api.state.phase === 'result');
+  assert.equal(api.state.lives, 2);
+  for (let i = 2; i <= 6; i++) {
+    api.until(() => api.state.phase === 'active');
+    solve(api);
+  }
+  assert.equal(api.state.lives, 3);
+  for (let remaining = 2; remaining >= 0; remaining--) {
+    api.until(() => api.state.phase === 'active');
+    api.until(() => api.state.phase === 'result');
+    assert.equal(api.state.lives, remaining);
+  }
+  api.until(() => api.state.screen === 'over');
+  assert.equal(api.state.lives, 0);
+  assert.equal(api.state.score, 5);
+});
+
+test('mirrored drags score both ways, a second finger cannot steal the opposite board', () => {
+  const api = fixture();
+  api.play('pluck', 0);
+  const send = (kind, pointerId, clientY) => api.touch({
+    clientX: 195, clientY, pointerId, preventDefault() {}, timeStamp: 0
+  }, kind);
+  send('down', 1, 540);
+  send('down', 2, 215);
+  send('move', 1, 100);
+  assert.ok(api.board.every(g => g.result === null));
+  send('move', 2, 100);
+  assert.equal(api.board[1].result, true);
+  send('move', 1, 660);
+  api.update(1 / 60);
+  assert.equal(api.state.roundWin, -1);
+});
+
+test('players can volley, pause mid-flight and finish a chosen first-to-three duel', () => {
+  const api = fixture();
+  api.pick('pie');
+  for (let point = 1; point <= 3; point++) {
+    api.until(() => api.state.phase === 'active');
+    const game = api.game, initial = game.q;
+    api.togglePause();
+    api.update(3);
+    assert.equal(game.q, initial);
+    api.togglePause();
+    for (let i = 0; i < 2 || game.direction < 0; i++) {
+      assert.ok(i < 4);
+      const side = game.direction === 1 ? 1 : 0;
+      api.until(() => game.hot(side));
+      tap(game, api.board[side]);
+    }
+    api.until(() => api.state.phase === 'result');
+    assert.equal(api.state.points[0], point);
+  }
+  api.until(() => api.state.screen === 'over');
+  assert.equal(api.state.winner, 0);
+});
+
+test('the noodle tiebreak goes to the next tap', () => {
+  const api = fixture();
+  api.pick('noodles');
+  api.until(() => api.state.phase === 'active' && api.game.extra);
+  tap(api.game, api.board[1]);
+  api.update(1 / 60);
+  assert.equal(api.state.roundWin, 1);
+  assert.equal(api.state.points[1], 1);
+});
+
+test('a full five-point match includes a shared round and a boss without double scoring', () => {
+  const api = fixture();
+  api.start('duel');
+  for (let i = 1; i <= 5; i++) {
+    api.until(() => api.state.phase === 'active');
+    assert.equal(api.state.roundNo, i);
+    const game = api.game;
+    if (i === 3) {
+      assert.equal(game.id, 'pie');
+      if (game.direction < 0) {
+        api.until(() => game.hot(0));
+        tap(game, api.board[0]);
+      }
+    } else {
+      if (i === 5) assert.equal(game.id, 'goose');
+      for (let frame = 0; api.board[0].result === null && frame < 600; frame++) {
+        if (frame % 4 === 0) move(game, api.board[0]);
+        api.update(1 / 60);
+      }
+    }
+    api.until(() => api.state.phase === 'result');
+    assert.deepEqual(Array.from(api.state.points), [i, 0]);
+    assert.equal(api.state.winner, i < 5 ? -1 : 0);
+  }
+  api.until(() => api.state.screen === 'over');
+});
+
+test('offline shell covers the actual scripts, fonts, icon and manifest with one revision', () => {
+  const html = read('index.html');
+  const assets = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1]);
+  const root = 'https://example.test/arcade/panic-picnic/';
+  const worker = html.match(/serviceWorker\.register\('([^']+)'/)[1];
+  const self = { registration: { scope: root }, location: new URL(worker, root), addEventListener() {} };
+  const cacheList = vm.runInNewContext(read('offline.js') + '\nfiles', { self, URL });
+  const expected = new Set([root, ...assets.map(asset => new URL(asset, root).href)]);
+  assert.deepEqual(new Set(cacheList), expected);
+  for (const asset of assets) assert.ok(readFileSync(join(__dirname, '..', asset.split('?')[0])).length);
+});
