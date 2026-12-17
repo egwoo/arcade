@@ -14,7 +14,9 @@ function gameList(id){
   return [...games.filter(g=>fromPack(g)&&!g.boss), ...games.filter(g=>fromPack(g)&&g.boss), ...specialGames.filter(fromPack)]
 }
 const packs={classic:gameList('classic'),weird:gameList('weird'),fun:gameList('fun'),tv:gameList('tv')};
-const collection=[...packs.classic,...packs.weird,...packs.fun,...packs.tv];
+// The channel number is also its number in the practice book.
+const collection=[...packs.classic,...packs.weird,...packs.fun,
+  ...packs.tv.filter(g=>g.id!=='finale'),...packs.tv.filter(g=>g.id==='finale')];
 const mixes={
   all:{title:'ALL GAMES',list:collection,best:'bestAll'},
   tv:{title:'ODD TV',list:packs.tv,best:'bestTV'},
@@ -133,7 +135,8 @@ function packTabs(x,y,w){
     });
     box(x,3,span-6,40,20,INK,3.4);
     box(x,0,span-6,40,20,selected?GOLD:MILK,3.4);
-    txt(id==='weird'?'WEIRD':mixes[id].title,x,0,14,INK,'Titan',span-12)
+    txt(id==='weird'?'WEIRD':mixes[id].title,x,0,14,INK,'Titan',span-12);
+    if(completed(packs[id]))star(x+span/2-11,-15,10,GOLD,5,.54,2,INK,.24)
   }
   pop()
 }
@@ -147,8 +150,10 @@ function practice(){
   place(0,-up);park(clock,bg,full,h*.61+up,pagePack);pop();
   const cleared=collection.reduce((sum,g)=>sum+Number(prefs.cleared.includes(g.id)),0);
   const count=(x,y)=>{
-    box(x,y,94,32,17,INK);star(x-32,y,10,GOLD);
-    txt(cleared+'/'+collection.length,x+11,y,17,MILK,'Titan',61)
+    box(x,y,94,32,17,INK,champions?3:0,GOLD);
+    if(champions)crown(x-32,y+1,.478,-.09);
+    else star(x-32,y,10,GOLD);
+    txt(cleared+'/'+collection.length,x+11,y,17,champions?GOLD:MILK,'Titan',61)
   };
   if(wide){
     smallButton('back','Back to title',-345,38,backIcon,()=>go('menu'));
@@ -183,7 +188,7 @@ function sampleCard(game,x,y){
   place(0,-2,.86);clipBox(0,0,356,223,23);rays(0,0,280,15,clock*.07,game.colors[1]+'65');
   if(game.shared)game.food(0,2+8*sin(clock*4),1.56,sin(clock*5)*.19,clock);
   else{
-    const preview={rand:randomSource(practiceIndex+5),level:0,rank:0,t:clock%1,u:0,after:0,result:null};
+    const preview={rand:randomSource(practiceIndex+5),level:0,rank:0,t:game.id==='dive'?clock:clock%1,u:0,after:0,result:null};
     game.init(preview);game.draw(preview)
   }
   pop();

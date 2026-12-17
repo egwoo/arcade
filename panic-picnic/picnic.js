@@ -11,6 +11,8 @@ const pointers=new Map(),prefs={music:true,effects:true,best:0,cleared:[]};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('picnic-settings')||'{}'))}catch{}
 if(!Array.isArray(prefs.cleared))prefs.cleared=[];
 function save(){try{localStorage.setItem('picnic-settings',JSON.stringify(prefs))}catch{}}
+function completed(list){return list.every(g=>prefs.cleared.includes(g.id))}
+let champions=completed(collection);
 chooseMix((typeof location!=='undefined'&&new URLSearchParams(location.search).get('mix'))||prefs.mix);
 band.set(prefs.music,prefs.effects);
 function fit(){
@@ -204,6 +206,9 @@ function menu(){
     const i=k<0?0:1,z=clamp((clock-boops[i])/.62),j=sin(z*PI);
     place(k*78,hero+6-abs(sin(t*6+i))*9-j*59,1.29,k*(.24+sin(t*5)*.058)+k*ease(z)*TAU);
     mascots[i](0,0,1,0,t+i*.72,j>.1?'joy':i?'grin':'panic',true,i?-2.6:2.6);
+    if(champions){
+      crown(k*9,-51,.85,k*.21);spark(k*24,-64,4+wave(t+i)*6,MILK,t)
+    }
     pop();
     control('boop'+i,'Boop '+names[i],k*78,hero,120,166,()=>{
       boops[i]=clock;band.sound(i?'raspberry':'boing');menuMusic()
@@ -404,7 +409,7 @@ function begin(){
 function resolve(){
   phase='result';band.focus(false);elapsed=0;pointers.clear();
   if(boards.some(g=>g.result)&&!prefs.cleared.includes(current.id)){
-    prefs.cleared.push(current.id);save()
+    prefs.cleared.push(current.id);champions=completed(collection);save()
   }
   if(mode==='duel'){
     const [a,b]=boards;
@@ -421,7 +426,8 @@ function resolve(){
   }else{
     if(boards[0].result){score++;
       if(!eleven()&&current.boss&&lives<3&&(mix!=='rush'||bossesFaced%mixes.rush.list.length===0)){lives++;boards[0].heartUp=true}
-      band.sound(current.boss?'victory':'win')}else{if(!eleven())lives--;band.sound('lose')}
+      if(current.id!=='finale')band.sound(current.boss?'victory':'win')
+    }else{if(!eleven())lives--;band.sound('lose')}
     if(mode==='solo'&&score>personalBest()){prefs[mixes[mix].best]=score;save();record=true}
   }
 }
@@ -563,14 +569,14 @@ function roundPanel(i,w,h){
     place(0,top,1+.11*sin(PI*clamp(elapsed/.23)),-.036);
     shout(g.call||current.call,0,0,size,MILK,min(328,w-(!duel&&h<445?120:37)));pop();
     const bw=min(307,w-56),y=bot;
-    txt(g.hint||(duel&&current.duelHint)||current.hint,0,y-9,20,INK,'Fredoka',bw,5,MILK);
+    txt(g.hint||(duel&&current.duelHint)||current.hint,0,y-12,20,INK,'Fredoka',bw,5,MILK);
     const width=bw-55,left=-bw/2,remaining=max(0,(g.duration-g.t)/pace());
     box(left+width/2,y+13,width,13,6,INK);
     const len=max(0,(width-6)*(1-g.u));
     if(len)box(left+3+len/2,y+13,len,6,3,g.u>.72?RED:GOLD);
     spark(left+len+2,y+13,6+sin(t*24)*1.5);
-    box(bw/2-23,y+9,47,20,10,INK);
-    txt((Math.ceil(remaining*10)/10).toFixed(1)+'s',bw/2-23,y+8,15,g.u>.72?'#ff9096':MILK,'Lilita',40)
+    box(bw/2-23,y+12,47,20,10,INK);
+    txt((Math.ceil(remaining*10)/10).toFixed(1)+'s',bw/2-23,y+11,15,g.u>.72?'#ff9096':MILK,'Lilita',40)
   }else{
     const scale=.81+.19*backOut(clamp(delay*5));
     place(0,top,scale,-.063);shout(g.caption,0,0,35,g.result?GOLD:MILK,320);pop();

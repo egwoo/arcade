@@ -572,6 +572,29 @@ const band=(()=>{
           note(f*.84,f*1.25,.054,.165,brass,j*.195);note(f*1.24,f*.62,.106,.183,brass,j*.195+.044);
           hiss(t+j*.196,.104,.11,1214)
         }break;
+      case 'cloak':
+        hiss(t,.173,.152,3565);run([91,86,83,79,76,72],.037,bell,.14);break;
+      case 'knock':
+        note(315,122,.074,.293,'triangle');note(462,376,.063,.135,'sine');hiss(t,.043,.144,1489);break;
+      case 'creak':
+        for(let j=0;j<7;j++)note(347+j*j*7,356+j*j*7,.079,.08,brass,j*.043);
+        note(96,57,.182,.257,'triangle',.264);hiss(t+.26,.095,.231,721);break;
+      case 'ding':
+        note(1293,1292,.51,.146,bell);note(1947,1947,.31,.065,'sine');note(646,645,.495,.129,'sine');break;
+      case 'gavel':
+        for(const d of [0,.132]){
+          hiss(t+d,.074,.212,2136);note(249,78,.106,.284,'triangle',d);note(652,369,.051,.114,'sine',d)
+        }break;
+      case 'tilt':
+        note(161,343,.152,.134,brass);note(651,157,.1,.058,'sine',.036);break;
+      case 'digit':{
+        const low=v?941:697,high=v?1336:1209;
+        note(low,low,.113,.066,'sine');note(high,high,.117,.046,'sine');
+        note(177,85,.062,.175,'triangle');break
+      }
+      case 'hundred':
+        run([72,75,76,77,81,84,89],.073,bell,.164);
+        run([53,60,65],.219,brass,.245);hiss(t+.437,.27,.157,6138);break;
       case 'channel':
         hiss(t,.087,.23,6214);note(1290,282,.056,.121,'sine');run([67,79,83,88],.058,bell,.091);break;
       case 'fwoop':

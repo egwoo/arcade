@@ -68,6 +68,96 @@ function broadcastSky(t,w,h,horizon){
   for(let j=horizon+17;j<h;j+=7)line(-w,j,w,j,2.35,'#a790ee25');
   for(let j=-7;j<=7;j++)dot(j*39,horizon+24,3.8,j%3===floor(t*5)%3?GOLD:'#7051a3')
 }
+// Keep the action inside the central 350 x 218 area. Let the set extend
+// above and below it on tall screens and out to the wings in landscape.
+function onAir(w,h,t){
+  for(let k of [-1,1]){
+    place(k*w*.41,-h*.5,1,k*(.37+.12*sin(t*1.8)));
+    path('M-7 0 L8 0 L106 1120 L-106 1120Z','#fff4d32c');pop();
+    place(k*118,-153,.76,.17*k);
+    for(let j=0;j<3;j++){
+      const a=(t+j*.33)%1;
+      place(0,0);alpha(1-a);
+      ringStroke(0,0,11+a*44,k===1?PI-.71:-.71,1.42,4,'#5be7ff');pop()
+    }
+    pop()
+  }
+  if(h>500){
+    box(0,-153,107,32,7,INK,3,'#29193180');
+    box(0,-155,106,29,6,RED,2.5);
+    dot(-39,-155,4.8,wave(t)>.55?MILK:GOLD);
+    txt('ON AIR',8,-155,18,MILK,'Titan',79)
+  }
+  const l=-w/2;
+  rect(l,125,w,h*.5,'#2b1957');
+  if(h>486){
+    colorBars(l,125,w,9);
+    for(let j=0;j<w/27+1;j++)dot(l+13+j*27,146,4.4,j%4===floor(5*t)%4?GOLD:'#8e5eb0')
+  }else colorBars(l,111,w,6);
+  for(let j=0;j<w/19+3;j++){
+    const x=l+j*19,y=180+sin(t*6+j*1.74)*4+9*sin(j*3.59);
+    const col=j%2?'#593291':'#442374';
+    dot(x,y,13,col);box(x,y+20,30,27,12,col)
+  }
+  rect(l,201,w,h*.5,shade(201,311,'#27165200','#26184e'))
+}
+function poolParty(w,h,t){
+  const l=-w*.5;
+  dot(114,-157,32,'#ffe889');spark(94,-172,12,MILK);
+  for(let i=0;i<5;i++)cloud(((i*167+t*13)%(w+200))+l-100,-166-(i*91)%145,.73+i%3*.39,'#fff9');
+  if(h>500)for(let j=-Math.ceil(w/64);j<=Math.ceil(w/64);j++){
+    const y=-156+20*cos(j*.37);
+    place(j*32,y,1,-.23*sin(j*.37));
+    line(-17,0,17,0,3.4,'#56274b');
+    path('M-13 0 H13 L0 23Z',[MILK,RED,GOLD][abs(j)%3],2.5);pop()
+  }
+  rect(l,85,w,h*.5,'#1589c2');
+  for(let j=0;100+31*j<=h/2+12;j++){
+    const y=100+31*j;
+    for(let k=0;k<=w/43+1;k++)oval(l-16+k*43+17*sin(t*1.6+j),y,26,12,j%2?'#20b6ce':'#1ea2cf');
+    rect(l,y,w,21,j%2?'#20b6ce':'#1ea2cf');
+    for(let k=0;k<=w/87;k++){
+      const x=l+45+k*87+24*sin(t*2+j*9+k);
+      line(x-8,y-4,x+10,y-4,3,'#fff7')
+    }
+  }
+}
+function hauntedHill(w,h,t){
+  const l=-w/2;
+  // A crescent moon, with its cutout transparent to the moving sky.
+  place(103,-153,.84,-.29);
+  path('M15 -38 A41 41 0 1 0 33 25 A37 37 0 0 1 15 -38Z','#ffe7ac');pop();
+  for(let j=0;j<15;j++)spark(l+(j*83)%w,-120-j*57%138,2+3*wave(t*.71+j),'#fff9');
+  if(h>500)for(let j=0;j<3;j++){
+    place(-104+j*42+6*sin(t+j),-148+14*sin(t*3+j*4),.73-j*.08,.2*sin(t*4+j),.34+.61*wave(t+j,2.7));
+    path('M0 -3 Q-17 -23 -29 -8 Q-18 -8 -16 4 Q-6 -3 0 12 Q6 -3 16 4 Q18 -8 29 -8 Q17 -23 0 -3Z','#321946');pop()
+  }
+  const fog='#c487c73d';
+  rect(l,153,w,h*.5,'#341943');
+  for(let j=-Math.ceil(w/106);j<=Math.ceil(w/106);j++){
+    const y=110+abs(23*sin(3.79*j));
+    place(53*j,y);rect(-27,0,54,62,'#341943');
+    path('M-30 2 L-4 -21 L30 2Z','#341943');rect(9,-21,6,19,'#341943');
+    for(let u=0;u<6;u++){
+      if(cos(j*73+u*14)<.23)continue;
+      rect(-18+u%3*14,6+floor(u/3)*18,7,10,u%2?'#ebaa7a':'#aa6cbe')
+    }
+    pop()
+  }
+  for(let k=0;k<7;k++)cloud((k*91+t*17)%(w+180)-90+l,201+35*sin(k*16),1.7,fog)
+}
+function discoFloor(w,h,t){
+  for(let k of [-1,1]){
+    place(k*w*.4,-h*.5,1,k*.29+.13*sin(t*2));
+    path('M-9 0 H9 L98 980 H-98Z','#fffce136');pop()
+  }
+  if(h>500)for(let j=-2;j<=2;j++)musicNote(j*63,-147+9*sin(t*5+j),.66+.17*cos(j*3),.24*sin(t*4+j),j%2?MINT:GOLD);
+  rect(-w/2,116,w,h*.5,'#652e82');
+  for(let x=-w;x<=w;x+=32)line(x,116,x*4,420,2,'#ed8cf699');
+  for(let y=116;y<h/2;y+=10+.23*(y-116))line(-w/2,y,w/2,y,2.5,'#f6b4ff99');
+  if(h>460)for(let j=0;j<=w/17;j++)dot(-w/2+j*17,116,4.3,j%3===floor(t*6)%3?MINT:GOLD,1.7)
+}
+
 function screenStatic(x,y,w,h,t,intensity){
   if(intensity<=0)return;
   place(x-w/2,y-h/2);clipBox(w/2,h/2,w,h,7);alpha(intensity);
@@ -87,7 +177,7 @@ function tvDial(x,y,s,a){
   line(0,-25,0,-12,4,MILK);pop()
 }
 addShow({
-  id:'tune',name:'Technical Difficulties',call:'TUNE IN!',hint:'Slide left or right to clear the picture',
+  id:'tune',scene:onAir,name:'Technical Difficulties',call:'TUNE IN!',hint:'Slide left or right to clear the picture',
   seconds:4.86,colors:['#3ae6dc','#5e55ac'],yes:'WE’RE LIVE!',no:'PLEASE STAND BY',
   init(g){
     g.goal=(g.rand()<.5?1:-1)*(62+g.rand()*58);
@@ -371,7 +461,7 @@ function foulMouth(x,y,s,a,t,singing=false){
   path('M-18 9 Q-8 -18 16 2 Q25 9 14 23 Q5 9 -18 9Z',GOLD,3.6);pop()
 }
 addShow({
-  id:'bleep',name:'Fowl Language',call:'BLEEP IT!',hint:'Tap the curse bubbles • Spare the hearts',
+  id:'bleep',scene:onAir,name:'Fowl Language',call:'BLEEP IT!',hint:'Tap the curse bubbles • Spare the hearts',
   colors:['#98e199','#30b3a8'],seconds:5.65,yes:'FAMILY FRIENDLY!',no:'OFF THE AIR!',
   init(g){
     const side=g.rand()<.5?1:-1,skip=1+floor(g.rand()*2);
@@ -444,7 +534,7 @@ function gumLimb(x,y,xx,yy,bend,col){
   }
 }
 addShow({
-  id:'yoga',name:'Pretzel Vision',call:'STRETCH!',hint:'Drag each glove to its matching shape',
+  id:'yoga',scene:discoFloor,name:'Pretzel Vision',call:'STRETCH!',hint:'Drag each glove to its matching shape',
   colors:['#baf784','#36c8ba'],seconds:5.85,yes:'NAMASTRETCH!',no:'KNOT TODAY!',
   init(g){
     const flipped=g.rand()<.56;
@@ -521,7 +611,7 @@ function cinemaPenguin(x,y,s,a,t,mood='grin'){
   for(let n=-2;n<=2;n++)line(10*n,-4,10*n+3,6,2.5,'#e97941');pop();pop()
 }
 addShow({
-  id:'ice',name:'Waddle Rescue',call:'SAVE THE EGG!',hint:'Swipe to slide • Stop at the rocks',
+  id:'ice',scene:'space',name:'Waddle Rescue',call:'SAVE THE EGG!',hint:'Swipe to slide • Stop at the rocks',
   seconds:6.64,colors:['#61e2fa','#5194e9'],yes:'EGG-CELLENT!',no:'COLD FEET!',
   init(g){
     // Skating continues to the edge or the next rock. A straight run to
@@ -621,7 +711,7 @@ function teaCup(x,y,s,p){
   if(p>0)box((p-1)*17,1,34*p,6,3,SKY);pop()
 }
 addShow({
-  id:'tears',name:'Drama Queen',call:'CRY A CUP!',hint:'Slide to steer the tears into the cup',
+  id:'tears',scene:'cabaret',name:'Drama Queen',call:'CRY A CUP!',hint:'Slide to steer the tears into the cup',
   seconds:5.8,colors:['#ff93ab','#b15b9a'],yes:'BEST ACTRESS!',no:'DRY EYES!',
   init(g){
     g.cup=(g.rand()<.5?1:-1)*(74+g.rand()*35);

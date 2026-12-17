@@ -31,6 +31,7 @@ function fixture() {
     games, collection, specialGames, stickerArt, mixes, packFor, packs, chooseMix, start, update, togglePause, touch,
     openTable, fieldLayout, fieldPoint, nextTable, finishTable, fieldDraw, pace, get prefs() { return prefs },
     get board() { return boards },
+    get champions() { return champions },
     get game() { return current },
     get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner, speed, pulse, playTime } },
     pick(id) {
@@ -248,6 +249,35 @@ function move(game, g) {
       const o = g.ports.find(p => !p.fixed);
       return swipe([[-119, o.left], [119, o.right]]);
     }
+    case 'dive':
+      if (g.cut < 0 && Math.abs(g.land - g.pool) < 24) return swipe([[-136, -74], [136, -74]]);
+      return;
+    case 'hide': return swipe([[0, 0], [-g.x, -g.y]]);
+    case 'knock':
+      if (!g.code[g.n]) return press();
+      if (g.start === null) game.input(g, 'down', 0, 0);
+      else if (g.long) game.input(g, 'up', 0, 0);
+      return;
+    case 'bite': return press((g.which - 1) * 109, 46);
+    case 'lift': return swipe([[0, g.y], [0, g.inside ? g.suite : g.stop]]);
+    case 'aerobics': return press((g.odd % 3 - 1) * 106, g.odd < 3 ? -51 : 51);
+    case 'eyeball': {
+      const gap = g.goal - g.x;
+      if (g.dir && gap * g.dir <= 34) game.input(g, 'up', 0, 0);
+      else if (!g.dir && Math.abs(g.v) < 15) game.input(g, 'down', Math.sign(gap) * 95, 0);
+      return;
+    }
+    case 'rewind':
+      if (!g.shown) return swipe([[132, 78], [g.moment * 270 - 135, 78]]);
+      return press((g.thief - 1) * 101, -15);
+    case 'finale':
+      if (!g.phase) return press((g.keys.indexOf(Number(!g.dial)) + .5) * g.span - 163, 60);
+      if (g.phase === 1) {
+        const o = g.guests.find(o => o.saved < 0);
+        return swipe([[o.x, o.y], [o.x, o.y - 86]]);
+      }
+      if (g.beam) press();
+      return;
     default: throw new Error('Missing input sequence for ' + game.id);
   }
 }
@@ -605,10 +635,14 @@ test('each challenge has a unique id, a practice sticker and exactly one home pa
   assert.equal(mixes.classic.list.length, 22);
   assert.equal(mixes.weird.list.length, 26);
   assert.equal(mixes.fun.list.length, 24);
-  assert.equal(mixes.tv.list.length, 19);
+  assert.equal(mixes.tv.list.length, 28);
   assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
+  assert.equal(new Set(collection.map(g => g.name)).size, 100);
   assert.equal(collection.length, games.length + specialGames.length);
-  assert.equal(games.filter(g => g.boss).length, 7);
+  assert.equal(collection.length, 100);
+  assert.equal(collection.at(-1).id, 'finale');
+  assert.equal(games.filter(g => !g.boss).length, 68);
+  assert.equal(games.filter(g => g.boss).length, 8);
   assert.equal(specialGames.length, 24);
   for (const g of collection) {
     assert.equal(typeof stickerArt[g.id], 'function', g.name);
@@ -1102,4 +1136,117 @@ test('a fast Trunk Show wobble cannot auto-clear while the wheel is untouched', 
     api.until(()=>api.state.phase==='result');
     for(const board of api.board)assert.equal(board.result,false);
   }
+});
+
+test('a fast flick can cut the moving rope and the projected landing matches the dive', () => {
+  const api = fixture();
+  api.play('dive', 10);
+  const [a, b] = api.board;
+  api.until(() => Math.abs(a.land - a.pool) < 22);
+  const target = a.land;
+  drag(api.game, a, [[-151, 95], [151, 95]]);
+  assert.equal(a.cut, -1);
+  drag(api.game, a, [[-151, -74], [151, -74]]);
+  assert.ok(a.cut >= 0);
+  api.until(() => a.result !== null);
+  assert.equal(a.result, true);
+  assert.ok(Math.abs(a.x - target) < .01);
+  assert.equal(b.cut, -1);
+});
+
+test('the gecko can match the next wallpaper repeat from either direction', () => {
+  const api = fixture();
+  api.play('hide', 10);
+  for (const g of api.board) {
+    drag(api.game, g, [[0, 0], [-g.x + (g.i ? 90 : -90), -g.y]]);
+    assert.equal(g.result, true);
+    assert.equal(g.x, 0);
+    assert.equal(g.y, 0);
+  }
+});
+
+test('a cancelled knock and a short tap on a dash leave the code in place', () => {
+  const api = fixture();
+  api.play('knock', 6);
+  const [a] = api.board;
+  while (!a.code[a.n]) tap(api.game, a);
+  const n = a.n;
+  tap(api.game, a);
+  assert.equal(a.n, n);
+  api.game.input(a, 'down');
+  api.until(() => a.long);
+  api.game.input(a, 'cancel');
+  api.game.input(a, 'up');
+  assert.equal(a.n, n);
+  solve(api);
+});
+
+test('Hotel Boo requires a passenger and two separate releases', () => {
+  const api = fixture();
+  api.play('lift', 7);
+  const [a] = api.board;
+  drag(api.game, a, [[0, a.y], [0, a.stop], [0, a.suite]]);
+  assert.equal(a.inside, false);
+  tap(api.game, a, 0, a.stop);
+  assert.equal(a.inside, true);
+  api.game.input(a, 'down', 0, a.suite);
+  api.game.input(a, 'cancel', 0, a.suite);
+  assert.equal(a.result, null);
+  tap(api.game, a, 0, a.suite);
+  assert.equal(a.result, true);
+});
+
+test('Crime Scene: Pie demands evidence on tape, then exactly one accusation', () => {
+  const api = fixture();
+  api.play('rewind', 10);
+  const [a, b] = api.board;
+  for (const g of [a, b]) {
+    tap(api.game, g, (g.thief - 1) * 101, -17);
+    assert.equal(g.result, null);
+    drag(api.game, g, [[135, 77], [-135, 77]]);
+    assert.equal(g.shown, false);
+    move(api.game, g);
+    assert.equal(g.shown, true);
+  }
+  tap(api.game, b, ((b.thief + 1) % 3 - 1) * 101, -17);
+  move(api.game, a);
+  api.update(1 / 60);
+  assert.equal(api.state.roundWin, 0);
+});
+
+test('Channel 100 grows from two guests to four and rejects a mistimed zap', () => {
+  const api = fixture();
+  for (const rank of [0, 1, 2, 3]) {
+    api.play('finale', 10, rank);
+    for (const g of api.board) {
+      assert.equal(g.guests.length, [2, 3, 3, 4][rank]);
+      const key = g.keys.indexOf(0);
+      tap(api.game, g, (key + .5) * g.span - 163, 61);
+      assert.equal(g.dial, 0);
+      for (let i = 0; i < 3; i++) move(api.game, g);
+      assert.equal(g.phase, 1);
+      for (const o of g.guests) {
+        drag(api.game, g, [[o.x, o.y], [o.x, o.y + 45]]);
+        assert.equal(o.saved, -1);
+        move(api.game, g);
+      }
+      assert.equal(g.phase, 2);
+      tap(api.game, g);
+      assert.equal(g.zaps, rank >= 2 ? 2 : 1);
+    }
+    solve(api);
+  }
+});
+
+test('the 100th distinct clear crowns both players without double-counting a draw', () => {
+  const api = fixture();
+  api.prefs.cleared = api.collection.slice(0, -1).map(g => g.id);
+  api.play('bite', 0);
+  solve(api);
+  assert.equal(api.champions, false);
+  assert.equal(api.prefs.cleared.length, 99);
+  api.play('finale', 0);
+  solve(api);
+  assert.equal(api.champions, true);
+  assert.equal(api.prefs.cleared.length, 100);
 });

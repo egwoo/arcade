@@ -262,6 +262,7 @@ function citySky(w,h,t){
   for(let i=-1;i<w/60+1;i++)rect(-w/2+i*60-(scroll*2.4)%60,104,28,5,'#d091eb')
 }
 function scenery(style,w,h,t){
+  if(typeof style==='function')return style(w,h,t);
   const l=-w*.5,top=-h*.5;
   switch(style){
     case 'bath':
