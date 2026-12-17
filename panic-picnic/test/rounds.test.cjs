@@ -376,6 +376,49 @@ test('shootout alternates the striker, credits blocks, and lets the goalie react
   }
 });
 
+test('Moo Cup rewards reading a corner and punishes a late dive or biting on a fake', () => {
+  const api = fixture();
+  for (const frame of [1 / 120, 1 / 60, 1 / 30, .065]) {
+    for (const side of [-1, 1]) {
+      for (const [start, delay, saved] of [[0, .055, true], [0, .2, false], [-114, 0, false], [114, .2, true]]) {
+        api.pick('kick');
+        api.until(() => api.state.phase === 'active');
+        const game = api.game;
+        const striker = api.board[game.kicker], keeper = api.board[1 - game.kicker];
+        const aim = side * 135, fake = side * start;
+        game.input(keeper, 'down', fake);
+        game.input(striker, 'down', fake);
+        for (let i = 0; i < 25; i++) api.update(1 / 60);
+        game.input(striker, 'move', aim);
+        game.input(striker, 'up', aim);
+        for (let t = 0; t < delay; t += frame) api.update(Math.min(frame, delay - t));
+        game.input(keeper, 'move', aim);
+        for (let i = 0; i < 80 && api.state.phase === 'active'; i++) api.update(frame);
+        assert.equal(game.saved, saved);
+        assert.equal(api.state.roundWin, saved ? keeper.i : striker.i);
+        if (start === 0 && delay === .2) {
+          // No extra movement for frames that end after the ball arrives.
+          assert.ok(Math.abs(game.keepX - 29.4 * side) < .001);
+        }
+      }
+    }
+  }
+});
+
+test('a save attempt between frames only gets the remaining time before impact', () => {
+  const api = fixture();
+  api.pick('kick');
+  api.until(() => api.state.phase === 'active');
+  const game = api.game, keeper = api.board[1 - game.kicker];
+  tap(game, api.board[game.kicker], 55, 100);
+  for (let i = 0; i < 4; i++) api.update(.055);
+  keeper.contactTime = .25;
+  game.input(keeper, 'down', 115, 150);
+  api.update(.06);
+  assert.ok(Math.abs(game.keepX - 4.9) < .001);
+  assert.equal(api.state.roundWin, game.kicker);
+});
+
 test('table shuffle draws every board before repeating', () => {
   const api = fixture();
   api.openTable();

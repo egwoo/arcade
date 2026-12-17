@@ -8,7 +8,7 @@ For a quick first match, lay the phone flat in portrait and sit at opposite ends
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
 - **Practice** lets you pick any of the 48 challenges for a short duel. You can also try the 36 microgames and four bosses alone. Collect a star for each one you clear.
 
-Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot, or slide the goalie to block. Roles swap after every kick. Choose **Shuffle All** for a race to five points across eight boards.
+Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across eight boards.
 
 - In **Sauce Draw**, tap only on DRAW. Early taps give your opponent the point.
 - In **Waffle Curling**, drag toward the target and lift to lock in your shot. The closest pat of butter wins after both stop moving.

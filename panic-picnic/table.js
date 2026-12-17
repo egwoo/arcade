@@ -266,33 +266,39 @@ function football(x,y,r,a){
   }
   star(0,0,12,INK,5,.81);oval(-14,-13,6,3,'#ffffffbf',0,INK,-.62);pop()
 }
-function goalie(x,y,i,velocity,celebrate=false){
-  place(x,y,1);facePlayer(i);
-  const a=clamp(velocity/2450,-.34,.34),t=clock;
+function goalie(x,y,i,velocity,celebrate=false,beaten=false){
+  place(x,y,.82);facePlayer(i);
+  const a=clamp(velocity/1510,-.34,.34),t=clock;
   place(0,0,1,a);
   const reach=celebrate?6:0;
   for(let k of [-1,1]){
     line(k*17,2,k*37,-3-reach,10);
     fist(k*38,-5-reach,1.05,k*.38)
   }
-  spaceCow(0,-1,.57,.04*sin(t*6),t,celebrate?'joy':'mad');
+  spaceCow(0,-1,.57,.04*sin(t*6),t,celebrate?'joy':beaten?'shock':'mad');
   box(0,-19,42,8,4,team[i],2.6);
   pop();pop()
 }
 // Change ends every kick, including rematches and visits from the table shuffle.
 let nextStriker=Math.random()<.5?0:1;
 function shootout(){
+  // A keeper who reads the kick from center can cover either post. Committing
+  // to one corner leaves the other open, even with an instant change of mind.
+  const flightTime=.26,keeperSpeed=490,reach=44;
   return {
     id:'kick',name:'Moo Cup',weird:true,shared:true,field:true,call:'MOO CUP!',
     hint:'Slide to aim • Lift to kick',rule:'Kick or save • Swap each turn',colors:['#55dc9a','#0ea798'],trim:'#257160',
     food(x,y,s,a,t){spaceCow(x-18*s,y,s,0,t,'mad');football(x+37*s,y+15*s,24*s,a)},
-    seek:0,keepX:0,vel:0,aim:0,held:false,shot:null,saved:false,timedOut:false,limit:4.5,
+    seek:0,keepX:0,keepTime:0,vel:0,aim:0,held:false,shot:null,saved:false,timedOut:false,limit:4.5,
     init(g){if(!g.i){this.kicker=nextStriker;nextStriker=1-nextStriker;this.side=this.kicker===0?1:-1}},
     role(i){return i===this.kicker?'KICK!':'SAVE!'},
-    tell(i){return i===this.kicker?'Slide to aim • Lift to kick':'Slide to block the ball'},
+    tell(i){return i===this.kicker?'Slide to aim • Lift to kick':'Read the kick • Slide early'},
     input(g,e,x){
       if(g.i!==this.kicker){
-        if(e==='down'||e==='move')this.seek=clamp(x,-118,118);
+        if(e==='down'||e==='move'){
+          this.slideTo(g.contactTime??playTime);
+          this.seek=clamp(x,-118,118)
+        }
         return
       }
       if(this.shot!==null)return;
@@ -301,23 +307,32 @@ function shootout(){
       if(!this.held)return;
       this.aim=clamp(x,-135,135);
       if(e==='up'){
-        this.held=false;this.shot=playTime;band.sound('kick')
+        this.held=false;this.shot=g.contactTime??playTime;band.sound('kick')
       }
     },
-    progress(){return this.shot===null?0:clamp((playTime-this.shot)/.43)},
+    progress(){return this.shot===null?0:clamp((playTime-this.shot)/flightTime)},
     resultText(i){
       if(this.timedOut)return i===this.kicker?'TOO LATE!':'FREE POINT!';
       return this.saved?(i===this.kicker?'DENIED!':'BIG SAVE!'):(i===this.kicker?'GOOOAL!':'SO CLOSE!')
     },
-    step(dt){
-      const d=this.seek-this.keepX;
-      this.vel=clamp(d/max(dt,.0001),-780,780);this.keepX+=this.vel*dt;
+    // Integrate up to each touch and stop at impact. A late swipe must not
+    // get a whole frame of extra movement, especially on a slower phone.
+    slideTo(time){
+      const until=this.shot===null?time:min(time,this.shot+flightTime);
+      const dt=until-this.keepTime;
+      if(dt<=0)return;
+      this.keepTime=until;
+      this.vel=clamp((this.seek-this.keepX)/dt,-keeperSpeed,keeperSpeed);
+      this.keepX+=this.vel*dt
+    },
+    step(){
+      this.slideTo(playTime);
       if(this.shot===null){
         if(playTime>=this.limit){this.timedOut=true;band.sound('whistle');finishTable(1-this.kicker)}
         return
       }
       if(this.progress()>=1){
-        this.saved=abs(this.aim-this.keepX)<56;
+        this.saved=abs(this.aim-this.keepX)<reach;
         band.sound(this.saved?'moo':'stadium');
         finishTable(this.saved?1-this.kicker:this.kicker)
       }
@@ -346,17 +361,19 @@ function shootout(){
       const start=119,end=-190;
       if(!done&&this.shot===null){
         if(this.held){
-          for(let j=1;j<12;j++){
-            const u=(j+t*6%1)/12;
-            dot(this.aim*u,s*lerp(start,end,u),3,GOLD,1.75)
-          }
-          target(this.aim,s*end,20,t)
+          // Only show the direction beside the striker. No marker over the
+          // keeper's goal to follow while the striker is lining up a fake.
+          const a=Math.atan2(s*(end-start),this.aim);
+          place(0,s*start,1,a);
+          const len=70+3*sin(t*9);
+          line(24,0,len-6,0,10,INK);line(24,0,len-6,0,5,GOLD);
+          arrow(len,0,.96,0,GOLD);pop()
         }
         if(!this.held&&playTime<2.24){
           for(let i=0;i<2;i++){
             const kick=i===this.kicker;
             place(landscape?(kick?121:-94):0,0);
-            fieldCue(i,landscape?68:kick?50:99,kick?'AIM & LIFT':'BLOCK!',team[i],16,landscape?111:130);
+            fieldCue(i,landscape?68:kick?50:99,kick?'AIM & LIFT':'SLIDE!',team[i],16,landscape?111:130);
             pop()
           }
         }
@@ -376,12 +393,12 @@ function shootout(){
         sneaker(42,-18-41*flex,1,-1.44-flex*.43)
       }
       pop();
-      goalie(this.keepX,-s*188,1-this.kicker,this.vel,this.saved);
+      goalie(this.keepX,-s*188,1-this.kicker,this.vel,this.saved,goal);
       const x=this.aim*flight,y=s*(lerp(start,end,flight)+(this.saved?87:goal?-53:0)*ease(after*7));
-      if(this.shot!==null){
+      if(this.shot!==null&&after<.1){
         for(let i=1;i<=4;i++){
           const k=clamp(flight-i*.045);
-          dot(this.aim*k,s*lerp(start,end,k),11-i*1.6,'#fff9db7c')
+          dot(this.aim*k,s*lerp(start,end,k),(11-i*1.6)*(1-after*10),'#fff9db7c')
         }
       }
       dot(x+4,y+8,18,'#10383835');football(x,y,21+5*sin(flight*PI),flight*8+after*5);
