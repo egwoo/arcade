@@ -566,11 +566,20 @@ addGame({
   colors:['#42c6f5','#b0eff9'],seconds:6.8,yes:'GOOSE IS COOKED!',no:'HONKED!',
   init(g){
     g.spots=[{x:-101,y:28},{x:98,y:25},{x:0,y:62}];
-    g.last=-1;g.bonk=0;g.from=null;g.next=false;g.phase=g.rand()*TAU
+    g.last=-1;g.bonk=0;g.from=null;g.next=false;g.phase=g.rand()*TAU;
+    if(g.rank>=1)g.spots.push({x:g.rand()<.5?-106:106,y:-61});
+    if(g.rank>=2)g.spots.push({x:-g.spots[3].x,y:-61});
+    g.launch=g.rank===3?(g.rand()<.5?-1:1):0;
+    if(g.rank)g.hint='Tap all '+g.spots.length+' targets'
   },
   update(g){
-    g.spots.forEach((s,i)=>{s.y=(i===2?61:20)+sin(g.t*4+g.phase+i)*(i===2?6:21)});
-    if(g.bonk===3){g.call='LAUNCH IT!';g.hint='Swipe up!';g.next=true}
+    g.spots.forEach((s,i)=>{
+      const height=i===2?6:i>2?7:g.rank?14:21;
+      s.y=(i===2?61:i>2?-66:20)+sin(g.t*(4+g.rank*.31)+g.phase+i)*height
+    });
+    if(g.bonk===g.spots.length){
+      g.call='LAUNCH IT!';g.hint='Swipe '+(g.launch?g.launch<0?'left':'right':'up')+'!';g.next=true
+    }
   },
   input(g,e,x,y){
     if(!g.next){
@@ -580,18 +589,25 @@ addGame({
         o.hit=true;g.bonk++;g.last=g.t;band.sound('honk',g.bonk);this.update(g)
       }
     }else{
-      if(isDown(e))g.from=y;
-      if(g.from!==null&&g.from-y>62){band.sound('launch');g.burst(0,1);g.finish(true)}
+      if(e==='cancel'){g.from=null;return}
+      const pos=g.launch?x*g.launch:-y;
+      if(isDown(e))g.from=pos;
+      if(g.from!==null&&pos-g.from>62){band.sound('launch');g.burst(0,1);g.finish(true)}
       if(e==='cancel'||e==='up')g.from=null
     }
   },
   draw(g){
     const t=g.t+g.after,hit=clamp(1-(t-g.last)*3.4),z=g.result?clamp(g.after*1.47):0;
-    goose(sin(t*40)*hit*8,-z*215+5*sin(t*5),.9*(1-z*.78),z*8+.05*sin(t*5),t,hit,g.next);
+    goose(sin(t*40)*hit*8+z*g.launch*224,-z*(g.launch?58:215)+5*sin(t*5),.9*(1-z*.78),z*8+.05*sin(t*5),t,hit,g.next);
     if(g.result){for(let i=-1;i<2;i++)motionLine(40*i,7+z*40,1.45,PI/2)}
     else if(g.next){
-      for(let k of [-1,1])arrow(k*106,-6+sin(t*9)*17,1.6,-PI/2,GOLD);
-      glove(10,40-70*wave(t,1.32),1.14,-.05)
+      if(g.launch){
+        for(let k of [-1,1])arrow(k*106+sin(t*9)*12,1,1.6,g.launch>0?0:PI,GOLD);
+        glove(g.launch*(-64+128*wave(t,1.32)),50,1.14,.31*g.launch)
+      }else{
+        for(let k of [-1,1])arrow(k*106,-6+sin(t*9)*17,1.6,-PI/2,GOLD);
+        glove(10,40-70*wave(t,1.32),1.14,-.05)
+      }
     }else{
       for(const o of g.spots){
         if(!o.hit)target(o.x,o.y,31+sin(t*5)*2,t);

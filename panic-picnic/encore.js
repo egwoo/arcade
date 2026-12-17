@@ -569,7 +569,10 @@ function printer(x,y,s,a,t,mood,code=null){
   if(code){
     box(0,-15,164,75,12,INK,4);
     printerGlyph(0,-14,code.target,1.05);
-    for(let i=0;i<2;i++)dot(-59+118*i,-14,9,i<code.n?MINT:'#807491')
+    for(let i=0;i<code.count;i++){
+      const x=i%2?59:-59,y=-14+(code.count>2?(i<2?-13:13):0);
+      dot(x,y,9,i<code.n?MINT:'#807491')
+    }
   }
   for(let j=-3;j<=3;j++){
     place(21*j,34,1);path('M-9 0 H9 L0 13Z',MILK,1.9);pop()
@@ -607,6 +610,9 @@ addWeird({
   init(g){
     const a=floor(g.rand()*3);
     g.codes=[a,(a+1+floor(g.rand()*2))%3];g.n=0;g.side=g.rand()<.5?1:-1;
+    for(let j=0;j<Math.ceil(g.rank/2);j++)g.codes.push((g.codes.at(-1)+1+floor(g.rand()*2))%3);
+    g.sheets=g.rank>=2?3:2;
+    if(g.sheets>2)g.hint='Swipe down three times';
     g.phase=0;g.last=-1;g.warn=-1;g.grab=null;g.delta=0;g.papers=0
   },
   input(g,e,x,y){
@@ -616,7 +622,7 @@ addWeird({
       const j=clamp(round(x/104)+1,0,2);
       if(j!==g.codes[g.n]){g.warn=g.t;band.sound('bounce');return}
       g.n++;g.last=g.t;band.sound('scanner',j);
-      if(g.n===2){
+      if(g.n===g.codes.length){
         g.phase=2;g.call='UNPLUG IT!';g.hint='Swipe '+(g.side===1?'right':'left')+' to pull the plug';
         band.sound('alarm')
       }else g.call='TAP '+tonerNames[g.codes[g.n]]+'!';
@@ -628,8 +634,8 @@ addWeird({
     if(g.delta>=61){
       g.grab=null;g.delta=0;g.last=g.t;
       if(g.phase===0){
-        band.sound('rip');g.papers++;g.hint='Swipe down once more';
-        if(g.papers===2){
+        band.sound('rip');g.papers++;g.hint=g.sheets-g.papers===2?'Swipe down twice':'Swipe down once more';
+        if(g.papers===g.sheets){
           g.phase=1;g.call='TAP '+tonerNames[g.codes[0]]+'!';
           g.hint='Match the shape on the screen'
         }
@@ -660,7 +666,7 @@ addWeird({
     }
     if(win<1){
       printer(shift+sin(t*63)*(t-g.warn<.2?11:2),-22+win*64,sc*(1-win),h*.1+sin(13*t)*.031+win*5,t,g.result?'dead':'mad',
-        g.phase===1?{target:g.codes[g.n],n:g.n}:null)
+        g.phase===1?{target:g.codes[g.n],n:g.n,count:g.codes.length}:null)
     }
     if(g.phase===0){
       const drop=g.delta*.72-h*44;

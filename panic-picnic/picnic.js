@@ -3,7 +3,7 @@ const nav=document.querySelector('nav'),safe=document.querySelector('#safe');
 const announce=s=>{document.querySelector('#message').textContent=s};
 let W,H,D,area,landscape=false,panes=[],buttons=new Map(),activeButtons=new Set(),heldButton=null;
 let screen='menu',paused=false,clock=0,age=0,previous=0,mode='solo',speed=0,roundNo=0,lives=3,score=0;
-let bossNo=0,series=[0,0],duelNo=0,duelGoal=5,picked=null;
+let bossNo=0,bossesFaced=0,bossTier=0,series=[0,0],duelNo=0,duelGoal=5,picked=null;
 let tableTour=false,tableDeck=[];
 let deck=[],lastId='',current,boards=[],points=[0,0],ready=[false,false],winner=-1,roundWin=-1;
 let phase='',elapsed=0,playTime=0,grace=0,practiceIndex=0,returnScreen='',record=false,matchSeed=0;
@@ -279,7 +279,7 @@ function drawFromBag(){
 }
 function start(m){
   mode=m;paused=false;score=roundNo=speed=0;lives=3;winner=-1;points=[0,0];record=false;
-  if(m!=='duel'||!series.some(Boolean)){deck=[];tableDeck=[]}
+  if(m!=='duel'||!series.some(Boolean)){deck=[];tableDeck=[];bossesFaced=0}
   duelNo=series[0]+series[1];
   const bossCount=mixes[mix].list.filter(g=>g.boss).length;
   if(m!=='duel'||!series.some(Boolean))bossNo=mix==='classic'?0:floor(Math.random()*bossCount);
@@ -323,7 +323,7 @@ function levelBadge(x,y,up=false){
 }
 function makeBoard(i,seed){
   const g={
-    i,level:min(6,speed),rand:randomSource(seed),t:0,u:0,after:0,result:null,finishedAt:Infinity,
+    i,level:min(6,speed),rank:bossTier,rand:randomSource(seed),t:0,u:0,after:0,result:null,finishedAt:Infinity,
     caption:'',bits:[],duration:current.seconds,
     finish(ok,label){
       if(this.result!==null)return;
@@ -350,9 +350,12 @@ function nextRound(){
   if(mode==='practice')current=collection[practiceIndex];
   else if(mode==='duel'&&picked)current=picked.shared?picked.factory():picked;
   else if(mode==='duel'&&tableTour)current=nextTable();
-  else if(bossRound)current=bosses[bossNo++%bosses.length];
+  else if(bossRound||mix==='rush')current=bosses[bossNo++%bosses.length];
   else if(mode==='duel'&&roundNo%4===3)current=mix==='classic'?shared[duelNo++%shared.length].factory():nextTable(shared);
   else current=drawFromBag();
+  // Rank follows encounters, even when a new boss takes the stage. Both
+  // players get the same variant. Single-game practice always teaches rank 1.
+  bossTier=current.boss&&mode!=='practice'?min(3,bossesFaced++):0;
   pulse=rollPulse();
   if(current.shared){
     current.heat=clamp(speed/(tempos.length-1)+pulse*.065);
@@ -394,7 +397,7 @@ function resolve(){
     band.sound(roundWin===-1?'oops':'win')
   }else{
     if(boards[0].result){score++;
-      if(current.boss&&lives<3){lives++;boards[0].heartUp=true}
+      if(current.boss&&lives<3&&(mix!=='rush'||bossesFaced%mixes.rush.list.length===0)){lives++;boards[0].heartUp=true}
       band.sound(current.boss?'victory':'win')}else{lives--;band.sound('lose')}
     if(mode==='solo'&&score>personalBest()){prefs[mixes[mix].best]=score;save();record=true}
   }
@@ -479,7 +482,11 @@ function roundPanel(i,w,h){
     if(current.bossArt)current.bossArt(t);
     else if(current.id==='moo')saucer(0,-46+bob,1.24,sin(t*8)*.16,t);
     else goose(0,-35+bob,.68,sin(t*8)*.07,t);
-    levelBadge(0,-min(half-25,177));
+    place(0,-min(half-25,177));
+    box(0,0,191,32,16,INK,2.5,MILK);
+    txt('RANK '+(bossTier+1),-48,0,17,MILK,'Titan',70);
+    for(let j=0;j<4;j++)star(2+23*j,0,10.8,j<=bossTier?GOLD:'#716584');
+    pop();
     shout('BOSS!',0,29,46,GOLD,281,-.08);
     box(0,83,235,35,17,INK);txt(current.name.toUpperCase(),0,83,23,MILK,'Titan',214);
     statusBar(i,w,h);return
@@ -560,12 +567,12 @@ function togglePause(){
   if(paused){cancelInputs();announce('Paused')}
   else{band.unlock();previous=performance.now();announce('Resumed')}
 }
-function overlayBase(title,height=396){
+function overlayBase(title,height=396,width=346){
   rect(0,0,W,H,'#1c10369e');
-  const s=min((area.w-16)/357,(area.h-16)/height,1.44);
+  const s=min((area.w-16)/(width+11),(area.h-16)/height,1.44);
   place(area.x+area.w/2,area.y+area.h/2,s);
-  box(0,7,346,height-12,37,INK,4);
-  box(0,0,346,height-12,37,MILK,4);
+  box(0,7,width,height-12,37,INK,4);
+  box(0,0,width,height-12,37,MILK,4);
   shout(title,0,43-height/2,36,GOLD,310,-.044)
 }
 function settingsRows(base){

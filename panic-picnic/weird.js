@@ -494,7 +494,9 @@ addWeird({
   bossArt(t){octo(0,-35,.83,.09*sin(t*6),t)},
   init(g){
     const m=floor(g.rand()*4);
-    const colors=[m,m,(m+1)%4,(m+2)%4];
+    g.pairs=g.rank>=2?2:1;g.goal=[5.1,5.8,6.06,7.49][g.rank];
+    if(g.pairs===2){g.call='FIND TWO PAIRS!';g.hint='Tap matching socks'}
+    const colors=[m,m,(m+1)%4,(m+(g.pairs===2?1:2))%4];
     for(let j=3;j>0;j--){
       const i=floor(g.rand()*(j+1));[colors[i],colors[j]]=[colors[j],colors[i]]
     }
@@ -504,14 +506,17 @@ addWeird({
   input(g,e,x,y){
     if(!g.matched){
       if(!isDown(e))return;
-      const j=g.socks.findIndex(o=>hypot(o.x-x,o.y-y)<55);
+      const j=g.socks.findIndex(o=>!o.paired&&hypot(o.x-x,o.y-y)<55);
       if(j<0)return;
       if(j===g.selected){g.selected=-1;return}
       if(g.selected<0){g.selected=j;band.sound('bubble',3);return}
       if(g.socks[j].type!==g.socks[g.selected].type){
         g.selected=j;g.wrong=g.t;band.sound('bounce');return
       }
-      g.matched=true;g.call='SPIN IT!';g.hint='Draw a circle in the washer';band.sound('clack');return
+      g.socks[g.selected].paired=g.socks[j].paired=true;
+      g.pairs--;g.selected=-1;band.sound('clack');
+      if(g.pairs){g.call='ONE MORE PAIR!';return}
+      g.matched=true;g.call='SPIN IT!';g.hint=g.rank===3?'Keep circling until full':'Draw a circle in the washer';return
     }
     if(e==='up'||e==='cancel'||hypot(x,y)<15){g.angle=null;return}
     const a=atan2(y,x);
@@ -519,7 +524,7 @@ addWeird({
       const d=a-g.angle,delta=atan2(sin(d),cos(d)),old=g.turn;
       if(abs(delta)<1.8)g.turn+=delta;
       if(floor(abs(g.turn)*1.7)!==floor(abs(old)*1.7))band.sound('bubble',floor(abs(g.turn)));
-      if(abs(g.turn)>5.1){g.finish(true);g.burst(0,8);band.sound('spin')}
+      if(abs(g.turn)>g.goal){g.finish(true);g.burst(0,8);band.sound('spin')}
     }
     g.angle=a
   },
@@ -540,12 +545,13 @@ addWeird({
       pop();
       if(g.result)twinkles(t,0,0,99,73,11);
       else {
-        ringStroke(0,0,89,-PI/2,g.turn,9,MINT);
+        ringStroke(0,0,89,-PI/2,TAU*g.turn/g.goal,9,MINT);
         for(let k=0;k<2;k++)whirlArrow(k*PI+t*3.4,91)
       }
     }else{
       octo((t-g.wrong<.3?sin(t*59)*8:0),6+sin(t*5)*4,.99,.08*sin(t*3),t,g.result===false?'grin':'mad');
       g.socks.forEach((o,j)=>{
+        if(o.paired){star(o.x,o.y,25,GOLD,5,.54,3,INK,t);return}
         const sel=j===g.selected,right=g.result===false&&g.socks.some((other,k)=>k!==j&&o.type===other.type);
         dot(o.x,o.y,44,sel||right?GOLD:MILK,4);
         if(sel||right)dot(o.x,o.y,38,null,3,INK);

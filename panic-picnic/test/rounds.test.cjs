@@ -38,7 +38,7 @@ function fixture() {
       makeReady(true)
       start('duel')
     },
-    play(id, level) {
+    play(id, level, rank = 0) {
       mode = 'duel'
       picked = null
       go('play')
@@ -46,6 +46,7 @@ function fixture() {
       deck = [games.find(g => g.id === id)]
       nextRound()
       speed = level
+      bossTier = rank
       boards = panes.map((_, i) => makeBoard(i, matchSeed))
       begin()
     }
@@ -95,7 +96,7 @@ function move(game, g) {
     case 'teeth': return swipe([[g.x, g.y], [g.tx, g.ty]]);
     case 'goose': {
       const spot = g.spots.find(s => !s.hit);
-      return spot ? press(spot.x, spot.y) : swipe([[0, 58], [0, -50]]);
+      return spot ? press(spot.x, spot.y) : swipe([[0, 58], [g.launch * 104, -50]]);
     }
     case 'toot': return g.snore && !g.held && game.input(g, 'down');
     case 'peas': return press(g.answer ? 78 : -78, 20);
@@ -123,8 +124,9 @@ function move(game, g) {
     case 'octo': {
       if (g.matched) return swipe(Array.from({ length: 21 }, (_, i) =>
         [83 * Math.cos(i * .3), 83 * Math.sin(i * .3)]));
-      const which = g.socks.find((o, j) => j !== g.selected &&
-        g.socks.some((other, k) => k !== j && other.type === o.type));
+      const which = g.socks.find((o, j) => !o.paired && j !== g.selected &&
+        (g.selected < 0 || g.socks[g.selected].type === o.type) &&
+        g.socks.some((other, k) => k !== j && !other.paired && other.type === o.type));
       return press(which.x, which.y);
     }
     case 'neck':
@@ -682,5 +684,52 @@ test('Moo Cup trims aiming time after the opening kicks and preserves the save w
     game.input(api.board[1-k], 'down', 115);
     api.until(() => api.state.phase === 'result');
     assert.equal(api.state.roundWin, k);
+  }
+});
+
+test('all four ranks of every boss are beatable at top speed on identical boards', () => {
+  const api = fixture();
+  for (const game of api.games.filter(g => g.boss)) {
+    for (let rank = 0; rank <= 3; rank++) {
+      api.play(game.id, 10, rank);
+      const [a, b] = api.board;
+      assert.equal(a.rank, rank);
+      assert.equal(JSON.stringify({ ...a, i: 0 }), JSON.stringify({ ...b, i: 0 }));
+      if (game.id === 'goose') assert.equal(a.spots.length, Math.min(5, 3 + rank));
+      if (game.id === 'moo') assert.equal(a.shield, rank >= 2);
+      if (game.id === 'octo') assert.equal(a.pairs, rank < 2 ? 1 : 2);
+      if (game.id === 'jam') assert.equal(a.codes.length, 2 + Math.ceil(rank / 2));
+      solve(api);
+      assert.equal(api.state.roundWin, -1);
+    }
+  }
+});
+
+test('Boss Rush cycles the whole cast, caps the rank and resets on a fresh run', () => {
+  const api = fixture();
+  api.chooseMix('rush');
+  api.start('solo');
+  const count = api.mixes.rush.list.length, seen = new Set();
+  api.until(() => api.state.phase === 'result');
+  seen.add(api.game.id);
+  assert.equal(api.state.lives, 2);
+  for (let n = 2; n <= count + 3; n++) {
+    api.until(() => api.state.phase === 'active');
+    assert.ok(api.game.boss);
+    assert.equal(api.board[0].rank, Math.min(3, n - 1));
+    if (n <= count) assert.ok(!seen.has(api.game.id));
+    seen.add(api.game.id);
+    solve(api);
+    assert.equal(api.state.lives, n < count ? 2 : 3);
+  }
+  assert.equal(seen.size, count);
+  assert.equal(api.prefs.bestRush, count + 2);
+  api.start('solo');
+  assert.equal(api.board[0].rank, 0);
+  api.pick('goose');
+  for (let n = 0; n <= 4; n++) {
+    api.until(() => api.state.phase === 'active');
+    assert.equal(api.board[0].rank, Math.min(3, n));
+    solve(api);
   }
 });

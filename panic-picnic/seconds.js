@@ -425,15 +425,23 @@ function saucer(x,y,s,a,t,hit=false){
 addGame({
   id:'moo',boss:true,scene:'space',name:'UFO Moo',call:'BREAK FREE!',hint:'Rub left and right',
   colors:['#342992','#9f52bb'],seconds:7.8,yes:'BACK TO MOO!',no:'ABDUCTED!',
-  init(g){g.x=0;g.rub=0;g.old=null;g.phase=g.rand()*TAU;g.ready=-1;g.shot=false;g.duration=4.65},
+  init(g){
+    g.x=0;g.rub=0;g.old=null;g.phase=g.rand()*TAU;g.ready=-1;g.shot=false;g.duration=4.65;
+    g.need=396+g.rank*49;g.width=49-2*g.rank;g.shield=g.rank>=2;g.broken=-1
+  },
   update(g){
-    g.x=sin(g.t*2.04+g.phase)*79;
+    g.x=sin(g.t*(2.04+.112*g.rank)+g.phase)*(79+4*g.rank);
     if(g.ready<0&&g.t>=4.65)g.finish(false)
   },
   input(g,e,x){
     if(g.ready>=0){
       if(isDown(e)&&g.t-g.ready>.22){
-        g.shot=true;const ok=abs(g.x)<49;
+        const ok=abs(g.x)<g.width;
+        if(ok&&g.shield){
+          g.shield=false;g.broken=g.ready=g.t;g.call='ONCE MORE!';g.hint='Shield down • Hit the UFO again';
+          g.burst(g.x,-46);band.sound('ice');return
+        }
+        g.shot=true;
         g.finish(ok);band.sound(ok?'launch':'oops');if(ok)g.burst(0,-44)
       }
       return
@@ -443,14 +451,14 @@ addGame({
     if(g.old!==null&&!isDown(e)){
       const prior=g.rub;g.rub+=abs(here-g.old);
       if(floor(g.rub/55)!==floor(prior/55))band.sound('zap',floor(g.rub/55));
-      if(g.rub>396){
-        g.ready=g.t;g.duration=this.seconds;g.call='FIRE BACK!';g.hint='Tap when the UFO lines up';band.sound('sparkle')
+      if(g.rub>g.need){
+        g.ready=g.t;g.duration=this.seconds;g.call=g.shield?'BREAK THE SHIELD!':'FIRE BACK!';g.hint='Tap when the UFO lines up';band.sound('sparkle')
       }
     }
     g.old=here
   },
   draw(g){
-    const t=g.t+g.after,aim=g.ready>=0,ready=abs(g.x)<49,shot=g.shot?clamp(g.after*3.7):0;
+    const t=g.t+g.after,aim=g.ready>=0,ready=abs(g.x)<g.width&&t-g.ready>.22,shot=g.shot?clamp(g.after*3.7):0;
     if(!aim){
       place(g.x,-47);
       path('M-22 0 L-53 153 H53 L22 0Z','#a7ff987a');
@@ -465,6 +473,15 @@ addGame({
       arrow(0,14,1.07,-PI/2,ready?GOLD:MILK)
     }
     const crash=g.result?ease((g.after-.21)*2.2):0;
+    if(g.shield){
+      oval(g.x,-48,84,57,'#64fbff52',4,'#4bffe5');
+      oval(g.x,-48,78,52,null,2,MILK)
+    }
+    if(t-g.broken<.35){
+      const p=clamp((t-g.broken)/.35);
+      line(0,34,0,-49,14*(1-p),GOLD);
+      for(let j=0;j<11;j++)spark(97*cos(j*.57),-44+53*sin(j*.57),12*(1-p),MINT)
+    }
     saucer(g.x+crash*143,-57-crash*115,1,.08*sin(t*7)+crash*6,t,!!g.result);
     const y=aim?65-(g.result?124:239)*shot:64-clamp(t/4.65)*98;
     if(crash<.9){
@@ -473,7 +490,7 @@ addGame({
     }
     if(!aim&&g.result===null){
       for(const k of [-1,1])arrow(k*(125+sin(t*9)*8),36,1.2,k<0?PI:0,GOLD);
-      box(0,104,181,13,7,INK);const f=clamp(g.rub/396);
+      box(0,104,181,13,7,INK);const f=clamp(g.rub/g.need);
       if(f)box((f-1)*87,104,174*f,7,4,GOLD)
     }
     if(aim&&ready&&!g.shot)goCue(-105,15,'FIRE!',GOLD);

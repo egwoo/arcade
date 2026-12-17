@@ -5,6 +5,8 @@
 For a quick first match, lay the phone flat in portrait and sit at opposite ends. Choose **Table Games → Pie Fight**. Both players tap **Tap when ready**. When your side says **HIT!**, tap anywhere on your half to send the pie back. Each volley gets faster. First to three wins.
 
 - **1 Player** gives you three hearts. Survive the shuffle as it speeds up. A boss arrives every sixth round and can restore one lost heart.
+- Bosses climb from **Rank 1** to **Rank 4** during a run or rematch series. Later encounters can add targets, shields, extra pairs or longer sequences. Solo Practice always uses Rank 1.
+- Choose [Boss Rush](https://egwoo.github.io/arcade/panic-picnic/?mix=rush) to face the whole lineup back to back. In solo Boss Rush, winning the last fight of a cycle restores one missing heart. Each new run starts at Rank 1.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
 - The level rises after every four solo rounds or three duel rounds. Later on, an occasional **Turbo** or **Breather** changes the pace for both players together. The timer shows the seconds you have left. Shared boards change with the level too, from a faster egg to a shrinking dumpling ring.
 - **Practice** lets you pick any of the 50 challenges for a short duel. You can also try the 36 microgames and four bosses alone. Collect a star for each one you clear.
