@@ -204,6 +204,14 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'fanfare':run([60,67,72,76,79,84],.06,brass,.136);break;
+      case 'slurp':hiss(t,.05,.09,1850);note(243+v*24,534+v*42,.071,.105,bell);break;
+      case 'chomp':hiss(t,.085,.22,1354);note(281,62,.13,.233,brass);break;
+      case 'volley':note(214+v*26,888+v*80,.121,.174,'triangle');hiss(t,.04,.171,1350);break;
+      case 'bounce':note(260,116,.103,.117,'triangle');break;
+      case 'splat':
+        hiss(t,.139,.39,887);for(let k=0;k<8;k++)note(633-62*k,97,.05,.105,'sine',k*.022);
+        note(166,48,.26,.189,'sawtooth');break;
       case 'honk':{
         const f=195+v*42;
         note(f*.7,f,.053,.14,brass);note(f*1.03,f*.75,.108,.184,brass,.039);

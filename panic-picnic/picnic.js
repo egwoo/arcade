@@ -3,7 +3,7 @@ const nav=document.querySelector('nav'),safe=document.querySelector('#safe');
 const announce=s=>{document.querySelector('#message').textContent=s};
 let W,H,D,area,landscape=false,panes=[],buttons=new Map(),activeButtons=new Set(),heldButton=null;
 let screen='menu',paused=false,clock=0,age=0,previous=0,mode='solo',speed=0,roundNo=0,lives=3,score=0;
-let bossNo=0,series=[0,0];
+let bossNo=0,series=[0,0],duelNo=0;
 let deck=[],lastId='',current,boards=[],points=[0,0],ready=[false,false],winner=-1,roundWin=-1;
 let phase='',elapsed=0,playTime=0,grace=0,practiceIndex=0,returnScreen='',record=false,matchSeed=0;
 const pointers=new Map(),prefs={music:true,effects:true,best:0};
@@ -31,7 +31,7 @@ function fit(){
   })
 }
 function go(page){
-  screen=page;age=0;band.focus(false);heldButton=null;pointers.clear();
+  screen=page;age=0;band.focus(false);heldButton=null;pointers.clear();activeButtons.clear();
   if(page==='menu'){band.play('picnic',126);announce('Panic Picnic. Choose one or two players.')}
   if(page==='ready'){ready=[false,false];band.play('picnic',126)}
   if(page==='practice')band.play('picnic',126);
@@ -50,8 +50,20 @@ function control(id,label,x,y,w,h,fn){
   let b=buttons.get(id);
   if(!b){
     b=document.createElement('button');b.type='button';
-    b.addEventListener('pointerdown',()=>{band.unlock();heldButton=id});
-    b.addEventListener('click',()=>activate(id,b.action));
+    // A simultaneous two-finger tap can suppress both compatibility clicks
+    // on mobile. Resolve each finger's own release, plus keyboard activation.
+    b.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      band.unlock();heldButton=id;b.finger=e.pointerId;b.setPointerCapture(e.pointerId)
+    });
+    b.addEventListener('pointerup',e=>{
+      if(b.finger!==e.pointerId)return;
+      b.finger=null;
+      const r=b.getBoundingClientRect();
+      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)activate(id,b.action)
+    });
+    b.addEventListener('pointercancel',()=>{b.finger=null});
+    b.addEventListener('click',e=>{if(e.detail===0)activate(id,b.action)});
     nav.append(b);buttons.set(id,b)
   }
   b.action=fn;
@@ -229,7 +241,7 @@ function drawFromBag(){
 }
 function start(m){
   mode=m;paused=false;score=roundNo=speed=0;lives=3;winner=-1;points=[0,0];deck=[];record=false;
-  bossNo=0;go('play');nextRound()
+  bossNo=0;duelNo=series[0]+series[1];go('play');nextRound()
 }
 function makeBoard(i,seed){
   const g={
@@ -255,12 +267,15 @@ function nextRound(){
   speed=mode==='practice'?0:min(6,floor((roundNo-1)/(mode==='duel'?3:4)));
   const bosses=games.filter(g=>g.boss);
   const bossRound=roundNo%(mode==='duel'?5:6)===0;
-  current=mode==='practice'?games[practiceIndex]:bossRound?bosses[bossNo++%bosses.length]:drawFromBag();
+  if(mode==='practice')current=games[practiceIndex];
+  else if(bossRound)current=bosses[bossNo++%bosses.length];
+  else if(mode==='duel'&&roundNo%4===3)current=duelNo++%2?noodleTug():pieFight();
+  else current=drawFromBag();
   lastId=current.id;matchSeed=Math.random()*4294967296>>>0;
   boards=panes.map((_,i)=>makeBoard(i,matchSeed));
   elapsed=playTime=0;grace=Infinity;roundWin=-1;
-  phase=current.boss?'boss':roundNo===1&&mode!=='practice'?'count':speed>old?'faster':'start';
-  if(phase==='boss')band.sound('alarm');else if(phase==='count')band.sound('ready',0);else if(phase==='faster')band.sound('speed');else band.sound('whoosh');
+  phase=current.shared?'table':current.boss?'boss':roundNo===1&&mode!=='practice'?'count':speed>old?'faster':'start';
+  if(phase==='table')band.sound('fanfare');else if(phase==='boss')band.sound('alarm');else if(phase==='count')band.sound('ready',0);else if(phase==='faster')band.sound('speed');else band.sound('whoosh');
   band.play(current.boss?'boss':'rush',(current.boss?157:139)+speed*8);pointers.clear()
 }
 function begin(){
@@ -289,8 +304,8 @@ function update(dt){
   clock+=dt;age+=dt;
   if(screen!=='play')return;
   elapsed+=dt;
-  if(phase==='boss'||phase==='count'||phase==='faster'||phase==='start'){
-    if(elapsed>=(phase==='boss'?1.15:phase==='count'?1.15:phase==='faster'?.83:.34))begin();
+  if(phase==='table'||phase==='boss'||phase==='count'||phase==='faster'||phase==='start'){
+    if(elapsed>=(phase==='table'?1.43:phase==='boss'?1.15:phase==='count'?1.15:phase==='faster'?.83:.34))begin();
     return
   }
   if(phase==='result'){
@@ -303,6 +318,7 @@ function update(dt){
   }
   const rate=1+speed*(current.boss?.08:.114);
   playTime+=dt;
+  if(current.shared){current.step(dt);return}
   for(const g of boards){
     if(g.result===null){
       const prev=g.t;g.t=playTime*rate;g.u=clamp(g.t/g.duration);
@@ -349,6 +365,7 @@ function stageY(){return mode==='duel'?-8:-16}
 function roundPanel(i,w,h){
   const g=boards[i],duel=mode==='duel',t=clock;
   const half=min(h/2,330),top=-half+37,bot=half-(duel?55:71);
+  if(phase==='table'){tableIntro(current,i,w,h);return}
   if(phase==='boss'){
     background(i,w,h,['#ff9147','#ee205c'],t);
     const bob=3*sin(elapsed*10);
@@ -400,9 +417,11 @@ function roundPanel(i,w,h){
   statusBar(i,w,h)
 }
 function playScreen(){
-  eachPane(roundPanel);separate();
+  const table=current.shared&&phase!=='table';
+  if(table)tableObject(current);
+  else{eachPane(roundPanel);separate()}
   const {x,y,w,h}=area,duel=mode==='duel';
-  const xx=duel?x+w/2:x+w-28,yy=duel?y+h/2:y+28;
+  const xx=duel?table&&!landscape?x+27:x+w/2:x+w-28,yy=duel?table&&landscape?y+27:y+h/2:y+28;
   smallButton('pause','Pause',xx,yy,pauseIcon,togglePause,MILK,duel?17:19)
 }
 function togglePause(){
