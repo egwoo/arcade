@@ -9,9 +9,9 @@ For a quick first match, lay the phone flat in portrait and sit at opposite ends
 - Choose [Boss Rush](https://egwoo.github.io/arcade/panic-picnic/?mix=rush) to face the whole lineup back to back. In solo Boss Rush, winning the last fight of a cycle restores one missing heart. Each new run starts at Rank 1.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
 - The level rises after every four solo rounds or three duel rounds. Later on, an occasional **Turbo** or **Breather** changes the pace for both players together. The timer shows the seconds you have left. Shared boards change with the level too, from a faster egg to a shrinking dumpling ring.
-- **Practice** lets you pick any of the 50 challenges for a short duel. You can also try the 36 microgames and four bosses alone. Collect a star for each one you clear.
+- **Practice** lets you pick any of the 58 challenges for a short duel. You can also try the 43 microgames and 5 bosses alone. Collect a star for each one you clear.
 
-Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across ten boards.
+Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across 10 boards.
 
 - In [Snow Brawl](https://egwoo.github.io/arcade/panic-picnic/?table=snow), slide to dodge, then lift to throw. Snowballs can collide. Two hits melt your opponent.
 - In [Bao Bash](https://egwoo.github.io/arcade/panic-picnic/?table=bao), swipe to ram the other dumpling off the steamer. Watch out for the shrinking rim.
@@ -21,7 +21,9 @@ Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a w
 - In **Long Dogs**, swipe on your half to change direction. Avoid the walls and both tails.
 - In **Last Bite**, tap faster than your opponent to pull the meatball toward you.
 
-Use the top button on the title screen to choose All Games, [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original [Classics](https://egwoo.github.io/arcade/panic-picnic/?mix=classic). Each has a separate solo best. Your original best stays with Classics.
+Use the top button on the title screen to choose All Games, [Funhouse](https://egwoo.github.io/arcade/panic-picnic/?mix=fun), [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original [Classics](https://egwoo.github.io/arcade/panic-picnic/?mix=classic). Each has a separate solo best. Your original best stays with Classics.
+
+**Funhouse** takes you to the fair. Fire Granny through a flaming hoop, scratch a dinosaur’s back, count sheep in a flying pig parade, and rescue a raccoon from The Clawfather. Snow Brawl and Bao Bash join in for two players.
 
 **Extra Weird** includes 18 new microgames, two bosses and six Table Games. Stretch a giraffe around a black hole to eat Saturn, scan hamsters for a smuggled rubber duck, or sing backup for a shrimp. In Practice, tap a sticker to see the controls and play as many times as you like.
 

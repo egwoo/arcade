@@ -15,6 +15,7 @@ const packs={classic:gameList('classic'),weird:gameList('weird'),fun:gameList('f
 const collection=[...packs.classic,...packs.weird,...packs.fun];
 const mixes={
   all:{title:'ALL GAMES',list:collection,best:'bestAll'},
+  fun:{title:'FUNHOUSE',list:packs.fun,best:'bestFun'},
   rush:{title:'BOSS RUSH',list:games.filter(g=>g.boss),best:'bestRush'},
   weird:{title:'EXTRA WEIRD',list:packs.weird,best:'bestWeird'},
   classic:{title:'CLASSICS',list:packs.classic,best:'best'}
@@ -23,15 +24,17 @@ let mix='all',pagePack='weird';
 function personalBest(){return prefs[mixes[mix].best]||0}
 function chooseMix(id,remember=false){
   if(!Object.hasOwn(mixes,id))id='all';
-  mix=id;pagePack=mix==='classic'?'classic':'weird';
+  mix=id;pagePack=practicePack();
   if(remember){prefs.mix=mix;save()}
 }
+function practicePack(){return mix==='classic'||mix==='weird'?mix:'fun'}
 function mixToggle(x,y){
   const id='mix';
   control(id,'Game mix: '+mixes[mix].title,x,y,207,46,()=>go('mix'));
   place(x,y+(heldButton===id?3:0));
   box(0,3,203,39,21,INK,3.5);box(0,0,203,39,21,MILK,3.5);
   if(mix==='classic')frank(-79,1,.29,-.15,0);
+  else if(mix==='fun')raccoon(-79,0,.275,-.06,0,'joy',false);
   else if(mix==='rush')crown(-79,0,.51,-.12);
   else if(mix==='weird')eggGhost(-79,3,.271,-.08,0);
   else {place(-80,0,.69);path('M-15 -10 L-9 -10 Q0 -10 5 6 L10 10 H16 M-15 10 H-10 Q-6 10 -3 5 M4 -6 L8 -10 H16 M10 -16 L16 -10 L10 -4 M10 4 L16 10 L10 16',null,5);pop()}
@@ -41,17 +44,18 @@ function mixToggle(x,y){
 function mixPanel(){
   const {h,bg,full,up}=menuStage();
   place(0,-up);park(clock,bg,full,h*.58+up);pop();pop();
-  const order=['all','weird','classic','rush'],cols=landscape?2:1;
+  const order=['all','fun','weird','classic','rush'],cols=landscape?2:1;
   const rows=Math.ceil(order.length/cols),height=160+rows*79;
   overlayBase('GAME MIX',height,landscape?656:346);
   for(const [j,id] of order.entries()){
     const data=mixes[id],y=108-height/2+79*floor(j/cols),chosen=mix===id;
-    const x=landscape?(j%2-.5)*309:0;
+    const x=landscape&&!(order.length%2&&j===order.length-1)?(j%2-.5)*309:0;
     control('mix-'+id,data.title,x,y,293,71,()=>{chooseMix(id,true);go('menu')});
     place(x,y+(heldButton==='mix-'+id?3:0));
-    const col={all:'#a4eeeb',weird:'#d9baff',classic:'#a4eeeb',rush:'#ff9d99'}[id];
+    const col={all:'#a4eeeb',fun:'#ffb68c',weird:'#d9baff',classic:'#a4eeeb',rush:'#ff9d99'}[id];
     capsule(0,0,292,67,chosen?GOLD:col,heldButton==='mix-'+id,19);
     if(id==='all'){dill(-102,0,.4,.13,clock);frank(-118,1,.42,-.23,clock)}
+    else if(id==='fun')raccoon(-111,-1,.48,-.08,clock,'grin',false);
     else if(id==='rush')goose(-109,4,.239,.12,clock);
     else if(id==='weird')eggGhost(-109,5,.423,-.17,clock);
     else frank(-109,1,.446,-.23,clock);
@@ -64,7 +68,7 @@ function mixPanel(){
   pill('mix-done','BACK',0,height/2-49,198,47,MILK,()=>go('menu'),20);pop()
 }
 const stickerArt={
-  ...weirdStickers,
+  ...weirdStickers,...funStickers,
   snow(){snowFighter(0,4,.595,-.15,0,0,'mad',false,true)},
   bao(){sumoBun(0,2,.61,-.07,0,1)},
   draw(){cowboyHat(0,5,.486,-.14)},
@@ -105,15 +109,15 @@ function token(g,x,y,w,h=w){
 }
 function packTabs(x,y,w){
   place(x,y);
-  const span=w/2;
-  for(const [j,id] of ['classic','weird'].entries()){
-    const x=(j-.5)*span,selected=pagePack===id;
+  const span=w/3;
+  for(const [j,id] of ['classic','weird','fun'].entries()){
+    const x=(j-1)*span,selected=pagePack===id;
     control('page-'+id,'Show '+mixes[id].title,x,0,span-2,46,()=>{
       pagePack=id;band.sound('whoosh')
     });
     box(x,3,span-6,40,20,INK,3.4);
     box(x,0,span-6,40,20,selected?GOLD:MILK,3.4);
-    txt(mixes[id].title,x,0,16,INK,'Titan',span-22)
+    txt(mixes[id].title,x,0,15,INK,'Titan',span-13)
   }
   pop()
 }
@@ -124,7 +128,7 @@ function tablePortal(x,y,w,h){
 function practice(){
   const wide=landscape, list=packs[pagePack],regular=list.filter(g=>!g.shared),shared=list.filter(g=>g.shared);
   const {h,bg,full,up}=menuStage(wide);
-  place(0,-up);park(clock,bg,full,h*.61+up,pagePack==='weird');pop();
+  place(0,-up);park(clock,bg,full,h*.61+up,pagePack);pop();
   const cleared=collection.reduce((sum,g)=>sum+Number(prefs.cleared.includes(g.id)),0);
   const count=(x,y)=>{
     box(x,y,94,32,17,INK);star(x-32,y,10,GOLD);
@@ -133,18 +137,18 @@ function practice(){
   if(wide){
     smallButton('back','Back to title',-345,38,backIcon,()=>go('menu'));
     shout('PRACTICE',-232,h*.25,32,GOLD,240,-.06);count(-166,37);
-    packTabs(-232,h*.407,245);
+    packTabs(-228,h*.407,284);
     txt('2 PLAYERS ONLY',-232,h*.562,17,INK,'Fredoka',231,4,MILK);
     if(shared.length>2)tablePortal(-232,h*.747,218,66);
     else shared.forEach((g,j)=>token(g,-232,h*(.686+.176*j),197,54));
-    const cols=regular.length<=9?3:5,rows=Math.ceil(regular.length/cols);
+    const cols=regular.length<=9?3:regular.length<=16?4:5,rows=Math.ceil(regular.length/cols);
     regular.forEach((g,i)=>token(g,129+(i%cols-(cols-1)/2)*88,h/2+(floor(i/cols)-(rows-1)/2)*84,71))
   }else{
     smallButton('back','Back to title',-161,38,backIcon,()=>go('menu'));
     shout('PRACTICE',-21,38,31,GOLD,204,-.038);count(133,38);
     packTabs(0,93,342);
     const rows=Math.ceil(regular.length/4),span=min(rows===5?94:107,(h-284)/rows);
-    const size=min(span-11,75),start=129+size/2+(h-281-rows*span)*.43;
+    const size=min(span-11,75),start=129+size/2+(h-281-rows*span)*.47;
     regular.forEach((g,i)=>{
       const n=min(4,regular.length-floor(i/4)*4);
       token(g,(i%4-(n-1)/2)*87,start+floor(i/4)*span,size)
@@ -173,8 +177,8 @@ function sampleCard(game,x,y){
 }
 function details(){
   const wide=landscape,g=collection[practiceIndex],{h,bg,full,up}=menuStage(wide);
-  pagePack=g.weird?'weird':'classic';
-  place(0,-up);park(clock,bg,full,h*.646+up,pagePack==='weird');pop();
+  pagePack=packFor(g);
+  place(0,-up);park(clock,bg,full,h*.646+up,pagePack);pop();
   smallButton('back','Back to practice',wide?-346:-161,36,backIcon,()=>go('practice'));
   const x=wide?188:0;
   shout(g.boss?'BOSS':g.shared?'SHOWDOWN':'PRACTICE',x,h*(wide?.163:.112),wide?34:36,GOLD,257,-.042);

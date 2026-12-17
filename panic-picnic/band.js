@@ -93,6 +93,18 @@ const band=(()=>{
         [84,0,0,0,88,0,0,86,0,0,84,0,81,0,79,0],
         [76,0,0,0,0,0,79,0,0,0,84,0,0,0,0,0]]
     },
+    carnival:{
+      bass:[46,46,51,52,46,43,48,41],
+      lead:[
+        [74,0,77,0,82,0,0,81,82,0,86,0,84,0,82,0],
+        [80,0,77,0,74,0,0,0,70,0,0,74,77,0,80,0],
+        [79,0,82,0,87,0,0,86,87,0,89,0,87,0,86,0],
+        [85,0,82,0,79,0,0,0,76,0,79,0,82,0,85,0],
+        [86,0,82,0,77,0,0,74,70,0,74,0,77,0,82,0],
+        [86,0,82,0,79,0,0,0,74,0,77,0,79,0,82,0],
+        [84,0,87,0,84,0,0,79,75,0,79,0,77,0,75,0],
+        [72,0,75,0,77,0,0,81,84,0,81,0,77,0,75,0]]
+    },
     stadium:{
       bass:[41,48,50,46,41,48,46,48],
       lead:[
@@ -274,8 +286,48 @@ const band=(()=>{
       hiss(at,.022,.108,1180,bus)
     }
   }
+  // A fairground calliope and plucked brass over a walking tuba.
+  function fairBeat(bar,n,at,l,b,lead){
+    const dim=bar===3,minor=dim||bar===5||bar===6;
+    if(n%4===0){
+      const f=hz(b+(n%8===0?0:dim?6:7)-12);
+      tone('sine',167,at,l*.83,.41,bus,47,.002,.109);
+      tone(brass,f*1.08,at,l*2.09,.164,left,f,.019,.094);
+      tone('triangle',f*2,at,l*2.35,.155,bus,f*1.996,.004,.07)
+    }
+    if(n%4===2){
+      const chord=[12,minor?15:16,dim?18:19];
+      if(bar===1||bar===7)chord.push(22);
+      for(const j of chord){
+        const f=hz(b+j);
+        tone(brass,f*.973,at,.08,.043,right,f,.014,.049);
+        tone('sine',f*2,at+.006,l*.83,.041,left,f*2,.004,.059)
+      }
+      hiss(at,l*.35,.112,7001,left)
+    }
+    if(n===4||n===12||bar%4===3&&n>12){
+      hiss(at,.044,.202,2248,bus);hiss(at+.014,.047,.11,4085,right);
+      tone('triangle',354,at,.062,.128,bus,155)
+    }
+    if(lead){
+      const f=hz(lead-12),short=n===7||n===11,dur=l*(short?.8:n===4?1.91:1.5);
+      tone('sine',f*.96,at,dur,.135,bus,f,.01,.075);
+      if(bar%4<2){
+        tone('sine',f*2.01,at,dur,.147,right,f*2,.019,.065,true);
+        tone('triangle',f*3,at,dur,.054,left,f*3.007,.016,.06)
+      }else{
+        tone(bell,f*2,at,.105,.143,left,f*1.996,.003,.071,true);
+        tone(brass,f*.975,at,dur,.077,bus,f,.008,.05)
+      }
+    }
+    if((n===0||n===8)&&bar%2===0){
+      hiss(at,.058,.137,7466,right);
+      tone(bell,hz(lead),at,.122,.069,left)
+    }
+  }
   function beat(i,at,l){
     const m=tunes[song],bar=floor(i/16)%m.bass.length,n=i%16,b=m.bass[bar],lead=m.lead[bar][n];
+    if(song==='carnival')return fairBeat(bar,n,at,l,b,lead);
     if(song==='picnic')return picnicBeat(bar,n,at,l,b,lead);
     if(song==='stadium')return stadiumBeat(bar,n,at,l,b,lead);
     if(song==='orbit')return orbitBeat(bar,n,at,l,b,lead);
@@ -319,7 +371,7 @@ const band=(()=>{
   function schedule(){
     if(!ctx||!song||stopped||!music||ctx.state!=='running')return;
     const l=15/tempo;when=max(when,ctx.currentTime+.006);
-    while(when<ctx.currentTime+.12){beat(step,when+(step%2?(song==='picnic'?.18:.082)*l:0),l);when+=l;step++}
+    while(when<ctx.currentTime+.12){beat(step,when+(step%2?(song==='picnic'?.18:song==='carnival'?.23:.082)*l:0),l);when+=l;step++}
   }
   function play(id,bpm=130){
     if(song!==id){step=0;when=ctx?ctx.currentTime+.04:0}
@@ -338,6 +390,29 @@ const band=(()=>{
       })
     }
     switch(id){
+      case 'channel':
+        hiss(t,.087,.23,6214);note(1290,282,.056,.121,'sine');run([67,79,83,88],.058,bell,.091);break;
+      case 'fwoop':
+        hiss(t,.143,.157,2452);note(239+v*30,975+v*56,.129,.146,'triangle');note(831,261,.078,.09,'sine',.12);break;
+      case 'kaboom':
+        note(178,38,.23,.49,'sine');hiss(t,.205,.39,442);hiss(t,.099,.18,1592);
+        note(591,1602,.27,.099,'sine',.034);note(1602,520,.135,.073,'sine',.294);break;
+      case 'skip':note(239+v*56,528+v*85,.12,.173,bell);note(174+v*41,599,.11,.113,'triangle',.036);break;
+      case 'clatter':
+        [351,660,545,921].forEach((f,i)=>{note(f,f*.83,.082,.118,bell,i*.045);hiss(t+i*.044,.04,.16,1321+i*693)});break;
+      case 'jackpot':run([67,72,76,79,84,88,91],.054,bell,.119);hiss(t+.33,.18,.086,7649);break;
+      case 'scratchy':hiss(t,.037,.102,1936+v*340);note(169+v*65,246+v*82,.047,.078,brass);break;
+      case 'baa':
+        for(let j=0;j<8;j++){
+          const f=262+62*sin(j*.51);
+          note(f*1.047,f,.044,.101,brass,j*.037);note(f*2.01,f*1.94,.047,.047,'triangle',j*.037)
+        }break;
+      case 'oink':
+        note(147,264,.114,.198,brass);hiss(t,.086,.158,1220);note(251,160,.087,.171,brass,.086);break;
+      case 'lights':{
+        const f=hz(67+[0,2,5,7,9,12,16][v%7]);
+        note(f*.99,f,.093,.17,bell);note(f*1.5,f*1.49,.079,.073,'triangle',.038);break
+      }
       case 'turbo':
         run([64,67,71,76,83],.038,brass,.076);hiss(t,.25,.12,3846);break;
       case 'breath':

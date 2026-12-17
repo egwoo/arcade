@@ -154,6 +154,42 @@ function move(game, g) {
       if (g.phase === 0) return swipe([[0, 0], [0, 85]]);
       if (g.phase === 1) return press(105 * (g.codes[g.n] - 1), 65);
       return swipe([[0, 0], [g.side * 94, 0]]);
+    case 'sofa': {
+      const x = (g.winner - 1) * 91;
+      return g.seen ? press(x, 34) : swipe([[x, 55], [x, -42]]);
+    }
+    case 'gran': return Math.abs(g.aim - g.ty) < 18 && press();
+    case 'trash': {
+      if (g.jump !== null) return;
+      // Wait at the curb for an opening through both lanes.
+      if (!g.hop) {
+        for (let row = 0; row < 2; row++) {
+          for (let k = 0; k <= 15; k++) {
+            const t = g.t + .13 + row * .23 + k * .027;
+            if (Math.abs((g.offsets[row] + t * g.vel) % 412 - 206) < 48) return;
+          }
+        }
+      }
+      return press();
+    }
+    case 'snap':
+      if (!g.held) game.input(g, 'down', 0, 0);
+      else if (g.ready) game.input(g, 'up', 0, 0);
+      return;
+    case 'itch': {
+      const o = g.spots.find(s => s.charge < 1);
+      return swipe([[o.x - 52, o.y], [o.x + 52, o.y], [o.x - 52, o.y], [o.x + 52, o.y]]);
+    }
+    case 'flock': return g.t >= g.reveal && press((g.count - 2) * 105, 68);
+    case 'spot': return game.input(g, g.held ? 'move' : 'down', g.tx, g.ty);
+    case 'claw': {
+      if (!g.phase) {
+        const o = g.arms.find(a => a.hp);
+        return press(o.x, o.y);
+      }
+      if (g.phase === 1) return swipe([[0, 60], [g.x, 60]]);
+      return press();
+    }
     default: throw new Error('Missing input sequence for ' + game.id);
   }
 }
@@ -311,7 +347,7 @@ test('offline shell covers the actual scripts, fonts, icon and manifest with one
 
 test('each shuffle keeps its games, boss rotation and best score separate', () => {
   const api = fixture();
-  for (const id of ['classic', 'weird', 'all']) {
+  for (const id of ['classic', 'weird', 'fun', 'all']) {
     api.chooseMix(id);
     api.start('solo');
     const list = api.mixes[id].list;
@@ -510,9 +546,10 @@ test('each challenge has a unique id, a practice sticker and exactly one home pa
   const { collection, games, mixes, specialGames, stickerArt } = api;
   assert.equal(mixes.classic.list.length, 22);
   assert.equal(mixes.weird.list.length, 26);
+  assert.equal(mixes.fun.list.length, 10);
   assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
   assert.equal(collection.length, games.length + specialGames.length);
-  assert.equal(games.filter(g => g.boss).length, 4);
+  assert.equal(games.filter(g => g.boss).length, 5);
   assert.equal(specialGames.length, 10);
   for (const g of collection) {
     assert.equal(typeof stickerArt[g.id], 'function', g.name);
