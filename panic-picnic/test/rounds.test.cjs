@@ -214,6 +214,35 @@ function move(game, g) {
       if (Math.abs(g.x - g.stop) < g.safe) press();
       return;
     }
+    case 'tune': return press(g.goal, 70);
+    case 'rain': {
+      const o = g.fires.find(f => f.out < 0);
+      return game.input(g, g.held ? 'move' : 'down', o.x, o.y - 18);
+    }
+    case 'buy': return press(g.owe >= 10 ? 105 : g.owe >= 5 ? 0 : -105, 62);
+    case 'flip':
+      if (g.start < 0) return swipe([[0, 61], [0, -52]]);
+      return g.ready && press();
+    case 'bleep': {
+      const o = g.words.find(w => !w.safe && w.done < 0 && g.t >= w.at);
+      return o && press(o.x, o.y);
+    }
+    case 'yoga': {
+      const o = g.hands.find(p => !p.stuck);
+      return swipe([[o.x, o.y], [o.tx, o.ty]]);
+    }
+    case 'ice':
+      if (g.slide) return;
+      if (g.turns === 1) return swipe([[0, 0], [88 * g.dx, 0]]);
+      return swipe([[0, 0], [0, -81 * g.dy]]);
+    case 'tears': return press(g.cup, 55);
+    case 'sock':
+      if (!g.phase) {
+        const p = g.pins.find(p => p.off < 0);
+        return press(p.x, p.y);
+      }
+      if (g.phase === 1) return swipe([[0, -52], [0, 80]]);
+      return press(g.cast.find(o => o.saved < 0).x, 70);
     default: throw new Error('Missing input sequence for ' + game.id);
   }
 }
@@ -371,7 +400,7 @@ test('offline shell covers the actual scripts, fonts, icon and manifest with one
 
 test('each shuffle keeps its games, boss rotation and best score separate', () => {
   const api = fixture();
-  for (const id of ['classic', 'weird', 'fun', 'all']) {
+  for (const id of ['classic', 'weird', 'fun', 'tv', 'all']) {
     api.chooseMix(id);
     api.start('solo');
     const list = api.mixes[id].list;
@@ -571,10 +600,11 @@ test('each challenge has a unique id, a practice sticker and exactly one home pa
   assert.equal(mixes.classic.list.length, 22);
   assert.equal(mixes.weird.list.length, 26);
   assert.equal(mixes.fun.list.length, 24);
+  assert.equal(mixes.tv.list.length, 11);
   assert.equal(new Set(collection.map(g => g.id)).size, collection.length);
   assert.equal(collection.length, games.length + specialGames.length);
-  assert.equal(games.filter(g => g.boss).length, 6);
-  assert.equal(specialGames.length, 16);
+  assert.equal(games.filter(g => g.boss).length, 7);
+  assert.equal(specialGames.length, 18);
   for (const g of collection) {
     assert.equal(typeof stickerArt[g.id], 'function', g.name);
     assert.ok(api.packs[api.packFor(g)].includes(g));
@@ -934,4 +964,46 @@ test('Up to 11 duel plays every round and settles a tie on the next point', () =
   }
   api.until(()=>api.state.screen==='over');
   assert.equal(api.state.roundNo,11);
+});
+
+test('Cowspiracy shares a simultaneous pickup and grabbing the next cow settles the race', () => {
+  const api=tableFixture('beam'), game=api.game, [a,b]=api.board;
+  const cow=game.herd.find(o=>!o.pig&&Math.abs(o.x)<120);
+  for(const g of [a,b])tap(game,g,cow.x,g.i?-183:183);
+  api.update(1/60);
+  assert.deepEqual(Array.from(game.ships,s=>s.score),[1,1]);
+  assert.ok(cow.next>0);
+  for(let j=0;j<2;j++){
+    api.at((j+1)*.6);
+    const next=game.herd.find(o=>!o.pig&&Math.abs(o.x)<135&&o.next<=api.state.playTime);
+    tap(game,a,next.x,190);
+    api.update(1/60);
+  }
+  api.expectPoint(0);
+});
+
+test('Planet Pool flips the hole after the first putt and scores exactly once on the second', () => {
+  for(const i of [0,1]){
+    const api=tableFixture('pool'), game=api.game, side=i?-1:1, start=game.pocket;
+    for(let n=0;n<2;n++){
+      drag(game,api.board[i],[[0,side*195],[game.pocket*.51,side*97]]);
+      api.until(()=>game.planets[i].score>n);
+      assert.equal(game.pocket,n?start:-start);
+      if(!n)api.at(api.state.playTime+.5);
+    }
+    api.expectPoint(i);
+    assert.equal(api.state.points[i],1);
+  }
+});
+
+test('Waddle Rescue buffers the next turn and reaches the nest with three swipes', () => {
+  const api=fixture();
+  api.play('ice',4);
+  const g=api.board[0];
+  drag(api.game,g,[[0,0],[0,-85*g.dy]]);
+  drag(api.game,g,[[0,0],[73*g.dx,0]]);
+  api.until(()=>g.turns===2);
+  drag(api.game,g,[[0,0],[0,-85*g.dy]]);
+  api.until(()=>g.result!==null);
+  assert.equal(g.result,true);assert.equal(g.turns,3);
 });

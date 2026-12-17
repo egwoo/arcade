@@ -5,17 +5,19 @@ const specialGames=[
   {factory:quickDraw,weird:true}, {factory:waffleCurl,weird:true},
   {factory:frogFeast,weird:true}, {factory:dogDash,weird:true},
   {factory:snowBrawl,fun:true}, {factory:baoBash,fun:true},
-  ...[paintDuel,playChicken,puffVolley,toadCode,drumBattle,sugarSpin].map(factory=>({factory,fun:true}))
-].map(({factory,weird=false,fun=false})=>({...factory(),factory,weird,fun}));
-function packFor(g){return g.fun?'fun':g.weird?'weird':'classic'}
+  ...[paintDuel,playChicken,puffVolley,toadCode,drumBattle,sugarSpin].map(factory=>({factory,fun:true})),
+  ...[cowBeam,planetPool].map(factory=>({factory,tv:true}))
+].map(({factory,weird=false,fun=false,tv=false})=>({...factory(),factory,weird,fun,tv}));
+function packFor(g){return g.tv?'tv':g.fun?'fun':g.weird?'weird':'classic'}
 function gameList(id){
   const fromPack=g=>packFor(g)===id;
   return [...games.filter(g=>fromPack(g)&&!g.boss), ...games.filter(g=>fromPack(g)&&g.boss), ...specialGames.filter(fromPack)]
 }
-const packs={classic:gameList('classic'),weird:gameList('weird'),fun:gameList('fun')};
-const collection=[...packs.classic,...packs.weird,...packs.fun];
+const packs={classic:gameList('classic'),weird:gameList('weird'),fun:gameList('fun'),tv:gameList('tv')};
+const collection=[...packs.classic,...packs.weird,...packs.fun,...packs.tv];
 const mixes={
   all:{title:'ALL GAMES',list:collection,best:'bestAll'},
+  tv:{title:'ODD TV',list:packs.tv,best:'bestTV'},
   eleven:{title:'UP TO 11',list:collection,best:'bestEleven'},
   fun:{title:'FUNHOUSE',list:packs.fun,best:'bestFun'},
   rush:{title:'BOSS RUSH',list:games.filter(g=>g.boss),best:'bestRush'},
@@ -29,7 +31,7 @@ function chooseMix(id,remember=false){
   mix=id;pagePack=practicePack();
   if(remember){prefs.mix=mix;save()}
 }
-function practicePack(){return mix==='classic'||mix==='weird'?mix:'fun'}
+function practicePack(){return Object.hasOwn(packs,mix)?mix:'tv'}
 function elevenBadge(x,y,s,a,t){
   place(x,y,s,a);
   for(let k of [-1,1])bolt(32*k,-10,.85,k*.72);
@@ -42,7 +44,8 @@ function mixToggle(x,y){
   control(id,'Game mix: '+mixes[mix].title,x,y,207,46,()=>go('mix'));
   place(x,y+(heldButton===id?3:0));
   box(0,3,203,39,21,INK,3.5);box(0,0,203,39,21,MILK,3.5);
-  if(mix==='classic')frank(-79,1,.29,-.15,0);
+  if(mix==='tv')teleBuddy(-79,3,.222,-.085,clock,'grin',false);
+  else if(mix==='classic')frank(-79,1,.29,-.15,0);
   else if(mix==='fun')raccoon(-79,0,.275,-.06,0,'joy',false);
   else if(mix==='eleven')elevenBadge(-79,0,.365,0,clock);
   else if(mix==='rush')crown(-79,0,.51,-.12);
@@ -54,17 +57,18 @@ function mixToggle(x,y){
 function mixPanel(){
   const {h,bg,full,up}=menuStage();
   place(0,-up);park(clock,bg,full,h*.58+up);pop();pop();
-  const order=['all','fun','weird','classic','rush','eleven'],cols=landscape?2:1;
-  const rows=Math.ceil(order.length/cols),height=160+rows*79;
+  const order=['all','tv','fun','weird','classic','rush','eleven'],cols=landscape?2:1;
+  const pitch=landscape?75:76,rows=Math.ceil(order.length/cols),height=160+rows*pitch;
   overlayBase('GAME MIX',height,landscape?656:346);
   for(const [j,id] of order.entries()){
-    const data=mixes[id],y=108-height/2+79*floor(j/cols),chosen=mix===id;
+    const data=mixes[id],y=108-height/2+pitch*floor(j/cols),chosen=mix===id;
     const x=landscape&&!(order.length%2&&j===order.length-1)?(j%2-.5)*309:0;
     control('mix-'+id,data.title,x,y,293,71,()=>{chooseMix(id,true);go('menu')});
     place(x,y+(heldButton==='mix-'+id?3:0));
-    const col={all:'#a4eeeb',fun:'#ffb68c',weird:'#d9baff',classic:'#a4eeeb',rush:'#ff9d99',eleven:'#fb99da'}[id];
+    const col={all:'#a4eeeb',tv:'#8ad8fc',fun:'#ffb68c',weird:'#d9baff',classic:'#a4eeeb',rush:'#ff9d99',eleven:'#fb99da'}[id];
     capsule(0,0,292,67,chosen?GOLD:col,heldButton==='mix-'+id,19);
     if(id==='all'){dill(-102,0,.4,.13,clock);frank(-118,1,.42,-.23,clock)}
+    else if(id==='tv')teleBuddy(-111,4,.396,-.083,clock,'grin',false);
     else if(id==='fun')raccoon(-111,-1,.48,-.08,clock,'grin',false);
     else if(id==='eleven')elevenBadge(-111,0,.66,-.09,clock);
     else if(id==='rush')goose(-109,4,.239,.12,clock);
@@ -80,7 +84,7 @@ function mixPanel(){
   pill('mix-done','BACK',0,height/2-49,198,47,MILK,()=>go('menu'),20);pop()
 }
 const stickerArt={
-  ...weirdStickers,...funStickers,...midwayArt,
+  ...weirdStickers,...funStickers,...midwayArt,...tvStickers,...sportArt,
   snow(){snowFighter(0,4,.595,-.15,0,0,'mad',false,true)},
   bao(){sumoBun(0,2,.61,-.07,0,1)},
   draw(){cowboyHat(0,5,.486,-.14)},
@@ -121,20 +125,20 @@ function token(g,x,y,w,h=w){
 }
 function packTabs(x,y,w){
   place(x,y);
-  const span=w/3;
-  for(const [j,id] of ['classic','weird','fun'].entries()){
-    const x=(j-1)*span,selected=pagePack===id;
+  const tabs=['classic','weird','fun','tv'],span=w/tabs.length;
+  for(const [j,id] of tabs.entries()){
+    const x=(j-(tabs.length-1)*.5)*span,selected=pagePack===id;
     control('page-'+id,'Show '+mixes[id].title,x,0,span-2,46,()=>{
       pagePack=id;band.sound('whoosh')
     });
     box(x,3,span-6,40,20,INK,3.4);
     box(x,0,span-6,40,20,selected?GOLD:MILK,3.4);
-    txt(mixes[id].title,x,0,15,INK,'Titan',span-13)
+    txt(id==='weird'?'WEIRD':mixes[id].title,x,0,14,INK,'Titan',span-12)
   }
   pop()
 }
 function tablePortal(x,y,w,h){
-  pill('goto-tables','TABLE GAMES',x,y,w,h,MINT,()=>{tableReturn='practice';tablePage=pagePack==='fun'?'fun':'picnic';go('tables')},20,
+  pill('goto-tables','TABLE GAMES',x,y,w,h,MINT,()=>{tableReturn='practice';tablePage=defaultTablePage(pagePack);go('tables')},20,
     x=>{egg(x,0,.385,.1,clock,'shock')})
 }
 function practice(){

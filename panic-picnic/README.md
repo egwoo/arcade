@@ -10,10 +10,12 @@ For a quick first match, lay the phone flat in portrait and sit at opposite ends
 - [Up to 11](https://egwoo.github.io/arcade/panic-picnic/?mix=eleven) is an eleven-round score attack. Each round brings a new speed, with bosses on rounds 4, 8 and 11. Solo players get all eleven chances. In two-player mode the higher score wins, with a tiebreaker if needed.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
 - The level rises after every four solo rounds or three duel rounds. Later on, an occasional **Turbo** or **Breather** changes the pace for both players together. The timer shows the seconds you have left. Shared boards change with the level too, from a faster egg to a shrinking dumpling ring.
-- **Practice** lets you pick any of the 72 challenges for a short duel. You can also try the 50 microgames and 6 bosses alone. Collect a star for each one you clear.
+- **Practice** lets you pick any of the 83 challenges for a short duel. You can also try the 58 microgames and 7 bosses alone. Collect a star for each one you clear.
 
-Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across 16 boards.
+Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a whole match on one board. Drag your paddle around your half of the [Egg Hockey rink](https://egwoo.github.io/arcade/panic-picnic/?table=hockey). In [Moo Cup](https://egwoo.github.io/arcade/panic-picnic/?table=kick), slide to aim and lift to shoot. Try faking left and flicking right just before you lift. The goalie can slide early to catch a corner shot. Roles swap after every kick. Choose **Shuffle All** for a race to five points across 18 boards.
 
+- In [Cowspiracy](https://egwoo.github.io/arcade/panic-picnic/?table=beam), slide to line up a cow, then lift to beam it up. Catch a pig for two points. First to three wins the round.
+- In [Planet Pool](https://egwoo.github.io/arcade/panic-picnic/?table=pool), flick anywhere on your end to launch your planet. The black hole changes sides after you sink a shot. First to two wins.
 - In [Snow Brawl](https://egwoo.github.io/arcade/panic-picnic/?table=snow), slide to dodge, then lift to throw. Snowballs can collide. Two hits melt your opponent.
 - In [Bao Bash](https://egwoo.github.io/arcade/panic-picnic/?table=bao), swipe to ram the other dumpling off the steamer. Watch out for the shrinking rim.
 - [Spray Day](https://egwoo.github.io/arcade/panic-picnic/?table=paint) is a tug of war over five stars. Hold a lane to paint it, then slide over and steal a different one.
@@ -28,7 +30,9 @@ Choose [Table Games](https://egwoo.github.io/arcade/panic-picnic/?table) for a w
 - In **Long Dogs**, swipe on your half to change direction. Avoid the walls and both tails.
 - In **Last Bite**, tap faster than your opponent to pull the meatball toward you.
 
-Use the top button on the title screen to choose All Games, [Funhouse](https://egwoo.github.io/arcade/panic-picnic/?mix=fun), [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original [Classics](https://egwoo.github.io/arcade/panic-picnic/?mix=classic). Each has a separate solo best. Your original best stays with Classics.
+Use the top button on the title screen to choose All Games, [Odd TV](https://egwoo.github.io/arcade/panic-picnic/?mix=tv), [Funhouse](https://egwoo.github.io/arcade/panic-picnic/?mix=fun), [Extra Weird](https://egwoo.github.io/arcade/panic-picnic/?mix=weird) or the original [Classics](https://egwoo.github.io/arcade/panic-picnic/?mix=classic). Each has a separate solo best. Your original best stays with Classics.
+
+**Odd TV** broadcasts a different kind of late-night programming. [Censor a parrot](https://egwoo.github.io/arcade/panic-picnic/?game=bleep), [steer an actress’s tears into her teacup](https://egwoo.github.io/arcade/panic-picnic/?game=tears), or [rescue the cast of a monster movie](https://egwoo.github.io/arcade/panic-picnic/?game=sock). For a link to a single practice card, put the game ID after `?game=`.
 
 **Funhouse** takes you to the fair. Fire Granny through a flaming hoop, scratch a dinosaur’s back, count sheep in a flying pig parade, and rescue a raccoon from The Clawfather. Juggle hedgehogs, fix the Ghost Train and find fuel for Clown Carpool. Choose the Funhouse tab in Table Games for eight head-to-head challenges.
 

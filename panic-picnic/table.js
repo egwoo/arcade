@@ -24,7 +24,8 @@ function nextTable(pool=specialGames){
       [tableDeck[j],tableDeck[k]]=[tableDeck[k],tableDeck[j]]
     }
     if(!series.some(Boolean)&&roundNo<=3){
-      let k=tableDeck.findIndex(g=>g.fun&&g.id!==lastId&&!prefs.cleared.includes(g.id));
+      let k=tableDeck.findIndex(g=>g.tv&&g.id!==lastId&&!prefs.cleared.includes(g.id));
+      if(k<0)k=tableDeck.findIndex(g=>g.fun&&g.id!==lastId&&!prefs.cleared.includes(g.id));
       if(k<0)k=tableDeck.findIndex(g=>g.field&&g.id!==lastId);
       if(k>=0)tableDeck.push(tableDeck.splice(k,1)[0])
     }
@@ -36,8 +37,9 @@ function openTable(game=null){
   if(game)tablePage=tablePack(game);
   tableTour=true;series=[0,0];mode='duel';picked=game;duelGoal=game?3:5;go('ready')
 }
-let tableReturn='menu',tablePage='fun';
-function tablePack(game){return game.fun?'fun':'picnic'}
+let tableReturn='menu',tablePage='tv';
+function defaultTablePage(pack){return pack==='weird'||pack==='classic'?'picnic':pack==='fun'?'fun':'tv'}
+function tablePack(game){return defaultTablePage(packFor(game))}
 function tableMenu(){
   const wide=landscape,{h,bg,full,up}=menuStage(wide);
   const all=specialGames.filter(game=>tablePack(game)===tablePage).sort((a,b)=>Number(b.weird)-Number(a.weird));
@@ -46,7 +48,7 @@ function tableMenu(){
   const x=wide?-214:0;
   shout('TABLE GAMES',x,wide?h*.282:50,wide?34:36,GOLD,wide?281:270,-.05);
   txt('Two players • One board',x,wide?h*.395:91,18,MILK,'Fredoka',275,4);
-  const pages=['fun','picnic'],span=(wide?290:349)/pages.length;
+  const pages=['tv','fun','picnic'],span=(wide?290:349)/pages.length;
   pages.forEach((id,j)=>{
     const tx=x+(j-(pages.length-1)*.5)*span,y=wide?h*.535:139;
     const label=id==='picnic'?'PICNIC':mixes[id].title;

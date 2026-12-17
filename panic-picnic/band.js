@@ -93,6 +93,18 @@ const band=(()=>{
         [84,0,0,0,88,0,0,86,0,0,84,0,81,0,79,0],
         [76,0,0,0,0,0,79,0,0,0,84,0,0,0,0,0]]
     },
+    late:{
+      bass:[41,46,43,48,41,46,43,48],
+      lead:[
+        [0,0,72,0,0,75,76,0,77,0,0,0,0,0,81,0],
+        [80,0,0,77,0,0,73,0,0,72,0,70,0,0,65,0],
+        [67,0,70,0,0,0,74,0,0,77,0,74,0,0,70,0],
+        [0,0,68,0,67,0,0,0,64,0,0,0,0,0,70,0],
+        [69,0,0,0,72,0,75,0,0,76,77,0,0,0,81,0],
+        [80,0,0,77,0,0,73,0,0,72,0,70,0,0,77,0],
+        [79,0,0,0,0,77,74,0,0,70,0,69,67,0,0,0],
+        [64,0,67,0,70,0,77,0,0,0,76,0,72,0,0,0]]
+    },
     encore:{
       bass:[45,48,50,52,45,48,41,52],
       lead:[
@@ -371,8 +383,48 @@ const band=(()=>{
       hiss(at+.012,.037,.119,1866,bus)
     }
   }
+  // Midnight house band. Brushed snare, walking bass, electric piano
+  // sevenths and a muted horn answering the station's four-note ident.
+  function tvBeat(bar,n,at,l,b,lead){
+    const changes=[[16,19,23,26],[15,19,22,26],[15,19,22,26],[16,19,22,25]];
+    if(n===0||n===10){
+      tone('sine',127,at,.116,.37,bus,46,.004,.123);
+      hiss(at,.024,.079,622,bus)
+    }
+    if(n===4||n===12){
+      hiss(at,.081,.171,2456,bus,.9);
+      hiss(at+.036,.114,.084,4431,right);
+      tone('triangle',246,at,.054,.083,bus,139)
+    }
+    if(n%2===0||n===7||n===15)hiss(at,n%4?.034:.091,n%4?.044:.063,8613,left);
+    if(n%4===0){
+      const walk=[[0,4,7,4],[0,7,5,-2],[0,3,7,6],[0,7,3,1]][bar%4];
+      const f=hz(b-12+walk[n/4]);
+      tone('triangle',f*1.056,at,l*3.22,.337,bus,f,.004,.156);
+      tone(bell,f*2.017,at,l*1.63,.103,bus,f*2,.003,.115);
+      hiss(at,.021,.065,873,bus)
+    }
+    if(n===2||n===7||n===11||n===14&&bar%2){
+      for(const [j,m] of changes[bar%4].entries()){
+        const f=hz(b+m),time=at+j*.007;
+        tone(bell,f,time,l*(n===7?2.24:1.13),.069,j%2?left:right,f*1.002,.002,.205);
+        tone('sine',f*.502,time,l*1.49,.049,right,f*.5,.008,.131)
+      }
+    }
+    if(lead){
+      const f=hz(lead),d=l*(n%2?1.02:1.8);
+      if((bar+1)%4<2){
+        tone(brass,f*.463,at,d,.133,left,f*.5,.015,.111,true);
+        tone('sine',f*.93,at+.015,d,.138,bus,f,.026,.117)
+      }else{
+        tone(bell,f,at,d,.123,bus,f*.999,.003,.172,true);
+        tone('sine',f*.5,at,d,.144,right,f*.501,.011,.128)
+      }
+    }
+  }
   function beat(i,at,l){
     const m=tunes[song],bar=floor(i/16)%m.bass.length,n=i%16,b=m.bass[bar],lead=m.lead[bar][n];
+    if(song==='late')return tvBeat(bar,n,at,l,b,lead);
     if(song==='encore')return encoreBeat(bar,n,at,l,b,lead);
     if(song==='carnival')return fairBeat(bar,n,at,l,b,lead);
     if(song==='picnic')return picnicBeat(bar,n,at,l,b,lead);
@@ -418,7 +470,7 @@ const band=(()=>{
   function schedule(){
     if(!ctx||!song||stopped||!music||ctx.state!=='running')return;
     const l=15/tempo;when=max(when,ctx.currentTime+.006);
-    while(when<ctx.currentTime+.12){beat(step,when+(step%2?(song==='picnic'?.18:song==='carnival'?.23:.082)*l:0),l);when+=l;step++}
+    while(when<ctx.currentTime+.12){beat(step,when+(step%2?(song==='picnic'?.18:song==='carnival'?.23:song==='late'?.284:.082)*l:0),l);when+=l;step++}
   }
   function play(id,bpm=130){
     if(song!==id){step=0;when=ctx?ctx.currentTime+.04:0}
@@ -474,6 +526,28 @@ const band=(()=>{
       case 'brakes':
         note(1668,721,.202,.058,'sine');note(961,470,.191,.068,'triangle',.021);
         hiss(t,.187,.154,2154);run([60,55,67],.098,brass,.093);break;
+      case 'tuner':
+        hiss(t,.056,.097,1642+v*266);note(183+v*70,156+v*66,.047,.089,bell);break;
+      case 'liveTV':run([72,75,76,77],.081,bell,.15);hiss(t,.072,.118,4363);break;
+      case 'gasp':note(220,846,.14,.112,brass);hiss(t,.15,.09,1752);break;
+      case 'sizzle':
+        hiss(t,.212,.177,6652);hiss(t+.011,.144,.13,2971);
+        for(let j=0;j<4;j++)note(290+71*j,720+166*j,.048,.089,'sine',.052*j);break;
+      case 'coin':run([73+v*3,80+v*3],.038,bell,.117);break;
+      case 'register':
+        hiss(t,.218,.12,1897);note(1181,1177,.32,.146,bell,.045);note(1780,1768,.19,.062,'sine',.046);break;
+      case 'bleep':note(820+v*83,820+v*83,.145,.119);break;
+      case 'squawk':note(786,219,.216,.22,brass);hiss(t,.22,.177,2214);break;
+      case 'stretch':note(141+v*33,679+v*90,.13,.18,'triangle');note(630+v*124,437,.101,.108,bell,.108);break;
+      case 'skate':hiss(t,.135,.152,3900);note(729,421,.181,.071,'triangle');break;
+      case 'plink':note(442+v*42,792+v*61,.055,.143,bell);break;
+      case 'zipper':
+        hiss(t,.201,.149,2386);for(let j=0;j<9;j++)note(143+66*j,131+64*j,.028,.132,brass,j*.023);break;
+      case 'tractor':
+        for(let j=0;j<7;j++)note(143+74*j,507+76*j,.057,.121,'triangle',j*.043);break;
+      case 'putt':hiss(t,.036,.162,2211);note(451,117,.062,.198,bell);break;
+      case 'wormhole':
+        note(793,53,.4,.133,'sine');note(394,114,.231,.134,'triangle');run([84,79,72,67],.044,bell,.104);break;
       case 'channel':
         hiss(t,.087,.23,6214);note(1290,282,.056,.121,'sine');run([67,79,83,88],.058,bell,.091);break;
       case 'fwoop':
