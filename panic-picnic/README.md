@@ -46,7 +46,7 @@ The last sticker in the book is [Channel 100](https://egwoo.github.io/arcade/pan
 
 **Extra Weird** includes 18 new microgames, two bosses and six Table Games. Stretch a giraffe around a black hole to eat Saturn, scan hamsters for a smuggled rubber duck, or sing backup for a shrimp. In Practice, tap a sticker to see the controls and play as many times as you like.
 
-Turn the phone sideways for side-by-side play. The speaker button controls music and effects separately. The browser saves your best score, stars and settings locally. Once the game has finished loading online and saved its offline copy, you can open the game link directly without a connection.
+Turn the phone sideways for side-by-side play. Tap the Panic Picnic card on the [arcade home screen](https://egwoo.github.io/arcade/) to start the title music as you enter. If a direct link opens silently, tap anywhere when you see **Tap for music**. The speaker button controls music and effects separately. The browser saves your best score, stars and settings locally. Once the game has finished loading online and saved its offline copy, you can open the game link directly without a connection.
 
 ## Development
 
@@ -55,9 +55,11 @@ The game uses Canvas 2D and Web Audio. There is no build step. Open `index.html`
 From the arcade root, run the tests with a recent version of Node.js.
 
 ```sh
-node --test panic-picnic/test/rounds.test.cjs
+node --test panic-picnic/test/*.test.cjs
 ```
 
 The tests exercise the game scripts with simulated input. Also check on a touchscreen that two simultaneous ready taps work, opposite swipes register independently, and rotating during a match pauses play.
 
-For releases that change game assets, bump the version query on all game script tags and the service worker registration together in `index.html`. Keep the asset list in `offline.js` in sync. The worker caches only this game.
+For releases that change game assets, bump the version query on all game script tags and the `data-worker` attribute together in `index.html`. Keep the asset list in `offline.js` in sync. The worker caches only this game.
+
+The arcade loads `launch.js` for the game card. It starts a Web Audio context during the tap, then loads the same game scripts without changing documents. If you change the launcher, bump its query in the arcade’s root `index.html`. Test both entry points, Back and Forward, saved mute and reopening offline.

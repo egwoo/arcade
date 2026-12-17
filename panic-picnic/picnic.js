@@ -7,14 +7,11 @@ let bossNo=0,bossesFaced=0,bossTier=0,series=[0,0],duelNo=0,duelGoal=5,picked=nu
 let tableTour=false,tableDeck=[];
 let deck=[],lastId='',current,boards=[],points=[0,0],ready=[false,false],winner=-1,roundWin=-1;
 let phase='',elapsed=0,playTime=0,grace=0,practiceIndex=0,returnScreen='',record=false,matchSeed=0;
-const pointers=new Map(),prefs={music:true,effects:true,best:0,cleared:[]};
-try{Object.assign(prefs,JSON.parse(localStorage.getItem('picnic-settings')||'{}'))}catch{}
-if(!Array.isArray(prefs.cleared))prefs.cleared=[];
+const pointers=new Map();
 function save(){try{localStorage.setItem('picnic-settings',JSON.stringify(prefs))}catch{}}
 function completed(list){return list.every(g=>prefs.cleared.includes(g.id))}
 let champions=completed(collection);
-chooseMix((typeof location!=='undefined'&&new URLSearchParams(location.search).get('mix'))||prefs.mix);
-band.set(prefs.music,prefs.effects);
+chooseMix(initialMix);
 function fit(){
   W=canvas.clientWidth;H=canvas.clientHeight;D=min(2.5,devicePixelRatio||1);
   const width=round(W*D),height=round(H*D);
@@ -36,17 +33,11 @@ function fit(){
     p.wu=p.w/p.s;p.hu=p.h/p.s
   })
 }
-function menuMusic(){
-  if(mix==='tv')band.play('late',123);
-  else if(mix==='fun')band.play('carnival',128);
-  else if(mix==='eleven')band.play('encore',144);
-  else band.play('picnic',126)
-}
 function go(page){
   screen=page;age=0;band.focus(false);heldButton=null;pointers.clear();activeButtons.clear();
-  if(page==='menu'){picked=null;tableTour=false;duelGoal=5;menuMusic();announce('Panic Picnic. Choose one or two players.')}
-  if(page==='ready'){ready=[false,false];menuMusic()}
-  if(page==='practice'||page==='details'||page==='tables'){picked=null;tableTour=false;duelGoal=5;menuMusic()}
+  if(page==='menu'){picked=null;tableTour=false;duelGoal=5;playTheme(mix);announce('Panic Picnic. Choose one or two players.')}
+  if(page==='ready'){ready=[false,false];playTheme(mix)}
+  if(page==='practice'||page==='details'||page==='tables'){picked=null;tableTour=false;duelGoal=5;playTheme(mix)}
   if(page==='over'){if(mode==='duel'){series[winner]++;ready=[false,false]}band.play('');band.sound(mode==='duel'||record?'victory':'over')}
   fit()
 }
@@ -181,9 +172,19 @@ function makeReady(fixed=false){
 }
 function returnToMenu(){go(tableTour?'tables':picked||mode==='practice'?'details':'menu')}
 let boops=[-10,-10],offlineNotice=0;
+// A card launch preserves this document for audio. Keep game assets
+// relative to the game even as Back restores the arcade's address.
+if(window.history?.state?.picnicLaunch){
+  const base=document.createElement('base');base.href=location.href;
+  document.head.prepend(base);
+  window.addEventListener('popstate',event=>{
+    if(!event.state?.picnicLaunch)location.reload()
+  })
+}
 function arcadeHome(){
   if(navigator.onLine===false){offlineNotice=clock+2.1;announce('Connect to open the arcade');return}
-  location.assign('../')
+  if(history.state?.picnicLaunch)history.back();
+  else location.assign('../')
 }
 function menu(){
   const wide=landscape,t=clock;
@@ -211,7 +212,7 @@ function menu(){
     }
     pop();
     control('boop'+i,'Boop '+names[i],k*78,hero,120,166,()=>{
-      boops[i]=clock;band.sound(i?'raspberry':'boing');menuMusic()
+      boops[i]=clock;band.sound(i?'raspberry':'boing');playTheme(mix)
     });
     for(let j=0;j<3;j++)line(k*(149+4*j),hero+27+j*12,k*(171+j*7),hero+35+j*12,4.5,MILK);
     star(k*157,hero-57+8*sin(4*t+i),13,GOLD,5,.57,3,INK,-.4+k*t*.6);
@@ -229,9 +230,18 @@ function menu(){
   pill('duel','2 PLAYERS',0,y+gap,312,68,MINT,makeReady,31,duoIcon);
   pill('practice','PRACTICE',-85,y+gap*1.91,146,49,MILK,()=>{pagePack=practicePack();go('practice')},17);
   pill('tables','TABLE GAMES',77,y+gap*1.91,164,49,'#ffb7e4',()=>{tableReturn='menu';tablePage=defaultTablePage(mix);go('tables')},17);
+  const bestY=wide?y+gap*2.59:h-25,waiting=band.waiting&&age>.35;
   if(personalBest()){
-    const bestY=wide?y+gap*2.59:h-25;
-    box(0,bestY,138,30,16,INK);crown(-46,bestY+2,.42);txt('BEST  '+personalBest(),9,bestY,18,MILK,'Lilita',90)
+    const x=waiting?-85:0;
+    box(x,bestY,138,30,16,INK);crown(x-46,bestY+2,.42);txt('BEST  '+personalBest(),x+9,bestY,18,MILK,'Lilita',90)
+  }
+  if(waiting){
+    const x=personalBest()?77:0;
+    control('wake','Tap for music',x,bestY,158,36,wakeMusic);
+    box(x,bestY,158,31,16,INK);
+    place(x-62,bestY+1,1,.14*sin(t*7));
+    oval(-3,4,4.6,3.3,GOLD,0,INK,-.25);line(0,4,0,-9,2.7,GOLD);line(0,-9,6,-7,3,GOLD);pop();
+    txt('TAP FOR MUSIC',x+11,bestY,15,MILK,'Titan',117)
   }
   pop();
   if(offlineNotice>clock){
@@ -618,6 +628,7 @@ function settingsRows(base){
   const row=(key,label,y,id)=>{
     pill(id,label+(prefs[key]?'  ON':'  OFF'),0,y,272,56,prefs[key]?MINT:'#e5dced',()=>{
       prefs[key]=!prefs[key];band.set(prefs.music,prefs.effects);save();
+      if(prefs[key])band.unlock();
       if(key==='effects')band.sound('boing')
     },22)
   };
@@ -727,7 +738,7 @@ window.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='play')togglePause()});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&screen==='play'&&!paused)togglePause();
-  band.pause(document.hidden||paused);previous=performance.now()
+  band.pause(document.hidden||paused);wakeMusic();previous=performance.now()
 });
 function paint(){
   c.setTransform(D,0,0,D,0,0);c.lineJoin=c.lineCap='round';c.imageSmoothingQuality='high';c.globalAlpha=1;
@@ -759,3 +770,11 @@ function boot(){
   previous=performance.now();requestAnimationFrame(loop)
 }
 Promise.all(['Titan','Lilita','Fredoka'].map(font=>document.fonts.load('20px '+font))).then(boot,boot);
+
+// From the Arcade, the document has already loaded when these scripts run.
+if(window.navigator?.serviceWorker&&location.protocol==='https:'){
+  const worker=document.currentScript.dataset.worker;
+  const install=()=>navigator.serviceWorker.register(worker,{updateViaCache:'none'}).catch(()=>{});
+  if(document.readyState==='complete')install();
+  else window.addEventListener('load',install,{once:true})
+}

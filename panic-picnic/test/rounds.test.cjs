@@ -425,7 +425,7 @@ test('offline shell covers the actual scripts, fonts, icon and manifest with one
   const html = read('index.html');
   const assets = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1]);
   const root = 'https://example.test/arcade/panic-picnic/';
-  const worker = html.match(/serviceWorker\.register\('([^']+)'/)[1];
+  const worker = html.match(/data-worker="([^"]+)"/)[1];
   const self = { registration: { scope: root }, location: new URL(worker, root), addEventListener() {} };
   const cacheList = vm.runInNewContext(read('offline.js') + '\nfiles', { self, URL });
   const expected = new Set([root, ...assets.map(asset => new URL(asset, root).href)]);

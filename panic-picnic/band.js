@@ -6,9 +6,14 @@ const band=(()=>{
   const recent=Object.create(null);
   const hz=n=>440*2**((n-69)/12);
   function unlock(){
+    if(ctx?.state==='running'||(!music&&!fx))return;
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
     try{
       if(!ctx){
-        ctx=new (window.AudioContext||window.webkitAudioContext)();
+        // The arcade can hand us a context started by the original card tap.
+        ctx=window.picnicAudio||new Audio();
+        delete window.picnicAudio;
         bell=ctx.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.12,.035,.31,.045,.006,.02]));
         brass=ctx.createPeriodicWave(new Float32Array(11),new Float32Array([0,1,.77,.51,.28,.12,.15,.1,.06,.05,.04]));
         master=ctx.createDynamicsCompressor();master.threshold.value=-16;master.knee.value=9;
@@ -25,9 +30,11 @@ const band=(()=>{
         const wet=ctx.createGain();wet.gain.value=.115;delay.connect(wet);wet.connect(right);
         noise=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);
         const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-        levels();when=ctx.currentTime+.03;setInterval(schedule,30)
+        levels();when=ctx.currentTime+.012;setInterval(schedule,30);
+        ctx.onstatechange=schedule
       }
-      if(ctx.state!=='running')ctx.resume().catch(()=>{});
+      if(ctx.state==='running')schedule();
+      else ctx.resume().catch(()=>{});
     }catch(e){ctx=null}
   }
   function levels(){
@@ -802,5 +809,34 @@ const band=(()=>{
       case 'raspberry':for(let i=0;i<13;i++)note(170-i*4,70-i*2,.032,.12,'sawtooth',i*.026);break;
     }
   }
-  return {unlock,play,sound,focus(value){soft=value;levels()},set(m,f){music=m;fx=f;levels()},pause(p){stopped=p;levels();if(ctx)when=ctx.currentTime+.04}};
+  return {
+    unlock,play,sound,
+    get waiting(){return !!ctx&&ctx.state!=='running'&&music&&!stopped},
+    focus(value){soft=value;levels()},
+    set(m,f){music=m;fx=f;levels()},
+    pause(p){stopped=p;levels();if(ctx)when=ctx.currentTime+.04}
+  };
 })();
+
+// Start the title music as soon as ink and the band have loaded. The
+// other games and fonts can finish downloading during the first bar.
+const prefs={music:true,effects:true,best:0,cleared:[]};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('picnic-settings')||'{}'))}catch{}
+if(!Array.isArray(prefs.cleared))prefs.cleared=[];
+const initialMix=(typeof location!=='undefined'&&new URLSearchParams(location.search).get('mix'))||prefs.mix;
+function playTheme(mix){
+  if(mix==='tv')band.play('late',123);
+  else if(mix==='fun')band.play('carnival',128);
+  else if(mix==='eleven')band.play('encore',144);
+  else band.play('picnic',126)
+}
+band.set(prefs.music,prefs.effects);
+// A direct visit can still need a gesture. The logo and background
+// should work just as well as a menu button.
+function wakeMusic(){
+  if(prefs.music&&!document.hidden)band.unlock()
+}
+playTheme(initialMix);wakeMusic();
+for(const type of ['pointerdown','pointerup','touchend','keydown','click','pageshow']){
+  window.addEventListener(type,wakeMusic,{capture:true,passive:true})
+}
