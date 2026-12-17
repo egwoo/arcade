@@ -1,7 +1,7 @@
 'use strict';
 // Tiny live band. A 16-step sequencer schedules to the audio clock, never the display clock.
 const band=(()=>{
-  let ctx,bus,master,drums,delay,noise,step=0,when=0,song='',tempo=126;
+  let ctx,bus,left,right,master,drums,delay,noise,step=0,when=0,song='',tempo=126;
   let music=true,fx=true,stopped=false,soft=false,bell,brass;
   const recent=Object.create(null);
   const hz=n=>440*2**((n-69)/12);
@@ -16,8 +16,13 @@ const band=(()=>{
         master.connect(ctx.destination);
         bus=ctx.createGain();bus.connect(master);
         drums=ctx.createGain();drums.connect(master);
+        function pan(value){
+          if(!ctx.createStereoPanner)return bus;
+          const channel=ctx.createStereoPanner();channel.pan.value=value;channel.connect(bus);return channel
+        }
+        left=pan(-.34);right=pan(.34);
         delay=ctx.createDelay();delay.delayTime.value=.176;
-        const wet=ctx.createGain();wet.gain.value=.115;delay.connect(wet);wet.connect(bus);
+        const wet=ctx.createGain();wet.gain.value=.115;delay.connect(wet);wet.connect(right);
         noise=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);
         const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
         levels();when=ctx.currentTime+.03;setInterval(schedule,30)
@@ -76,6 +81,18 @@ const band=(()=>{
         [76,0,79,0,83,0,86,0,0,0,83,0,79,0,0,0],
         [81,0,0,0,0,0,76,0,0,0,72,0,73,0,0,0]]
     },
+    bounce:{
+      bass:[53,52,50,48,53,55,48,48],
+      lead:[
+        [81,0,0,0,0,0,84,0,88,0,0,0,86,0,84,0],
+        [83,0,0,79,0,0,76,0,0,0,79,0,0,0,0,0],
+        [77,0,0,0,0,0,81,0,84,0,0,81,0,0,77,0],
+        [76,0,0,72,0,0,79,0,0,0,76,0,0,0,0,0],
+        [81,0,0,0,77,0,81,0,84,0,0,81,0,0,84,0],
+        [83,0,0,0,79,0,86,0,0,0,83,0,0,0,79,0],
+        [84,0,0,0,88,0,0,86,0,0,84,0,81,0,79,0],
+        [76,0,0,0,0,0,79,0,0,0,84,0,0,0,0,0]]
+    },
     boss:{
       bass:[45,45,41,40],
       lead:[
@@ -105,7 +122,7 @@ const band=(()=>{
     if(n===2||n===6||n===10||n===15&&bar%2){
       const chord=b===45?[12,15,19,24]:[12,16,19,b===43?22:24];
       for(let j=0;j<4;j++){
-        const f=hz(b+chord[j]);tone(bell,f*1.008,at+j*.007,n===6?.053:.105,.066,bus,f,.001,.089)
+        const f=hz(b+chord[j]);tone(bell,f*1.008,at+j*.007,n===6?.053:.105,.066,j%2?left:right,f,.001,.089)
       }
       hiss(at,.023,.048,1900,bus)
     }
@@ -153,33 +170,40 @@ const band=(()=>{
     const m=tunes[song],bar=floor(i/16)%m.bass.length,n=i%16,b=m.bass[bar],lead=m.lead[bar][n];
     if(song==='picnic')return picnicBeat(bar,n,at,l,b,lead);
     if(song==='boss')return bossBeat(bar,n,at,l,b,lead);
-    const quick=tempo>154;
-    if(n===0||n===8||n===11){
+    const quick=tempo>154,bounce=song==='bounce';
+    if(n===0||n===8||n===11||bounce&&n===6){
       tone('sine',165,at,.115,.49,bus,48,.001,.07);
       hiss(at,.014,.075,900,bus)
     }
     if(n===4||n===12){
+      if(bounce)hiss(at+.024,.041,.12,2901,right);
       hiss(at,.055,.23,1800,bus);hiss(at+.012,.055,.12,4400,bus);
       tone('triangle',225,at,.05,.13,bus,130)
     }
-    if(!(n%2)||quick&&n>11)hiss(at,n===14?.057:.016,n%4?.087:.041,8600,bus);
+    if(!(n%2)||quick&&n>11)hiss(at,n===14?.057:.016,n%4?.087:.041,8600,n%4?left:right);
     if(n===0||n===6||n===8||n===14){
-      const f=hz(b+(n===6?7:n===8?12:n===14?(bar%2?10:7):0)-12);
+      const f=hz(b+(n===6?7:n===8?12:n===14?(bar%2?12:7):0)-12);
       tone('triangle',f*1.03,at,l*(n%4?1.35:3.25),.34,bus,f,.004,.1);
       tone('sine',f*2,at,l*1.4,.09,bus)
     }
     if(n===2||n===10||n===15&&bar%2){
       const minor=[45,50,52].includes(b);
       for(let j of [12,minor?15:16,19]){
-        const f=hz(b+j);tone('triangle',f,at+(j-12)*.003,.074,.07,bus,f*.995,.004,.065)
+        const f=hz(b+j);tone(bounce?bell:'triangle',f,at+(j-12)*.003,.074,.07,j===12?left:right,f*.995,.004,.065)
       }
     }
     if(lead){
       const f=hz(lead),dur=l*(m.lead[bar][n+2]?1.08:1.98);
+      if(bounce){
+        tone(brass,f*.49,at,dur*.88,.104,left,f*.5,.017,.073,true);
+        tone(bell,f,at,dur*.65,.101,bus,f*1.002,.002,.136);
+        tone('sine',f*.5,at+.01,dur,.091,right,f*.498,.006,.153);
+        return
+      }
       tone('triangle',f*.991,at,dur,.136,bus,f,.01,.12,true);
       tone('sine',f*2.003,at,.067,.04,bus,f*2,.001,.05);
       tone('square',f*.5,at,dur,.028,bus,f*.501,.008,.07);
-      if(quick&&n%4===0)tone('sine',f*1.5,at+.018,.08,.052,bus)
+      if(quick&&n%4===0)tone('sine',f*1.5,at+.018,.08,.052,left)
     }
   }
   function schedule(){

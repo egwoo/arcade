@@ -13,7 +13,8 @@ function save(){try{localStorage.setItem('picnic-settings',JSON.stringify(prefs)
 band.set(prefs.music,prefs.effects);
 function fit(){
   W=canvas.clientWidth;H=canvas.clientHeight;D=min(2.5,devicePixelRatio||1);
-  canvas.width=round(W*D);canvas.height=round(H*D);
+  const width=round(W*D),height=round(H*D);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
   const r=safe.getBoundingClientRect();
   area={x:r.left,y:r.top,w:r.width,h:r.height};
   landscape=area.w>area.h*1.14;
@@ -165,7 +166,11 @@ function makeReady(fixed=false){
   mode='duel';series=[0,0];go('ready')
 }
 function returnToMenu(){go(picked||mode==='practice'?'details':'menu')}
-let boops=[-10,-10];
+let boops=[-10,-10],offlineNotice=0;
+function arcadeHome(){
+  if(navigator.onLine===false){offlineNotice=clock+2.1;announce('Connect to open the arcade');return}
+  location.assign('../')
+}
 function menu(){
   const wide=landscape,t=clock;
   const {h,bg,up,full}=menuStage(wide);
@@ -192,7 +197,7 @@ function menu(){
     spark(k*141,hero-85,7+sin(t*6)*3)
   }
   pop();
-  smallButton('arcade','Back to Arcade',wide?-348:-161,35,backIcon,()=>location.assign('../'));
+  smallButton('arcade','Back to Arcade',wide?-348:-161,35,backIcon,arcadeHome);
   smallButton('audio','Sound options',wide?348:161,35,speaker,()=>{returnScreen='menu';go('audio')});
   place(wide?184:0,0,wide?.978:1);
   const y=wide?h*.305:horizon+(h-horizon)*.205,gap=wide?93:(h-horizon)*.276;
@@ -205,7 +210,11 @@ function menu(){
     const bestY=wide?y+gap*2.59:h-25;
     box(0,bestY,138,30,16,INK);crown(-46,bestY+2,.42);txt('BEST  '+prefs.best,9,bestY,18,MILK,'Lilita',90)
   }
-  pop();pop()
+  pop();
+  if(offlineNotice>clock){
+    box(0,56,252,43,22,INK);txt('Connect to open the arcade',0,56,17,MILK,'Fredoka',229)
+  }
+  pop()
 }
 function separate(){
   const {x,y,w,h}=area,xx=x+w/2,yy=y+h/2;
@@ -265,7 +274,7 @@ function makeBoard(i,seed){
     caption:'',bits:[],duration:current.seconds,
     finish(ok,label){
       if(this.result!==null)return;
-      this.result=ok;this.finishedAt=playTime;this.after=0;this.caption=label||(ok?current.yes:current.no);
+      this.result=ok;this.finishedAt=this.contactTime??playTime;this.after=0;this.caption=label||(ok?current.yes:current.no);
       if(ok&&mode==='duel'&&!current.judge)grace=min(grace,playTime+.5)
     },
     burst(x,y){
@@ -293,7 +302,8 @@ function nextRound(){
   elapsed=playTime=0;grace=Infinity;roundWin=-1;
   phase=current.shared?'table':current.boss?'boss':roundNo===1&&mode!=='practice'?'count':speed>old?'faster':'start';
   if(phase==='table')band.sound('fanfare');else if(phase==='boss')band.sound('alarm');else if(phase==='count')band.sound('ready',0);else if(phase==='faster')band.sound('speed');else band.sound('whoosh');
-  band.play(current.boss?'boss':'rush',(current.boss?157:139)+speed*8);pointers.clear()
+  const set=floor((roundNo-1)/(mode==='duel'?5:6))+(mode==='duel'?series[0]+series[1]:0);
+  band.play(current.boss?'boss':set%2?'bounce':'rush',(current.boss?157:139)+speed*8);pointers.clear()
 }
 function begin(){
   phase='active';elapsed=playTime=0;band.focus(current.id==='choir');band.sound(current.id==='choir'?'click':'go');announce(current.call+' '+current.hint)
@@ -325,7 +335,7 @@ function update(dt){
   if(screen!=='play')return;
   elapsed+=dt;
   if(phase==='table'||phase==='boss'||phase==='count'||phase==='faster'||phase==='start'){
-    if(elapsed>=(phase==='table'?1.43:phase==='boss'?1.15:phase==='count'?1.15:phase==='faster'?.83:.34))begin();
+    if(elapsed>=(phase==='table'?1.43:phase==='boss'?1.15:phase==='count'?1.15:phase==='faster'?.83:.435))begin();
     return
   }
   if(phase==='result'){
@@ -343,7 +353,7 @@ function update(dt){
     if(g.result===null){
       const prev=g.t;g.t=playTime*rate;g.u=clamp(g.t/g.duration);
       if(current.update)current.update(g,g.t-prev);
-      if(g.u>=1&&g.result===null)g.finish(false,"TIME'S UP!");
+      if(g.u>=1&&g.result===null)g.finish(false,current.timeout||"TIME'S UP!");
       if(!g.i&&g.u>.72&&floor(g.u*12)>floor(prev/g.duration*12))band.sound('tick',1)
     }else g.after+=dt;
     if(g.result===null&&playTime>=grace)g.finish(false,'TOO SLOW!')
@@ -409,10 +419,21 @@ function roundPanel(i,w,h){
       shout(duel?'GET READY!':'3 LIVES!',0,50,39,MILK,329,-.056);
       txt(duel?'Quick hands, sharp timing!':'How far can you get?',0,97,21,INK,'Fredoka',320)
     }else{
-      const k=phase==='faster';
-      place(0,0,k?1:1+sin(elapsed*10)*.1,-.07);
-      shout(k?'FASTER!':'ROUND '+roundNo,0,0,44,MILK,302);
-      if(k){bolt(-142,0,1.2);bolt(145,0,1.2)}
+      const fast=phase==='faster',p=clamp(elapsed/(fast?.83:.435));
+      const match=duel&&points.includes(duelGoal-1);
+      const label=match?'MATCH POINT':fast?'FASTER!':mode==='practice'?'READY?':'ROUND '+roundNo;
+      for(let j=0;j<12;j++){
+        const x=((p*404+j*153)%(w+160))-w*.5-80,y=sin(j*18)*115;
+        line(x,y,x+24+j*3,y,3+j%3,'#ffffff73')
+      }
+      place((1-ease(p*4))*-w+clamp((p-.83)/.17)**3*w,6,1,-.062);
+      box(0,15,w+16,83,0,INK);
+      box(0,15,w+16,73,0,duel?team[i]:GOLD);
+      for(let k of [-1,1])for(let j=0;j<3;j++)star(k*(169+j*39),16,11,MILK,5,.55,2,INK,t*3);
+      shout(label,0,15,40,MILK,292);
+      if(fast){bolt(-104,-71,.9,-.45);bolt(104,-71,.9,.48)}
+      place(0,-65,1.12+.14*sin(p*PI),.15*sin(t*8));
+      dot(0,0,34,MILK,3.4);printArt(current.id,72,72,stickerArt[current.id]);pop();
       pop()
     }
     statusBar(i,w,h);return
@@ -438,7 +459,12 @@ function roundPanel(i,w,h){
     place(0,top,scale,-.063);shout(g.caption,0,0,35,g.result?GOLD:MILK,320);pop();
     let word=g.heartUp?'+1 LIFE!':g.result?'NICE!':'OOPS!';
     if(duel)word=isResult?(roundWin<0?'DRAW!':roundWin===i?'+1 POINT!':g.result?'SO CLOSE!':'MISSED IT!'):(g.result?'DONE!':'OUT!');
-    box(0,bot,185,38,19,INK);txt(word,0,bot,22,g.result?GOLD:MILK,'Titan',162)
+    if(duel&&isResult&&roundWin>=0&&g.result&&roundWin!==i&&!current.judge){
+      word=(g.finishedAt-boards[1-i].finishedAt).toFixed(2)+'s LATE'
+    }
+    const won=duel?roundWin===i:g.result;
+    box(0,bot,185,34,17,INK);txt(word,0,bot,21,g.result?GOLD:MILK,'Titan',163);
+    if(won)for(let k of [-1,1])star(k*(109+6*sin(delay*11)),bot,12,GOLD,5,.58,2.7,INK,t*5*k);
   }
   statusBar(i,w,h)
 }
@@ -546,12 +572,22 @@ function touch(e,kind){
   const {cx,cy,s,flip,wu,hu}=p.pane,gs=stageScale(wu,hu),d=(flip?-1:1)/s;
   // The art is centered between the command ribbon and the answer strip.
   p.x=(e.clientX-cx)*d/gs;p.y=((e.clientY-cy)*d-stageY())/gs;
-  if(p.g.result===null)current.input(p.g,kind,p.x,p.y);
+  if(p.g.result===null){
+    // Compare reactions inside a rendered frame without advancing the simulation twice.
+    const dt=(e.timeStamp-previous)/1000;
+    p.g.contactTime=playTime+(dt>=0&&dt<.075?dt:0);
+    current.input(p.g,kind,p.x,p.y);
+    p.g.contactTime=null
+  }
   if(kind==='up'||kind==='cancel')pointers.delete(e.pointerId)
 }
 for(const kind of ['down','up','move','cancel'])canvas.addEventListener('pointer'+kind,e=>touch(e,kind),{passive:false});
 for(const kind of ['pointerup','pointercancel'])window.addEventListener(kind,()=>heldButton=null);
-window.addEventListener('resize',()=>{cancelInputs();fit()});
+window.addEventListener('resize',()=>{
+  const wasWide=landscape;
+  cancelInputs();fit();
+  if(wasWide!==landscape&&screen==='play'&&!paused)togglePause()
+});
 window.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='play')togglePause()});
@@ -560,7 +596,7 @@ document.addEventListener('visibilitychange',()=>{
   band.pause(document.hidden||paused);previous=performance.now()
 });
 function paint(){
-  c.setTransform(D,0,0,D,0,0);c.lineJoin=c.lineCap='round';c.globalAlpha=1;
+  c.setTransform(D,0,0,D,0,0);c.lineJoin=c.lineCap='round';c.imageSmoothingQuality='high';c.globalAlpha=1;
   rect(0,0,W,H,INK);activeButtons.clear();
   if(screen==='menu')menu();
   if(screen==='ready')setup();

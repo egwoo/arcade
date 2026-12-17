@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="art/frank.png">
 <link rel="icon" href="art/frank.png">
 <title>Panic Picnic! • Arcade</title>
@@ -36,12 +37,21 @@ nav button:focus-visible{outline:4px dashed white;outline-offset:2px;box-shadow:
 <div id="intro">PANIC PICNIC!</div>
 <div id="message" role="status" aria-live="polite"></div>
 <noscript>This game needs JavaScript.</noscript>
-<script src="ink.js?v=4"></script>
-<script src="band.js?v=4"></script>
-<script src="games.js?v=4"></script>
-<script src="seconds.js?v=4"></script>
-<script src="showdowns.js?v=4"></script>
-<script src="cookbook.js?v=4"></script>
-<script src="picnic.js?v=4"></script>
+<script src="ink.js?v=5"></script>
+<script src="band.js?v=5"></script>
+<script src="games.js?v=5"></script>
+<script src="seconds.js?v=5"></script>
+<script src="showdowns.js?v=5"></script>
+<script src="cookbook.js?v=5"></script>
+<script src="picnic.js?v=5"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./offline.js?v=5', {updateViaCache:'none'}).catch(() => {
+      // Private browsing or blocked storage can disable offline support. Play still works online.
+    });
+  });
+}
+</script>
 </body>
 </html>

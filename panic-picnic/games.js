@@ -28,7 +28,7 @@ function fly(x,y,s,t,a=0){
   pop()
 }
 addGame({
-  id:'pluck',name:'Nose Job',call:'PLUCK IT!',hint:'Swipe down',colors:['#ff9d60','#ff5972'],seconds:3.45,
+  id:'pluck',timeout:'STILL IN THERE!',name:'Nose Job',call:'PLUCK IT!',hint:'Swipe down',colors:['#ff9d60','#ff5972'],seconds:3.45,
   yes:'SNOT BAD!',no:'STILL IN THERE!',
   init(g){g.pull=0;g.y=0},
   input(g,e,x,y){
@@ -70,7 +70,7 @@ addGame({
   }
 });
 addGame({
-  id:'soda',scene:'sky',name:'Burp Drive',call:'SHAKE IT!',hint:'Tap fast anywhere',colors:['#85effc','#5296ff'],seconds:3.75,
+  id:'soda',timeout:'TOTALLY FLAT!',scene:'sky',name:'Burp Drive',call:'SHAKE IT!',hint:'Tap fast anywhere',colors:['#85effc','#5296ff'],seconds:3.75,
   yes:'BURP SPEED!',no:'TOTALLY FLAT',
   init(g){g.hits=0;g.last=-2;g.goal=7+min(3,floor(g.level/2))},
   input(g,e){
@@ -106,7 +106,7 @@ addGame({
   }
 });
 addGame({
-  id:'fly',scene:'bakery',name:'Uninvited Guest',call:'SWAT IT!',hint:'Tap when it lands',colors:['#ffde72','#ff9554'],seconds:3.85,
+  id:'fly',timeout:'IT LIVES!',scene:'bakery',name:'Uninvited Guest',call:'SWAT IT!',hint:'Tap when it lands',colors:['#ffde72','#ff9554'],seconds:3.85,
   yes:'FLY PIE!',no:'IT LIVES!',
   init(g){g.land=1.15+g.rand()*1.07;g.arm=false},
   update(g){if(g.t>=g.land&&!g.arm){g.arm=true;if(!g.i)band.sound('tick',2)}},
@@ -181,7 +181,7 @@ addGame({
   input(g,e,x){
     if(e==='cancel')return;
     g.x=clamp(x,-134,134);g.lock=true;
-    g.alignedAt=abs(g.x-g.fall)<=46?min(g.alignedAt,playTime):Infinity
+    g.alignedAt=abs(g.x-g.fall)<=46?min(g.alignedAt,g.contactTime??playTime):Infinity
   },
   draw(g){
     const t=g.t+g.after,u=clamp(g.t/g.time),z=g.after;
@@ -199,7 +199,7 @@ addGame({
 });
 addGame({
   id:'puff',scene:'ocean',name:'Puffer Problems',call:'PUFF UP!',hint:'Hold, release in green',colors:['#59e2f8','#3975dd'],seconds:4.1,
-  yes:'PUFF DADDY!',no:'DEFLATED!',
+  yes:'PUFF PERFECT!',no:'DEFLATED!',
   init(g){g.start=null;g.size=0;g.target=.51+g.rand()*.17;g.band=max(.187,.285-g.level*.015)},
   update(g){
     if(g.start===null)return;
@@ -246,7 +246,7 @@ function whirlArrow(a,r){
   arrow(r,-1,.91,PI/2,GOLD);pop()
 }
 addGame({
-  id:'flush',scene:'bath',name:'Royal Flush',call:'FLUSH IT!',hint:'Spin a finger in circles',
+  id:'flush',timeout:'STILL FLOATS!',scene:'bath',name:'Royal Flush',call:'FLUSH IT!',hint:'Spin a finger in circles',
   colors:['#b0dfea','#7eb2d8'],seconds:4.45,yes:'BYE, TURD!',no:'STILL FLOATS!',
   init(g){g.last=null;g.turn=0;g.sign=0;g.goal=(1.08+g.level*.07)*TAU;g.x=g.y=0},
   input(g,e,x,y){
@@ -286,7 +286,7 @@ addGame({
   }
 });
 addGame({
-  id:'brush',scene:'bath',name:'Plaque Attack',call:'BRUSH!',hint:'Rub left and right',
+  id:'brush',timeout:'CAVITIES!',scene:'bath',name:'Plaque Attack',call:'BRUSH!',hint:'Rub left and right',
   colors:['#54cab4','#4aafb4'],seconds:4.2,yes:'MINTY FRESH!',no:'YELLOW FELLOW!',
   init(g){g.x=0;g.old=null;g.clean=0;g.goal=373+g.level*24;g.foam=[]},
   input(g,e,x){
@@ -507,7 +507,7 @@ function gramps(x,y,s,t,ok=false){
   pop()
 }
 addGame({
-  id:'teeth',scene:'cabaret',name:'Gramps Got Loose',call:'FIX GRAMPS!',hint:'Drag teeth to his mouth',
+  id:'teeth',timeout:'GUM LUCK!',scene:'cabaret',name:'Gramps Got Loose',call:'FIX GRAMPS!',hint:'Drag teeth to his mouth',
   colors:['#5945c7','#ed91dc'],seconds:4.3,yes:'CHOMP!',no:'GUM LUCK!',
   init(g){g.side=g.rand()<.5?-1:1;g.x=-102*g.side;g.y=50;g.hold=false;g.tx=63*g.side;g.ty=10},
   update(g){
@@ -562,7 +562,7 @@ function goose(x,y,s,a,t,hurt=0,stunned=false){
   pop()
 }
 addGame({
-  id:'goose',boss:true,scene:'outdoors',name:'Goosezilla',call:'BONK THE BOSS!',hint:'Tap all three targets',
+  id:'goose',timeout:'HONKED!',boss:true,scene:'outdoors',name:'Goosezilla',call:'BONK THE BOSS!',hint:'Tap all three targets',
   colors:['#42c6f5','#b0eff9'],seconds:6.8,yes:'GOOSE IS COOKED!',no:'HONKED!',
   init(g){
     g.spots=[{x:-101,y:28},{x:98,y:25},{x:0,y:62}];
