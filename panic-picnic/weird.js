@@ -459,7 +459,7 @@ addWeird({
 
 // The laundromat has been eating socks. Now it's asking for seconds.
 function sock(x,y,s,a,type){
-  const col=['#ff4669','#5cc6ff','#ffcd32','#86e062'][type];
+  const col=['#ff4669','#5cc6ff','#ffcd32','#86e062','#a564ed'][type];
   place(x,y,s,a);
   path('M-18 -34 H11 V3 Q40 9 30 27 Q26 36 8 32 L-12 24 Q-21 19 -18 8Z',col,3.7);
   path('M-18 2 Q1 6 -7 25 L-15 20 Q-20 17 -18 2 M24 8 Q11 11 15 34 Q35 36 32 20Z',MILK,2.3);
@@ -468,6 +468,7 @@ function sock(x,y,s,a,type){
   if(type===1){for(const j of [-14,-6])line(-15,j,9,j,4.8,MILK)}
   if(type===2)star(-4,-8,10,MILK,5,.55,2);
   if(type===3)for(let j=0;j<3;j++)dot(-9+5*j,-6-(j%2)*9,4,MILK,1.4);
+  if(type===4)bolt(-4,-9,.45,.12);
   pop()
 }
 function octo(x,y,s,a,t,mood='mad'){
@@ -488,35 +489,79 @@ function octo(x,y,s,a,t,mood='mad'){
   if(mood!=='dead')crown(-13,-64,1.22,-.18+.08*sin(t*4));
   pop()
 }
+// First visit has two real pairs and two odd socks. Higher ranks get a
+// fresh rack after each match, with a different pair and four decoys.
+function fillRack(g){
+  const type=(g.lastPair+1+floor(g.rand()*4))%5;
+  g.lastPair=type;
+  const types=[type,type,(type+1)%5,(type+(g.rank?2:1))%5,(type+3)%5,(type+4)%5];
+  for(let j=types.length-1;j>0;j--){
+    const k=floor(g.rand()*(j+1));[types[j],types[k]]=[types[k],types[j]]
+  }
+  if(g.socks){
+    const a=types.indexOf(type),b=types.lastIndexOf(type);
+    if(g.socks[a].type===g.socks[b].type){
+      const k=types.findIndex(c=>c!==type);
+      [types[b],types[k]]=[types[k],types[b]]
+    }
+    g.fresh=g.t
+  }
+  g.socks=types.map((type,j)=>({type,x:j%2?116:-116,y:(floor(j/2)-1)*71}))
+}
+function startBrake(g,delay){
+  g.brakeAt=g.t+delay;g.angle=null;g.green=false;g.needle=PI;
+  g.call=g.brakes===2?'STOP IT TWICE!':'HIT THE BRAKE!';
+  g.hint='Tap when the arrow hits green'
+}
 addWeird({
-  id:'octo',boss:true,name:'The Socktopus',call:'FIND A PAIR!',hint:'Tap the two matching socks',
-  scene:'bath',colors:['#4d71b9','#79ccff'],seconds:7.9,yes:'SPIN CYCLE!',no:'SOCKED!',
+  id:'octo',boss:true,name:'The Socktopus',call:'MATCH SOCKS!',hint:'Tap pairs, spin, then stop on green',
+  scene:'bath',colors:['#4d71b9','#79ccff'],seconds:8.4,yes:'SOCKED IT!',no:'STINKER!',
   bossArt(t){octo(0,-35,.83,.09*sin(t*6),t)},
   init(g){
-    const m=floor(g.rand()*4);
-    g.pairs=g.rank>=2?2:1;g.goal=[5.1,5.8,6.06,7.49][g.rank];
-    if(g.pairs===2){g.call='FIND TWO PAIRS!';g.hint='Tap matching socks'}
-    const colors=[m,m,(m+1)%4,(m+(g.pairs===2?1:2))%4];
-    for(let j=3;j>0;j--){
-      const i=floor(g.rand()*(j+1));[colors[i],colors[j]]=[colors[j],colors[i]]
-    }
-    g.socks=colors.map((type,j)=>({type,x:j%2?112:-112,y:j>1?53:-50}));
-    g.selected=-1;g.matched=false;g.turn=0;g.angle=null;g.wrong=-1
+    g.pairs=g.rank<2?2:3;g.goal=TAU*[1,1.12,1.25,1.35][g.rank];
+    g.brakes=g.rank===3?2:1;g.zone=[.83,.72,.66,.60][g.rank];
+    g.lastPair=floor(g.rand()*5);g.selected=-1;g.wrong=-1;g.fresh=-1;
+    g.turn=0;g.angle=null;g.brakeAt=null;g.matched=false;
+    g.call='FIND '+g.pairs+' PAIRS!';g.hint='Tap two matching socks';
+    fillRack(g)
+  },
+  update(g){
+    if(g.brakeAt===null||g.t<g.brakeAt)return;
+    g.needle=PI+g.dir*(g.t-g.brakeAt)*(3.62+g.rank*.34);
+    g.green=cos(g.needle)>=cos(g.zone)
   },
   input(g,e,x,y){
+    if(g.t-g.wrong<.32)return;
     if(!g.matched){
-      if(!isDown(e))return;
-      const j=g.socks.findIndex(o=>!o.paired&&hypot(o.x-x,o.y-y)<55);
+      if(!isDown(e)||g.t-g.fresh<.15)return;
+      const j=g.socks.findIndex(o=>abs(o.x-x)<51&&abs(o.y-y)<35.5&&!o.paired);
       if(j<0)return;
       if(j===g.selected){g.selected=-1;return}
       if(g.selected<0){g.selected=j;band.sound('bubble',3);return}
-      if(g.socks[j].type!==g.socks[g.selected].type){
-        g.selected=j;g.wrong=g.t;band.sound('bounce');return
+      const first=g.socks[g.selected],second=g.socks[j];
+      g.selected=-1;
+      if(second.type!==first.type){
+        g.wrong=g.t;band.sound('raspberry');return
       }
-      g.socks[g.selected].paired=g.socks[j].paired=true;
-      g.pairs--;g.selected=-1;band.sound('clack');
-      if(g.pairs){g.call='ONE MORE PAIR!';return}
-      g.matched=true;g.call='SPIN IT!';g.hint=g.rank===3?'Keep circling until full':'Draw a circle in the washer';return
+      first.paired=second.paired=true;
+      g.pairs--;band.sound('clack');
+      if(g.pairs){
+        if(g.rank)fillRack(g);
+        g.call=g.pairs===1?'LAST PAIR!':'TWO MORE PAIRS!';return
+      }
+      g.matched=true;g.call='SPIN IT!';g.hint='Circle the drum to fill the ring';return
+    }
+    if(g.brakeAt!==null){
+      // Only a fresh tap counts. Pumping the brakes early restarts the dial.
+      if(!isDown(e)||g.t<g.brakeAt)return;
+      if(!g.green){
+        g.wrong=g.t;g.missAngle=g.needle;startBrake(g,.32);band.sound('skid');return
+      }
+      band.sound('washDing',g.brakes);
+      if(--g.brakes){
+        g.dir*=-1;startBrake(g,.17);g.call='ONCE MORE!';return
+      }
+      g.finish(true);g.burst(0,-36);return
     }
     if(e==='up'||e==='cancel'||hypot(x,y)<15){g.angle=null;return}
     const a=atan2(y,x);
@@ -524,41 +569,77 @@ addWeird({
       const d=a-g.angle,delta=atan2(sin(d),cos(d)),old=g.turn;
       if(abs(delta)<1.8)g.turn+=delta;
       if(floor(abs(g.turn)*1.7)!==floor(abs(old)*1.7))band.sound('bubble',floor(abs(g.turn)));
-      if(abs(g.turn)>g.goal){g.finish(true);g.burst(0,8);band.sound('spin')}
+      if(abs(g.turn)>=g.goal){
+        g.dir=g.turn>0?1:-1;startBrake(g,0);band.sound('spin');return
+      }
     }
     g.angle=a
   },
   draw(g){
-    const t=g.t+g.after,spin=g.result?ease(g.after*1.62):0;
-    if(g.matched){
-      box(0,0,246,202,23,'#94badb',4.5);
-      box(0,-4,241,189,20,MILK,3.1);
-      for(let k of [-1,1])dot(k*99,-77,11,k<0?RED:MINT,3.4);
-      dot(0,0,97,'#6e86c3',4);dot(0,0,84,'#304d80',4);dot(0,0,79,'#64cef9');
-      place(0,0,1,g.turn+(g.turn>0?1:-1)*spin*15);
-      octo(0,6,.82-spin*.43,.1*sin(t*5),t,g.result?'dead':'shock');
+    const t=g.t+g.after,fail=t-g.wrong<.32,brake=g.brakeAt!==null;
+    if(!g.matched){
+      const fresh=backOut(clamp((t-g.fresh)/.23));
+      octo(fail?sin(t*59)*8:0,6+sin(t*5)*4,.99,.08*sin(t*3),t,fail||g.result===false?'grin':'mad');
+      g.socks.forEach((o,j)=>{
+        if(o.paired){star(o.x,o.y,24,GOLD,5,.54,3,INK,t);return}
+        const sel=j===g.selected,right=g.result===false&&g.socks.some((other,k)=>k!==j&&o.type===other.type);
+        place(o.x,o.y,.64+.36*fresh);
+        dot(0,2,31,INK,3);dot(0,0,31,sel||right?GOLD:MILK,3.5);
+        sock(-3,1,.69,.10+.12*sin(j+t*5)+(fresh-1)*1.3,o.type);
+        if(sel)star(23,-20,13,GOLD,5,.57,2.8);
+        pop()
+      });
+      if(fail){stink(-5,22,1.3,t);shout('PEE-YEW!',0,50,23,GOLD,152,-.09)}
+      return
+    }
+    const win=g.result===true,finished=ease(g.after*2);
+    const spin=brake?g.turn+g.dir*(t-g.brakeAt)*4:g.turn;
+    place(fail?6*sin(t*65):0,0);
+    box(0,0,260,202,23,'#94badb',4.5);box(0,-4,255,189,20,MILK,3.1);
+    for(let k of [-1,1]){
+      dot(k*105,-77,11,fail?RED:brake&&g.green?MINT:GOLD,3.4);
+      for(let j=0;j<3;j++)line(k*115,60+j*9,k*92,60+j*9,4,'#6e86a3')
+    }
+    dot(0,0,99,INK,3);dot(0,0,79,'#64cef9',3);
+    if(!win){
+      place(0,0,1,spin);
+      octo(0,6,.78,.1*sin(t*5),t,g.result===false?'grin':'shock');
       for(let j=0;j<4;j++){
-        const a=TAU*j/4+spin*3;
+        const a=TAU*j/4;
         sock(cos(a)*59,sin(a)*59,.48,a+.6,g.socks[j].type)
       }
-      for(let i=0;i<9;i++)soapBubble(61*sin(i*4),62*cos(i*4),5+i%3*3);
-      pop();
-      if(g.result)twinkles(t,0,0,99,73,11);
-      else {
-        ringStroke(0,0,89,-PI/2,TAU*g.turn/g.goal,9,MINT);
-        for(let k=0;k<2;k++)whirlArrow(k*PI+t*3.4,91)
-      }
-    }else{
-      octo((t-g.wrong<.3?sin(t*59)*8:0),6+sin(t*5)*4,.99,.08*sin(t*3),t,g.result===false?'grin':'mad');
-      g.socks.forEach((o,j)=>{
-        if(o.paired){star(o.x,o.y,25,GOLD,5,.54,3,INK,t);return}
-        const sel=j===g.selected,right=g.result===false&&g.socks.some((other,k)=>k!==j&&o.type===other.type);
-        dot(o.x,o.y,44,sel||right?GOLD:MILK,4);
-        if(sel||right)dot(o.x,o.y,38,null,3,INK);
-        sock(o.x-3,o.y+2,.89,.1+.12*sin(j+t*5),o.type);
-        if(sel)star(o.x+30,o.y-29,14,GOLD,5,.57,2.8)
-      })
+      pop()
     }
+    for(let i=0;i<9;i++)soapBubble(62*sin(i*4+t),62*cos(i*4+t),5+i%3*3);
+    if(win){
+      dot(0,0,90,null,12,MINT);
+      for(let j=0;j<6;j++){
+        const a=TAU*j/6,r=55+finished*78;
+        sock(cos(a)*r,sin(a)*r*.66,.51,a+finished*6,g.socks[j].type)
+      }
+      octo(0,10,.78+.34*finished,.17*sin(t*14),t,'dead');
+      sock(-4,-36,.95,1.76+.11*sin(t*13),g.lastPair);
+      twinkles(t,0,0,97,70,11)
+    }else if(brake){
+      // The arrow tip and the hit test use the same angle. Flat end caps
+      // keep the edges of the target honest on the smallest screen.
+      place();c.lineCap='butt';
+      ringStroke(0,0,89,-PI/2-g.zone,g.zone*2,17,g.green?'#acff39':'#48f194');pop();
+      for(const a of [-g.zone,g.zone]){
+        place(0,0,1,a);line(0,-95,0,-79,3,MILK);pop()
+      }
+      place(0,0,1,fail?g.missAngle:g.needle);
+      path('M-15 -71 L0 -96 L15 -71 L7 -71 V-59 H-7 V-71Z',fail?RED:GOLD,3.6);
+      pop();
+      if(fail)shout('SKID!',0,0,32,RED,142,-.11);
+      else if(g.t<g.brakeAt)shout('DING!',0,0,33,GOLD,137,-.09);
+      else if(g.green)shout('TAP!',0,0,39,MILK,130,-.11);
+      if(g.rank===3)for(const k of [-1,1])star(k*111,-37,13,k<0&&g.brakes===1?GOLD:'#a3a4c1',5,.57,2.8)
+    }else{
+      ringStroke(0,0,89,-PI/2,TAU*g.turn/g.goal,12,MINT);
+      for(let k=0;k<2;k++)whirlArrow(k*PI+t*3.4,78)
+    }
+    pop()
   }
 },()=>octo(0,3,.37,-.1,0))
 

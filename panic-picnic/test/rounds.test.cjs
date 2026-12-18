@@ -9,14 +9,14 @@ const vm = require('node:vm');
 const read = file => readFileSync(join(__dirname, '..', file), 'utf8');
 const scripts = [...read('index.html').matchAll(/<script src="([^"?]+)/g)].map(match => match[1]);
 
-function fixture() {
+function fixture(localStorage) {
   const canvas = {
     clientWidth: 390, clientHeight: 760,
     getContext: () => ({}), addEventListener() {}, setPointerCapture() {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 760 })
   };
   const sandbox = vm.createContext({
-    devicePixelRatio: 2,
+    devicePixelRatio: 2, localStorage,
     window: { addEventListener() {} },
     document: {
       addEventListener() {}, querySelector: () => canvas,
@@ -31,11 +31,19 @@ function fixture() {
     games, collection, specialGames, stickerArt, mixes, packFor, packs, chooseMix, start, update, togglePause, touch,
     openTable, fieldLayout, fieldPoint, nextTable, finishTable, fieldDraw, pace, get prefs() { return prefs },
     get board() { return boards },
+    gestures, soloCount,
     get champions() { return champions },
     get game() { return current },
     get state() { return { screen, phase, mode, points, lives, score, roundNo, roundWin, winner, speed, pulse, playTime } },
-    pick(id) {
+    practice(id, rank = 0) {
       practiceIndex = collection.findIndex(g => g.id === id)
+      practiceRank = rank
+      go('details')
+      start('practice')
+    },
+    pick(id, rank = 0) {
+      practiceIndex = collection.findIndex(g => g.id === id)
+      practiceRank = rank
       makeReady(true)
       start('duel')
     },
@@ -123,6 +131,7 @@ function move(game, g) {
     case 'loo': return (g.start === null || g.v > 0 && g.y > g.gap + 3) && press();
     case 'static': return swipe([[-140, 0], [140, 0], [-140, 0]]);
     case 'octo': {
+      if (g.brakeAt !== null) return g.green && press();
       if (g.matched) return swipe(Array.from({ length: 21 }, (_, i) =>
         [83 * Math.cos(i * .3), 83 * Math.sin(i * .3)]));
       const which = g.socks.find((o, j) => !o.paired && j !== g.selected &&
@@ -827,7 +836,11 @@ test('all four ranks of every boss are beatable at top speed on identical boards
       assert.equal(JSON.stringify({ ...a, i: 0 }), JSON.stringify({ ...b, i: 0 }));
       if (game.id === 'goose') assert.equal(a.spots.length, Math.min(5, 3 + rank));
       if (game.id === 'moo') assert.equal(a.shield, rank >= 2);
-      if (game.id === 'octo') assert.equal(a.pairs, rank < 2 ? 1 : 2);
+      if (game.id === 'octo') {
+        assert.equal(a.socks.length, 6);
+        assert.equal(a.pairs, rank < 2 ? 2 : 3);
+        assert.equal(a.brakes, rank === 3 ? 2 : 1);
+      }
       if (game.id === 'jam') assert.equal(a.codes.length, 2 + Math.ceil(rank / 2));
       solve(api);
       assert.equal(api.state.roundWin, -1);
@@ -1249,4 +1262,172 @@ test('the 100th distinct clear crowns both players without double-counting a dra
   solve(api);
   assert.equal(api.champions, true);
   assert.equal(api.prefs.cleared.length, 100);
+});
+
+test('short solo retries and reloads deal all 68 microgames and all 8 bosses, including missed rounds', () => {
+  let saved = JSON.stringify({ music: false, bestAll: 51, cleared: ['pie'] });
+  const storage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  const regular = [], bosses = [];
+  let api = fixture(storage);
+  for (let run = 0; run < 14; run++) {
+    if (run % 3 === 1) api = fixture(storage);
+    api.start('solo');
+    assert.equal(api.state.speed, 0);
+    assert.equal(api.state.lives, 3);
+    for (let j = 0; j < 6; j++) {
+      api.until(() => api.state.phase === 'active');
+      assert.ok(!api.game.shared);
+      (api.game.boss ? bosses : regular).push(api.game.id);
+      if (j < 3) solve(api);
+      else api.until(() => api.state.phase === 'result');
+    }
+    api.until(() => api.state.screen === 'over');
+  }
+  assert.equal(new Set(regular.slice(0, 68)).size, 68);
+  assert.equal(new Set(bosses.slice(0, 8)).size, 8);
+  assert.equal(api.soloCount(false), 2);
+  assert.equal(api.soloCount(true), 6);
+  assert.ok(!regular.slice(52, 68).includes(regular[68]));
+  assert.ok(!bosses.slice(5, 8).includes(bosses[8]));
+  assert.equal(api.prefs.bestAll, 51);
+  assert.equal(api.prefs.music, false);
+  assert.ok(api.prefs.cleared.includes('pie'));
+});
+
+test('All Games samples four themes and varies controls while keeping every mix independent of duels', () => {
+  const api = fixture();
+  assert.deepEqual([...api.gestures.keys()].sort(), Array.from(api.mixes.all.regular, g => g.id).sort());
+  api.start('solo');
+  const packs = new Set();
+  let last;
+  for (let i = 0; i < 4; i++) {
+    api.until(() => api.state.phase === 'active');
+    const kind = api.gestures.get(api.game.id);
+    assert.notEqual(kind, last);
+    last = kind;
+    packs.add(api.packFor(api.game));
+    solve(api);
+  }
+  assert.equal(packs.size, 4);
+  const recorded = JSON.stringify(api.prefs.rotation);
+  api.start('practice');
+  api.pick('pie');
+  api.start('duel');
+  assert.equal(JSON.stringify(api.prefs.rotation), recorded);
+  api.chooseMix('weird');
+  const played = new Set();
+  for (let i = 0; i < 6; i++) {
+    api.start('solo');
+    for (let j = 0; j < 3; j++) {
+      api.until(() => api.state.phase === 'active');
+      assert.equal(api.packFor(api.game), 'weird');
+      played.add(api.game.id);
+      api.until(() => api.state.phase === 'result');
+    }
+  }
+  assert.equal(played.size, 18);
+  api.chooseMix('all');
+  assert.equal(api.soloCount(false), 4);
+});
+
+test('a countdown is not a play, and an in-progress shuffle protects long solo runs too', () => {
+  const api = fixture();
+  api.start('solo');
+  assert.equal(api.soloCount(false), 0);
+  for (let run = 0; run < 5; run++) {
+    api.start('solo');
+    for (let j = 0; j < 3; j++) {
+      api.until(() => api.state.phase === 'active');
+      api.board[0].finish(false);
+      api.until(() => api.state.phase === 'result');
+    }
+    api.until(() => api.state.screen === 'over');
+  }
+  assert.equal(api.soloCount(false), 15);
+  api.start('solo');
+  const regular = [], bosses = [];
+  for (let n = 1; n <= 81; n++) {
+    api.until(() => api.state.phase === 'active');
+    (api.game.boss ? bosses : regular).push(api.game.id);
+    api.board[0].finish(true);
+    api.until(() => api.state.phase === 'result');
+  }
+  assert.equal(new Set(regular).size, 68);
+  assert.equal(new Set(bosses.slice(0, 8)).size, 8);
+  assert.equal(api.soloCount(false), 15);
+});
+
+test('practice can replay any boss rank and never raises the next run’s difficulty', () => {
+  const api = fixture();
+  for (const boss of api.mixes.all.bosses) {
+    for (const rank of [0, 1, 2, 3]) {
+      api.practice(boss.id, rank);
+      api.until(() => api.state.phase === 'active');
+      assert.equal(api.board[0].rank, rank);
+      assert.equal(api.state.speed, [0, 3, 6, 10][rank]);
+      solve(api);
+      api.until(() => api.state.screen === 'details');
+    }
+  }
+  api.pick('octo', 3);
+  api.until(() => api.state.phase === 'active');
+  for (const g of api.board) assert.equal(g.rank, 3);
+  assert.equal(api.state.speed, 10);
+  api.chooseMix('rush');
+  api.start('solo');
+  assert.equal(api.state.speed, 0);
+  assert.equal(api.board[0].rank, 0);
+});
+
+test('Socktopus punishes mismatches, replaces the decoys and demands a timed tap after the spin', () => {
+  const api = fixture();
+  api.practice('octo', 3);
+  api.until(() => api.state.phase === 'active');
+  const [g] = api.board, game = api.game;
+  const first = g.socks[0], wrong = g.socks.find(o => o.type !== first.type);
+  tap(game, g, first.x, first.y);
+  tap(game, g, wrong.x, wrong.y);
+  move(game, g);
+  assert.equal(g.selected, -1);
+  assert.equal(g.pairs, 3);
+  api.until(() => g.t - g.wrong > .32);
+  let prior;
+  for (let left = 3; left > 0; left--) {
+    api.until(() => g.t - g.fresh > .16);
+    const types = g.socks.map(o => o.type);
+    assert.equal(new Set(types).size, 5);
+    const pair = types.map((type, i) => type === g.lastPair ? i : -1).filter(i => i >= 0);
+    assert.equal(pair.length, 2);
+    if (prior) {
+      assert.notEqual(g.lastPair, prior.type);
+      assert.notDeepEqual(pair, prior.pair);
+    }
+    prior = { type: g.lastPair, pair };
+    move(game, g);
+    move(game, g);
+    assert.equal(g.pairs, left - 1);
+  }
+  assert.ok(g.matched);
+  move(game, g);
+  assert.equal(g.brakeAt, null);
+  move(game, g);
+  assert.notEqual(g.brakeAt, null);
+  assert.equal(g.result, null);
+  for (let i = 0; i < 60; i++) {
+    tap(game, g);
+    api.update(1 / 60);
+  }
+  assert.equal(g.brakes, 2);
+  const dir = g.dir;
+  api.until(() => g.green);
+  game.input(g, 'move', 0, -90);
+  game.input(g, 'up', 0, -90);
+  assert.equal(g.brakes, 2);
+  tap(game, g);
+  assert.equal(g.brakes, 1);
+  assert.equal(g.dir, -dir);
+  assert.equal(g.result, null);
+  api.until(() => g.green);
+  tap(game, g);
+  assert.equal(g.result, true);
 });

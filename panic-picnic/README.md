@@ -4,8 +4,9 @@
 
 For a quick first match, lay the phone flat in portrait and sit at opposite ends. Choose **Table Games → Picnic → Pie Fight**. Both players tap **Tap when ready**. When your side says **HIT!**, tap anywhere on your half to send the pie back. Each volley gets faster. First to three wins.
 
-- **1 Player** gives you three hearts. Survive the shuffle as it speeds up. A boss arrives every sixth round and can restore one lost heart.
-- Bosses climb from **Rank 1** to **Rank 4** during a run or rematch series. Later encounters can add targets, shields, extra pairs or longer sequences. Solo Practice always uses Rank 1.
+- **1 Player** gives you three hearts. In [All Games](https://egwoo.github.io/arcade/panic-picnic/?mix=all), play all 68 microgames before the shuffle repeats. The eight bosses have their own shuffle. One arrives every sixth round and can restore a lost heart. The 24 shared boards are for two people.
+- **Try Again** starts at the opening speed with three hearts. The shuffle remembers which games you played, even if you missed them or closed the tab. See your progress after each run. Each theme has its own shuffle. Up to 11 and Boss Rush draw from All Games. Practice and two-player rounds leave your solo shuffle alone.
+- Bosses climb from **Rank 1** to **Rank 4** during a run or rematch series. Later encounters can add targets, shields, extra pairs or longer sequences. In Practice, pick a starting rank above any boss card. Try [The Socktopus at Rank 4](https://egwoo.github.io/arcade/panic-picnic/?game=octo&rank=4). Match three pairs as the socks change, spin the washer and tap on green twice. The second time, the arrow goes the other way.
 - Choose [Boss Rush](https://egwoo.github.io/arcade/panic-picnic/?mix=rush) to face the whole lineup back to back. In solo Boss Rush, winning the last fight of a cycle restores one missing heart. Each new run starts at Rank 1.
 - [Up to 11](https://egwoo.github.io/arcade/panic-picnic/?mix=eleven) is an eleven-round score attack. Each round brings a new speed, with bosses on rounds 4, 8 and 11. Solo players get all eleven chances. In two-player mode the higher score wins, with a tiebreaker if needed.
 - **2 Players** is a race to five points. You get the same challenges on both halves of the screen, with shared rounds like Pie Fight and Last Bite mixed in. Both players can choose Rematch to keep the series going.
@@ -46,7 +47,7 @@ The last sticker in the book is [Channel 100](https://egwoo.github.io/arcade/pan
 
 **Extra Weird** includes 18 new microgames, two bosses and six Table Games. Stretch a giraffe around a black hole to eat Saturn, scan hamsters for a smuggled rubber duck, or sing backup for a shrimp. In Practice, tap a sticker to see the controls and play as many times as you like.
 
-Turn the phone sideways for side-by-side play. Tap the Panic Picnic card on the [arcade home screen](https://egwoo.github.io/arcade/) to start the title music as you enter. If a direct link opens silently, tap anywhere when you see **Tap for music**. The speaker button controls music and effects separately. The browser saves your best score, stars and settings locally. Once the game has finished loading online and saved its offline copy, you can open the game link directly without a connection.
+Turn the phone sideways for side-by-side play. Tap the Panic Picnic card on the [arcade home screen](https://egwoo.github.io/arcade/) to start the title music as you enter. If a direct link opens silently, tap anywhere when you see **Tap for music**. The speaker button controls music and effects separately. The browser saves your shuffle, best score, stars and settings locally. Tap the mix at the top of the title screen to see your version and check for an update. Tap **Get** to load an available update between runs. Once the game has finished loading online and saved its offline copy, you can open the game link directly without a connection.
 
 ## Development
 

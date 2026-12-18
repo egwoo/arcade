@@ -8,6 +8,42 @@ let tableTour=false,tableDeck=[];
 let deck=[],lastId='',current,boards=[],points=[0,0],ready=[false,false],winner=-1,roundWin=-1;
 let phase='',elapsed=0,playTime=0,grace=0,practiceIndex=0,returnScreen='',record=false,matchSeed=0;
 const pointers=new Map();
+// Report the version actually executing, even in an old tab or offline.
+// Check the page outside the worker's asset cache and only reload on a tap.
+const release={
+  build:Number(document.currentScript?.src.match(/[?&]v=(\d+)/)?.[1]),
+  label:'CHECK UPDATE',newer:0,busy:false,checked:Date.now()
+};
+async function checkRelease(manual=true){
+  if(release.busy||!window.fetch)return;
+  if(manual&&release.newer&&navigator.onLine){
+    const url=new URL(location.href);
+    url.searchParams.set('v',release.newer);
+    if(!url.searchParams.has('game')&&!url.searchParams.has('table'))url.searchParams.set('mix',mix);
+    location.replace(url);return
+  }
+  if(!navigator.onLine){release.newer=0;release.label='OFFLINE';return}
+  release.busy=true;release.checked=Date.now();release.label='CHECKING…';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+  try{
+    const response=await fetch('./?check='+release.checked,{cache:'no-store',signal:controller.signal});
+    const version=Number((await response.text()).match(/picnic\.js\?v=(\d+)/)?.[1]);
+    if(!response.ok||!version||version<release.build)throw Error();
+    release.newer=version>release.build?version:0;
+    release.label='UP TO DATE'
+  }catch{
+    release.label=navigator.onLine?'RETRY':'OFFLINE'
+  }finally{
+    clearTimeout(timeout);release.busy=false;
+    if(screen==='mix')announce(release.newer?'Version '+release.newer+' available':'Version '+release.build+'. '+release.label)
+  }
+}
+function checkOnReturn(){
+  if(!document.hidden&&Date.now()-release.checked>60000)checkRelease(false)
+}
+window.addEventListener('pageshow',checkOnReturn);
+window.addEventListener('online',()=>checkRelease(false));
+document.addEventListener('visibilitychange',checkOnReturn);
 function save(){try{localStorage.setItem('picnic-settings',JSON.stringify(prefs))}catch{}}
 function completed(list){return list.every(g=>prefs.cleared.includes(g.id))}
 let champions=completed(collection);
@@ -87,13 +123,16 @@ function capsule(x,y,w,h,color,pressed=false,r=h/2){
   line(-w/2+h*.43,-h*.36,w/2-h*.43,-h*.36,3.2,'#ffffff78');
   pop()
 }
-function pill(id,label,x,y,w,h,color,fn,size=25,icon){
+function pill(id,label,x,y,w,h,color,fn,size=25,icon,caption){
   control(id,label,x,y,w,h+3,fn);
   const press=heldButton===id;
   place(x,y+(press?4:0),press?.98:1);
   capsule(0,0,w,h,color,press);
   if(icon)icon(-w/2+h*.59,0);
-  txt(label,icon?h*.27:0,-1,size,INK,'Titan',w-(icon?h+27:26));pop()
+  const dx=icon?h*.27:0,span=w-(icon?h+27:26);
+  txt(label,dx,caption?-9:-1,size,INK,'Titan',span);
+  if(caption)txt(caption,dx,15,16,INK,'Fredoka',span);
+  pop()
 }
 function smallButton(id,label,x,y,glyph,fn,color=MILK,r=22){
   control(id,label,x,y,2*r,2*r,fn);
@@ -226,8 +265,11 @@ function menu(){
   const y=wide?h*.305:horizon+(h-horizon)*.205,gap=wide?93:(h-horizon)*.276;
   function soloIcon(x){frank(x+1,0,.446,-.2,t,'grin')}
   function duoIcon(x){dill(x+15,0,.395,.2,t,'grin');frank(x-9,1,.393,-.2,t,'grin')}
-  pill('solo','1 PLAYER',0,y,312,68,GOLD,()=>start('solo'),31,soloIcon);
-  pill('duel','2 PLAYERS',0,y+gap,312,68,MINT,makeReady,31,duoIcon);
+  const set=mixes[mix],bossCount=set.bosses.length+' bosses';
+  const solo=mix==='rush'?bossCount+' back to back':mix==='eleven'?'11 rounds • 3 bosses':set.regular.length+' games + '+bossCount;
+  const duo=mix==='rush'?'Boss race • First to 5':mix==='eleven'?'11 rounds • Most points wins':'Includes '+set.tables.length+' shared boards';
+  pill('solo','1 PLAYER',0,y,312,68,GOLD,()=>start('solo'),28,soloIcon,solo);
+  pill('duel','2 PLAYERS',0,y+gap,312,68,MINT,makeReady,28,duoIcon,duo);
   pill('practice','PRACTICE',-85,y+gap*1.91,146,49,MILK,()=>{pagePack=practicePack();go('practice')},17);
   pill('tables','TABLE GAMES',77,y+gap*1.91,164,49,'#ffb7e4',()=>{tableReturn='menu';tablePage=defaultTablePage(mix);go('tables')},17);
   const bestY=wide?y+gap*2.59:h-25,waiting=band.waiting&&age>.35;
@@ -290,8 +332,7 @@ function setup(){
   smallButton('back',tableTour?'Back to table games':picked?'Back to practice':'Back to title',area.x+area.w/2,area.y+area.h/2,backIcon,returnToMenu,MILK,18)
 }
 
-// A short bag prevents repeat challenges. Round content and physics are shared,
-// but fingers, transient effects and outcomes belong to individual boards.
+// Duel rematches share a deck. Solo retries keep their own saved rotation.
 function drawFromBag(){
   if(!deck.length){
     deck=mixes[mix].list.filter(g=>!g.boss&&!g.shared);
@@ -314,10 +355,9 @@ function drawFromBag(){
 }
 function start(m){
   mode=m;paused=false;score=roundNo=speed=0;lives=3;winner=-1;points=[0,0];record=false;
-  if(m!=='duel'||!series.some(Boolean)){deck=[];tableDeck=[];bossesFaced=0}
+  if(m!=='duel'||!series.some(Boolean)){deck=[];soloBossDeck=[];tableDeck=[];bossesFaced=0}
   duelNo=series[0]+series[1];
-  const bossCount=mixes[mix].list.filter(g=>g.boss).length;
-  if(m!=='duel'||!series.some(Boolean))bossNo=mix==='classic'?0:floor(Math.random()*bossCount);
+  if(m==='duel'&&!series.some(Boolean))bossNo=mix==='classic'?0:floor(Math.random()*mixes[mix].bosses.length);
   go('play');nextRound()
 }
 // Eleven audible, visible speed steps. Content can add targets or tighten
@@ -379,18 +419,19 @@ function nextRound(){
   const old=speed;
   speed=mode==='practice'?0:min(tempos.length-1,eleven()?roundNo-1:floor((roundNo-1)/(mode==='duel'?3:4)));
   levelUp=speed>old;
-  const bosses=mixes[mix].list.filter(g=>g.boss);
-  const shared=mixes[mix].list.filter(g=>g.shared);
+  const {bosses,tables:shared}=mixes[mix];
   const bossRound=eleven()?[4,8,11].includes(roundNo):roundNo%(mode==='duel'?5:6)===0;
   if(mode==='practice')current=collection[practiceIndex];
+  else if(mode==='solo')current=dealSolo(bossRound||mix==='rush');
   else if(mode==='duel'&&picked)current=picked.shared?picked.factory():picked;
   else if(mode==='duel'&&tableTour)current=nextTable();
   else if(bossRound||mix==='rush')current=bosses[bossNo++%bosses.length];
   else if(mode==='duel'&&(eleven()?roundNo===3||roundNo===7:roundNo%4===3))current=mix==='classic'?shared[duelNo++%shared.length].factory():nextTable(shared);
   else current=drawFromBag();
-  // Rank follows encounters, even when a new boss takes the stage. Both
-  // players get the same variant. Single-game practice always teaches rank 1.
-  bossTier=current.boss&&mode!=='practice'?min(3,bossesFaced++):0;
+  // A practice card can start higher. Ordinary runs always start at rank 1.
+  const startingRank=current.boss&&(mode==='practice'||mode==='duel'&&picked)?practiceRank:0;
+  bossTier=current.boss?min(3,startingRank+(mode==='practice'?0:bossesFaced++)):0;
+  if(startingRank)speed=max(speed,rankSpeed[startingRank]);
   pulse=rollPulse();
   if(current.shared){
     current.heat=clamp(speed/(tempos.length-1)+pulse*.065);
@@ -409,11 +450,13 @@ function nextRound(){
   const set=floor((roundNo-1)/(mode==='duel'?5:6))+(mode==='duel'?series[0]+series[1]:0);
   // Keep a phrase going across transitions, even as a shuffle switches packs.
   const songs=mix==='classic'?['rush','bounce']:mix==='weird'?['orbit','bounce','rush']:mix==='fun'?['carnival','orbit','bounce']:mix==='tv'?['late','encore','orbit']:['late','carnival','rush','orbit','bounce'];
-  const track=eleven()&&!current.boss?'encore':current.boss?'boss':current.shared?'stadium':picked||mode==='practice'?(current.tv?'late':current.fun?'carnival':current.weird?'orbit':'rush'):songs[set%songs.length];
+  const offset=mode==='solo'&&mix==='all'?soloSong:0;
+  const track=eleven()&&!current.boss?'encore':current.boss?'boss':current.shared?'stadium':picked||mode==='practice'?(current.tv?'late':current.fun?'carnival':current.weird?'orbit':'rush'):songs[(set+offset)%songs.length];
   band.play(current.id==='bongo'?'':track,(current.boss?157:track==='late'?126:track==='orbit'?135:139)+min(6,speed)*8+max(0,speed-6)*3+pulse*6);pointers.clear()
 }
 function begin(){
-  phase='active';elapsed=playTime=0;band.focus(current.id==='choir'||current.id==='song');band.sound(current.field?'whistle':current.id==='choir'?'click':'go');announce(current.call+' '+current.hint);
+  if(mode==='solo')rememberSolo();
+  phase='active';elapsed=playTime=0;band.focus(current.id==='choir'||current.id==='song');band.sound(current.field?'whistle':current.id==='choir'?'click':'go');announce((boards[0].call||current.call)+' '+(boards[0].hint||current.hint));
   if(current.field)for(const p of pointers.values())current.input(p.g,'down',p.x,p.y)
 }
 function resolve(){
@@ -522,7 +565,10 @@ function stageScale(w,h){
 function stageY(){return mode==='duel'?-8:-16}
 function roundPanel(i,w,h){
   const g=boards[i],duel=mode==='duel',t=clock;
-  const half=min(h/2,330),top=max(-263,-half+37),bot=half-(duel?55:71);
+  const half=min(h/2,330),bot=half-(duel?55:71);
+  // On shorter phones, leave room for the pause button above the call.
+  const top=max(-263,-half+(duel?37:clamp(half-174,37,90)));
+  const callWidth=min(328,w-(!duel&&top+h/2<83?128:37));
   if(phase==='table'){tableIntro(current,i,w,h);return}
   if(phase==='boss'){
     background(i,w,h,['#ff9147','#ee205c'],t);
@@ -577,7 +623,7 @@ function roundPanel(i,w,h){
   if(!solved){
     const size=min(43,34+(h-348)*.08);
     place(0,top,1+.11*sin(PI*clamp(elapsed/.23)),-.036);
-    shout(g.call||current.call,0,0,size,MILK,min(328,w-(!duel&&h<445?120:37)));pop();
+    shout(g.call||current.call,0,0,size,MILK,callWidth);pop();
     const bw=min(307,w-56),y=bot;
     txt(g.hint||(duel&&current.duelHint)||current.hint,0,y-12,20,INK,'Fredoka',bw,5,MILK);
     const width=bw-55,left=-bw/2,remaining=max(0,(g.duration-g.t)/pace());
@@ -589,7 +635,7 @@ function roundPanel(i,w,h){
     txt((Math.ceil(remaining*10)/10).toFixed(1)+'s',bw/2-23,y+11,15,g.u>.72?'#ff9096':MILK,'Lilita',40)
   }else{
     const scale=.81+.19*backOut(clamp(delay*5));
-    place(0,top,scale,-.063);shout(g.caption,0,0,35,g.result?GOLD:MILK,320);pop();
+    place(0,top,scale,-.063);shout(g.caption,0,0,35,g.result?GOLD:MILK,min(320,callWidth));pop();
     let word=g.heartUp?'+1 LIFE!':g.result?'NICE!':'OOPS!';
     if(duel)word=isResult?(roundWin<0?'DRAW!':roundWin===i?'+1 POINT!':g.result?'SO CLOSE!':'MISSED IT!'):(g.result?'DONE!':'OUT!');
     if(duel&&isResult&&roundWin>=0&&g.result&&roundWin!==i&&!current.judge){
@@ -686,7 +732,11 @@ function over(){
   mascots[k](0,y-hop,1.57,-.13+sin(clock*5)*.1,clock,record||eleven()&&score>=6?'joy':'dead',true);
   if(record)crown(-23,y-hop-95,1.54,-.28);
   const label=(eleven()?score+' / 11':'SCORE  '+score)+'     BEST  '+personalBest();
-  box(0,h*.578,282,49,25,INK);txt(label,0,h*.578,22,MILK,'Titan',251);
+  const bosses=mix==='rush',total=bosses?mixes[mix].bosses.length:mixes[mix].regular.length;
+  const progress=soloCount(bosses)+' / '+total+(bosses?' bosses':' games')+' played';
+  box(0,h*.584,304,74,25,INK);
+  txt(label,0,h*.584-13,22,MILK,'Titan',265);
+  txt('SHUFFLE   '+progress,0,h*.584+14,16,GOLD,'Fredoka',260);
   pill('replay','TRY AGAIN',0,h*.721,290,66,GOLD,()=>start('solo'),27);
   pill('title','TITLE SCREEN',0,h*.85,235,53,MILK,()=>go('menu'),20);pop()
 }
@@ -765,7 +815,12 @@ function boot(){
   const target=specialGames.find(g=>g.id===request.get('table'));
   const sample=collection.findIndex(g=>g.id===request.get('game'));
   if(target)openTable(target);
-  else if(sample>=0){practiceIndex=sample;go('details')}
+  else if(sample>=0){
+    practiceIndex=sample;
+    const rank=Number(request.get('rank'));
+    if(collection[sample].boss&&Number.isInteger(rank))practiceRank=clamp(rank-1,0,3);
+    go('details')
+  }
   else go(request.has('table')?'tables':'menu');
   previous=performance.now();requestAnimationFrame(loop)
 }

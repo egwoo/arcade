@@ -26,12 +26,23 @@ const mixes={
   weird:{title:'EXTRA WEIRD',list:packs.weird,best:'bestWeird'},
   classic:{title:'CLASSICS',list:packs.classic,best:'best'}
 };
-let mix='all',pagePack='weird';
+let mix='all',pagePack='weird',practiceRank=0;
+const rankSpeed=[0,3,6,10];
 function personalBest(){return prefs[mixes[mix].best]||0}
 function chooseMix(id,remember=false){
   if(!Object.hasOwn(mixes,id))id='all';
   mix=id;pagePack=practicePack();
-  if(remember){prefs.mix=mix;save()}
+  if(remember){
+    prefs.mix=mix;save();
+    // A bookmarked theme shouldn't undo a later choice on refresh.
+    if(window.location){
+      const url=new URL(location.href);
+      if(url.searchParams.has('mix')){
+        url.searchParams.set('mix',id);
+        history.replaceState(history.state,'',url)
+      }
+    }
+  }
 }
 function practicePack(){return Object.hasOwn(packs,mix)?mix:'tv'}
 function elevenBadge(x,y,s,a,t){
@@ -54,7 +65,9 @@ function mixToggle(x,y){
   else if(mix==='weird')eggGhost(-79,3,.271,-.08,0);
   else {place(-80,0,.69);path('M-15 -10 L-9 -10 Q0 -10 5 6 L10 10 H16 M-15 10 H-10 Q-6 10 -3 5 M4 -6 L8 -10 H16 M10 -16 L16 -10 L10 -4 M10 4 L16 10 L10 16',null,5);pop()}
   txt(mixes[mix].title+(mix==='all'?'  '+collection.length:''),0,0,17,INK,'Titan',129);
-  place(80,0);path('M-8 -4 H8 L0 6Z',INK,1.5);pop();pop()
+  place(80,0);path('M-8 -4 H8 L0 6Z',INK,1.5);pop();
+  if(release.newer)star(99,-12,11,RED,8,.83,2);
+  pop()
 }
 function mixPanel(){
   const {h,bg,full,up}=menuStage();
@@ -83,7 +96,11 @@ function mixPanel(){
     if(chosen){dot(115,0,16,INK);place(115,0,.67);path('M-11 0 L-3 8 L12 -9',null,6,MILK);pop()}
     pop()
   }
-  pill('mix-done','BACK',0,height/2-49,198,47,MILK,()=>go('menu'),20);pop()
+  const y=height/2-49;
+  pill('mix-done','BACK',-93,y,104,47,MILK,()=>go('menu'),20);
+  const update=release.newer?'GET v'+release.newer:'v'+release.build+' • '+release.label;
+  pill('update',update,59,y,173,47,release.newer?GOLD:MINT,checkRelease,16);
+  pop()
 }
 const stickerArt={
   ...weirdStickers,...funStickers,...midwayArt,...tvStickers,...sportArt,
@@ -114,7 +131,7 @@ const stickerArt={
 };
 function token(g,x,y,w,h=w){
   const id='pick-'+g.id,wide=h<w;
-  control(id,g.name,x,y,w,h,()=>{practiceIndex=collection.indexOf(g);go('details')});
+  control(id,g.name,x,y,w,h,()=>{practiceIndex=collection.indexOf(g);practiceRank=0;go('details')});
   const held=heldButton===id;
   place(x,y+(held?3:0),held?.944:1);
   box(0,4,w,h,17,INK,3.6);box(0,0,w,h,17,g.boss?GOLD:wide?MINT:MILK,3.6);
@@ -188,7 +205,8 @@ function sampleCard(game,x,y){
   place(0,-2,.86);clipBox(0,0,356,223,23);rays(0,0,280,15,clock*.07,game.colors[1]+'65');
   if(game.shared)game.food(0,2+8*sin(clock*4),1.56,sin(clock*5)*.19,clock);
   else{
-    const preview={rand:randomSource(practiceIndex+5),level:0,rank:0,t:game.id==='dive'?clock:clock%1,u:0,after:0,result:null};
+    const rank=game.boss?practiceRank:0;
+    const preview={rand:randomSource(practiceIndex+5),level:min(6,rankSpeed[rank]),rank,t:game.id==='dive'?clock:clock%1,u:0,after:0,result:null};
     game.init(preview);game.draw(preview)
   }
   pop();
@@ -202,11 +220,22 @@ function details(){
   place(0,-up);park(clock,bg,full,h*.646+up,pagePack);pop();
   smallButton('back','Back to practice',wide?-346:-161,36,backIcon,()=>go('practice'));
   const x=wide?188:0;
-  shout(g.boss?'BOSS':g.shared?'SHOWDOWN':'PRACTICE',x,h*(wide?.163:.112),wide?34:36,GOLD,257,-.042);
+  const top=h*(wide?.163:.112);
+  if(g.boss){
+    shout('RANK',x-110,top,23,GOLD,76,-.055);
+    for(let j=0;j<4;j++){
+      const selected=j===practiceRank,dx=x-40+j*59,id='rank'+j;
+      smallButton(id,'Boss rank '+(j+1),dx,top,()=>{
+        txt(''+(j+1),0,0,24,INK,'Titan');
+        if(selected)crown(0,-21,.58,-.11)
+      },()=>{practiceRank=j;band.sound('bubble',j*2)},selected?GOLD:MILK,22);
+      buttons.get(id).setAttribute('aria-pressed',String(selected))
+    }
+  }else shout(g.shared?'SHOWDOWN':'PRACTICE',x,top,wide?34:36,GOLD,257,-.042);
   sampleCard(g,wide?-146:0,h*(wide?.5:.407));
   const y=h*(wide?.371:.717);
   for(const k of [-1,1])smallButton('switch'+k,k===1?'Next game':'Previous game',x+k*111,y,k===1?forwardIcon:backIcon,()=>{
-    practiceIndex=(practiceIndex+k+collection.length)%collection.length
+    practiceIndex=(practiceIndex+k+collection.length)%collection.length;practiceRank=0
   },MILK,24);
   box(x,y,124,39,21,INK);txt((practiceIndex+1)+' / '+collection.length,x,y,22,MILK,'Lilita');
   if(!g.shared)pill('playone','1 PLAYER',x,h*(wide?.586:.837),264,52,GOLD,()=>start('practice'),22);

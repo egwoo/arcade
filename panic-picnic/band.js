@@ -727,6 +727,11 @@ const band=(()=>{
       case 'shock':
         for(let i=0;i<9;i++){const f=i%2?280:640;note(f,83,.033,.073,'sawtooth',i*.039);hiss(t+i*.039,.02,.151,2890)}
         note(493,225,.252,.12,brass,.22);break;
+      case 'washDing':{
+        const f=v===2?622:932;
+        hiss(t,.084,.17,1440);note(195,49,.12,.26,'triangle');
+        note(f,1.002*f,.37,.21,bell,.04);note(f*2.02,2*f,.19,.076,'sine',.05);break
+      }
       case 'spin':
         for(let i=0;i<8;i++){note(315,140,.098,.137,bell,i*.07);hiss(t+i*.07,.07,.115,1750-i*123)}
         note(103,389,.51,.095,'triangle');break;
