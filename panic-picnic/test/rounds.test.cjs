@@ -47,7 +47,7 @@ function fixture(localStorage) {
       makeReady(true)
       start('duel')
     },
-    play(id, level, rank = 0) {
+    play(id, level, rank = 0, encounters = rank + 1) {
       mode = 'duel'
       picked = null
       go('play')
@@ -56,6 +56,7 @@ function fixture(localStorage) {
       nextRound()
       speed = level
       bossTier = rank
+      bossesFaced = encounters
       boards = panes.map((_, i) => makeBoard(i, matchSeed))
       begin()
     }
@@ -826,19 +827,20 @@ test('Moo Cup trims aiming time after the opening kicks and preserves the save w
   }
 });
 
-test('all four ranks of every boss are beatable at top speed on identical boards', () => {
+test('every boss is beatable on identical boards at all four ranks and at the clock cap', () => {
   const api = fixture();
   for (const game of api.games.filter(g => g.boss)) {
-    for (let rank = 0; rank <= 3; rank++) {
-      api.play(game.id, 10, rank);
+    for (const encounter of [1, 2, 3, 4, 8]) {
+      const rank = Math.min(3, encounter - 1);
+      api.play(game.id, 10, rank, encounter);
       const [a, b] = api.board;
       assert.equal(a.rank, rank);
       assert.equal(JSON.stringify({ ...a, i: 0 }), JSON.stringify({ ...b, i: 0 }));
       if (game.id === 'goose') assert.equal(a.spots.length, Math.min(5, 3 + rank));
       if (game.id === 'moo') assert.equal(a.shield, rank >= 2);
       if (game.id === 'octo') {
-        assert.equal(a.socks.length, 6);
-        assert.equal(a.pairs, rank < 2 ? 2 : 3);
+        assert.equal(a.socks.length, rank ? 6 : 4);
+        assert.equal(a.pairs, rank ? 2 : 1);
         assert.equal(a.brakes, rank === 3 ? 2 : 1);
       }
       if (game.id === 'jam') assert.equal(a.codes.length, 2 + Math.ceil(rank / 2));
@@ -846,6 +848,55 @@ test('all four ranks of every boss are beatable at top speed on identical boards
       assert.equal(api.state.roundWin, -1);
     }
   }
+});
+
+test('boss clocks start gently in every mix and climb even after the fourth encounter', () => {
+  const api = fixture();
+  for (const mix of Object.keys(api.mixes)) {
+    const rates = [];
+    api.chooseMix(mix);
+    api.start('solo');
+    const rounds = mix === 'eleven' ? 11 : mix === 'rush' ? 24 : 54;
+    for (let i = 0; i < rounds; i++) {
+      api.until(() => api.state.phase === 'active');
+      if (api.game.boss) {
+        assert.equal(api.board[0].rank, Math.min(3, rates.length));
+        assert.equal(api.state.pulse, 0);
+        rates.push(api.pace());
+      }
+      api.board[0].finish(true);
+      api.until(() => api.state.phase === 'result');
+    }
+    assert.equal(rates.length, mix === 'eleven' ? 3 : mix === 'rush' ? 24 : 9);
+    assert.ok(rates[0] < 1);
+    for (let i = 1; i < rates.length; i++) {
+      assert.ok(rates[i] >= rates[i - 1] && rates[i] <= 1.34);
+      if (i < 8) assert.ok(rates[i] > rates[i - 1]);
+      assert.ok(rates[i] - rates[i - 1] < .1);
+    }
+    if (mix === 'eleven') assert.ok(rates[2] < 1.15);
+    else assert.equal(rates.at(-1), rates.at(-2));
+  }
+});
+
+test('two players share the easier opening, build speed on rematches and reset on a new match', () => {
+  const api = fixture();
+  api.pick('octo');
+  const first = api.pace();
+  for (let fight = 0; fight < 6; fight++) {
+    if (fight === 3) {
+      api.until(() => api.state.screen === 'over');
+      api.start('duel');
+    }
+    api.until(() => api.state.phase === 'active');
+    assert.ok(Math.abs(api.pace() - first - fight * .02) < .001);
+    for (const g of api.board) assert.equal(g.rank, Math.min(fight, 3));
+    api.board[0].finish(true);
+    api.until(() => api.state.phase === 'result');
+  }
+  api.pick('octo');
+  assert.equal(api.pace(), first);
+  assert.equal(api.board[0].rank, 0);
 });
 
 test('Boss Rush cycles the whole cast, caps the rank and resets on a fresh run', () => {
@@ -1379,6 +1430,45 @@ test('practice can replay any boss rank and never raises the next run’s diffic
   assert.equal(api.board[0].rank, 0);
 });
 
+test('Socktopus introduces a second pair, a fresh rack and a reverse stop one rank at a time', () => {
+  const api = fixture();
+  let priorWindow = 1, priorSpin = 0;
+  for (let rank = 0; rank < 4; rank++) {
+    api.practice('octo', rank);
+    api.until(() => api.state.phase === 'active');
+    const [g] = api.board, rack = g.socks;
+    assert.ok(g.goal > priorSpin && g.goal < 1.1 * 2 * Math.PI);
+    priorSpin = g.goal;
+    assert.equal(new Set(rack.map(o => o.type)).size, [3, 4, 5, 5][rank]);
+    move(api.game, g);
+    move(api.game, g);
+    if (!rank) assert.ok(g.matched);
+    else {
+      assert.equal(g.pairs, 1);
+      assert.equal(g.socks === rack, rank === 1);
+      assert.equal(g.socks.filter(o => o.paired).length, rank === 1 ? 2 : 0);
+      api.until(() => g.t - g.fresh > .16);
+      move(api.game, g);
+      move(api.game, g);
+    }
+    assert.ok(g.matched);
+    drag(api.game, g, Array.from({ length: 33 }, (_, i) => [70 * Math.cos(i * .22), -70 * Math.sin(i * .22)]));
+    assert.notEqual(g.brakeAt, null);
+    assert.equal(g.brakes, rank === 3 ? 2 : 1);
+    api.until(() => g.green);
+    const entered = api.state.playTime;
+    api.until(() => !g.green);
+    const greenTime = api.state.playTime - entered;
+    assert.ok(greenTime >= (rank ? .32 : .75) && greenTime < priorWindow);
+    priorWindow = greenTime;
+    // A late finger gets another chance without losing the matches or spin.
+    tap(api.game, g);
+    assert.equal(g.result, null);
+    assert.ok(g.matched);
+    solve(api);
+  }
+});
+
 test('Socktopus punishes mismatches, replaces the decoys and demands a timed tap after the spin', () => {
   const api = fixture();
   api.practice('octo', 3);
@@ -1389,10 +1479,10 @@ test('Socktopus punishes mismatches, replaces the decoys and demands a timed tap
   tap(game, g, wrong.x, wrong.y);
   move(game, g);
   assert.equal(g.selected, -1);
-  assert.equal(g.pairs, 3);
-  api.until(() => g.t - g.wrong > .32);
+  assert.equal(g.pairs, 2);
+  api.until(() => g.t - g.wrong > .25);
   let prior;
-  for (let left = 3; left > 0; left--) {
+  for (let left = 2; left > 0; left--) {
     api.until(() => g.t - g.fresh > .16);
     const types = g.socks.map(o => o.type);
     assert.equal(new Set(types).size, 5);

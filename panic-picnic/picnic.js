@@ -382,9 +382,18 @@ function rollPulse(){
   }
   return pulses.pop()
 }
+// Ranks add moves of their own. Give bosses a separate clock so a fast
+// mix can't rush the first fight, and ease into back-to-back fights.
+const bossTempos=[.94,1.03,1.12,1.21];
 function pace(){
-  if(current.boss)return 1+min(6,speed)*.08+max(0,speed-6)*.02;
-  return tempos[speed]*(1+.065*pulse)
+  if(!current.boss)return tempos[speed]*(1+.065*pulse);
+  if(mode==='practice')return bossTempos[bossTier];
+  const fixed=mode==='duel'&&picked;
+  if(fixed||mix==='rush'){
+    const start=fixed?practiceRank:0;
+    return min(1.33,bossTempos[start]+.02*(bossesFaced-1))
+  }
+  return bossTempos[bossTier]+.03*clamp(bossesFaced-4,0,4)
 }
 function paceLabel(){return pulse<0?'BREATHER!':pulse>0?'TURBO!':speed===10?'MAX SPEED!':'FASTER!'}
 function levelBadge(x,y,up=false){

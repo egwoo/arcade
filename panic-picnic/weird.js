@@ -489,12 +489,14 @@ function octo(x,y,s,a,t,mood='mad'){
   if(mood!=='dead')crown(-13,-64,1.22,-.18+.08*sin(t*4));
   pop()
 }
-// First visit has two real pairs and two odd socks. Higher ranks get a
-// fresh rack after each match, with a different pair and four decoys.
+// Start with one pair. Rank 2 adds a second pair on the same rack.
+// Ranks 3 and 4 deal a different match after the first one.
 function fillRack(g){
   const type=(g.lastPair+1+floor(g.rand()*4))%5;
   g.lastPair=type;
-  const types=[type,type,(type+1)%5,(type+(g.rank?2:1))%5,(type+3)%5,(type+4)%5];
+  const types=[type,type,(type+1)%5,(type+2)%5];
+  if(g.rank===1)types.push((type+1)%5,(type+3)%5);
+  if(g.rank>=2)types.push((type+3)%5,(type+4)%5);
   for(let j=types.length-1;j>0;j--){
     const k=floor(g.rand()*(j+1));[types[j],types[k]]=[types[k],types[j]]
   }
@@ -506,35 +508,37 @@ function fillRack(g){
     }
     g.fresh=g.t
   }
-  g.socks=types.map((type,j)=>({type,x:j%2?116:-116,y:(floor(j/2)-1)*71}))
+  const rows=g.rank?[-71,0,71]:[-51,51];
+  g.socks=types.map((type,j)=>({type,x:j%2?116:-116,y:rows[floor(j/2)]}))
 }
+const sockRecovery=.24;
 function startBrake(g,delay){
   g.brakeAt=g.t+delay;g.angle=null;g.green=false;g.needle=PI;
-  g.call=g.brakes===2?'STOP IT TWICE!':'HIT THE BRAKE!';
-  g.hint='Tap when the arrow hits green'
+  g.call='TAP ON GREEN!';
+  g.hint=g.brakes===2?'Stop the arrow twice':'Stop the arrow in the green zone'
 }
 addWeird({
   id:'octo',boss:true,name:'The Socktopus',call:'MATCH SOCKS!',hint:'Tap pairs, spin, then stop on green',
   scene:'bath',colors:['#4d71b9','#79ccff'],seconds:8.4,yes:'SOCKED IT!',no:'STINKER!',
   bossArt(t){octo(0,-35,.83,.09*sin(t*6),t)},
   init(g){
-    g.pairs=g.rank<2?2:3;g.goal=TAU*[1,1.12,1.25,1.35][g.rank];
-    g.brakes=g.rank===3?2:1;g.zone=[.83,.72,.66,.60][g.rank];
+    g.pairs=g.rank?2:1;g.goal=TAU*(.7+.12*g.rank);
+    g.brakes=g.rank===3?2:1;g.zone=[1.14,1,.87,.77][g.rank];
     g.lastPair=floor(g.rand()*5);g.selected=-1;g.wrong=-1;g.fresh=-1;
     g.turn=0;g.angle=null;g.brakeAt=null;g.matched=false;
-    g.call='FIND '+g.pairs+' PAIRS!';g.hint='Tap two matching socks';
+    g.call=g.pairs===1?'FIND A PAIR!':'FIND 2 PAIRS!';g.hint='Tap two matching socks';
     fillRack(g)
   },
   update(g){
     if(g.brakeAt===null||g.t<g.brakeAt)return;
-    g.needle=PI+g.dir*(g.t-g.brakeAt)*(3.62+g.rank*.34);
+    g.needle=PI+g.dir*(g.t-g.brakeAt)*(3+.18*g.rank);
     g.green=cos(g.needle)>=cos(g.zone)
   },
   input(g,e,x,y){
-    if(g.t-g.wrong<.32)return;
+    if(g.t-g.wrong<sockRecovery)return;
     if(!g.matched){
       if(!isDown(e)||g.t-g.fresh<.15)return;
-      const j=g.socks.findIndex(o=>abs(o.x-x)<51&&abs(o.y-y)<35.5&&!o.paired);
+      const j=g.socks.findIndex(o=>!o.paired&&abs(o.x-x)<53&&abs(o.y-y)<(g.rank?35.5:51));
       if(j<0)return;
       if(j===g.selected){g.selected=-1;return}
       if(g.selected<0){g.selected=j;band.sound('bubble',3);return}
@@ -543,11 +547,11 @@ addWeird({
       if(second.type!==first.type){
         g.wrong=g.t;band.sound('raspberry');return
       }
-      first.paired=second.paired=true;
+      first.paired=second.paired=true;g.lastPair=first.type;
       g.pairs--;band.sound('clack');
       if(g.pairs){
-        if(g.rank)fillRack(g);
-        g.call=g.pairs===1?'LAST PAIR!':'TWO MORE PAIRS!';return
+        if(g.rank>=2)fillRack(g);
+        g.call='LAST PAIR!';return
       }
       g.matched=true;g.call='SPIN IT!';g.hint='Circle the drum to fill the ring';return
     }
@@ -555,7 +559,7 @@ addWeird({
       // Only a fresh tap counts. Pumping the brakes early restarts the dial.
       if(!isDown(e)||g.t<g.brakeAt)return;
       if(!g.green){
-        g.wrong=g.t;g.missAngle=g.needle;startBrake(g,.32);band.sound('skid');return
+        g.wrong=g.t;g.missAngle=g.needle;startBrake(g,sockRecovery);band.sound('skid');return
       }
       band.sound('washDing',g.brakes);
       if(--g.brakes){
@@ -576,14 +580,14 @@ addWeird({
     g.angle=a
   },
   draw(g){
-    const t=g.t+g.after,fail=t-g.wrong<.32,brake=g.brakeAt!==null;
+    const t=g.t+g.after,fail=t-g.wrong<sockRecovery,brake=g.brakeAt!==null;
     if(!g.matched){
       const fresh=backOut(clamp((t-g.fresh)/.23));
       octo(fail?sin(t*59)*8:0,6+sin(t*5)*4,.99,.08*sin(t*3),t,fail||g.result===false?'grin':'mad');
       g.socks.forEach((o,j)=>{
         if(o.paired){star(o.x,o.y,24,GOLD,5,.54,3,INK,t);return}
         const sel=j===g.selected,right=g.result===false&&g.socks.some((other,k)=>k!==j&&o.type===other.type);
-        place(o.x,o.y,.64+.36*fresh);
+        place(o.x,o.y,(g.rank?1:1.3)*(.64+.36*fresh));
         dot(0,2,31,INK,3);dot(0,0,31,sel||right?GOLD:MILK,3.5);
         sock(-3,1,.69,.10+.12*sin(j+t*5)+(fresh-1)*1.3,o.type);
         if(sel)star(23,-20,13,GOLD,5,.57,2.8);
@@ -613,8 +617,8 @@ addWeird({
     for(let i=0;i<9;i++)soapBubble(62*sin(i*4+t),62*cos(i*4+t),5+i%3*3);
     if(win){
       dot(0,0,90,null,12,MINT);
-      for(let j=0;j<6;j++){
-        const a=TAU*j/6,r=55+finished*78;
+      for(let j=0;j<g.socks.length;j++){
+        const a=TAU*j/g.socks.length,r=55+finished*78;
         sock(cos(a)*r,sin(a)*r*.66,.51,a+finished*6,g.socks[j].type)
       }
       octo(0,10,.78+.34*finished,.17*sin(t*14),t,'dead');
