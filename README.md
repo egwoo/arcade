@@ -1,6 +1,6 @@
 # 🕹️ Two-Player Arcade
 
-Phone games for two people sharing one phone, held flat on the table with a player at each end.
+Play solo or share one phone. For two-player games, lay the phone flat on the table with a player at each end.
 
 Play: https://egwoo.github.io/arcade/
 
@@ -8,3 +8,4 @@ Play: https://egwoo.github.io/arcade/
 - **Versus (with a VS CPU mode):** Ricochet Rumble, Sumo Bumpers, Monster Feeding Frenzy
 - **Co-op:** Buddy Doors, Co-Pilots, Core Keepers
 - **Solo, by tilting the phone:** [Dead Level](https://egwoo.github.io/arcade/dead-level/) — roll a marble through five courses bigger than the screen.
+- **Solo** — [Drift](https://egwoo.github.io/arcade/drift/) has five scrolling sky courses. Hold your phone face up, tap Start tilt and allow motion access. You can also drag or use the arrow keys.
