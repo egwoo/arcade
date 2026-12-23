@@ -1,0 +1,78 @@
+:root { color-scheme: light; --navy: #12304f; --coral: #ff4d4d; --deep: #c92f38; --ice: #e4f6ff; --gold: #ffcf33;
+  --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: #2a8fd6; color: var(--navy); font: 700 16px/1.45 Nunito, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#edge { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 24px var(--coral); transition: opacity .35s; }
+#edge.on { opacity: .85; transition: none; }
+
+button { font: inherit; color: var(--navy); background: var(--ice); border: 0; border-radius: 14px; min-height: 44px; padding: 8px 14px; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+button.main { width: 100%; font: 28px/1 'Lilita One', Nunito, sans-serif; color: #fff; background: var(--coral); box-shadow: 0 6px 0 var(--deep); padding: 17px 14px 16px; border-radius: 20px; margin-bottom: 6px; }
+button.main:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--deep); }
+button.main:disabled { opacity: .7; }
+
+section { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px;
+  padding: calc(var(--t) + 20px) max(16px, var(--r)) calc(var(--b) + 18px) max(16px, var(--l)); overflow-y: auto; touch-action: pan-y; }
+h1, h2 { font-family: 'Lilita One', Nunito, sans-serif; font-weight: 400; margin: 0; line-height: 1; }
+h1 { font-size: clamp(52px, 17vw, 92px); color: #fff; margin-bottom: auto; text-align: center; -webkit-text-stroke: 10px var(--navy); paint-order: stroke fill; transform: rotate(-3deg); filter: drop-shadow(0 6px 0 rgba(18, 48, 79, .3)); }
+h2 { font-size: 34px; }
+p { margin: 0; }
+.panel { width: 100%; max-width: 420px; background: #fff; border-radius: 28px; padding: 18px; display: grid; gap: 12px; text-align: center; box-shadow: 0 8px 0 rgba(18, 48, 79, .22); }
+#how { font-size: 18px; }
+#desk { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; text-align: left; font-size: 15px; }
+#qr svg { display: block; width: 132px; height: 132px; border-radius: 10px; }
+.row { display: flex; gap: 8px; align-items: stretch; }
+#feel { display: flex; flex: 1; background: var(--ice); border-radius: 14px; }
+#feel button { flex: 1; padding: 8px 4px; background: none; font-size: 15px; }
+#feel [aria-pressed=true] { background: var(--navy); color: #fff; }
+#mute { flex: none; width: 104px; font-size: 15px; padding: 8px; }
+#hats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+#hats button { padding: 4px; min-height: 48px; display: grid; place-items: center; }
+#hats [aria-pressed=true] { background: var(--gold); }
+#hats svg { width: 32px; height: 32px; }
+#hats .locked { opacity: .38; }
+#hatNote, #why { font-size: 14px; min-height: 1.45em; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; padding: calc(var(--t) + 12px) max(16px, var(--r)) 0 max(16px, var(--l)); }
+.bar { display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; align-items: center; }
+.bar.low { margin-top: 8px; display: flex; justify-content: center; gap: 8px; height: 34px; }
+#lives { display: flex; gap: 3px; }
+#lives svg { width: 28px; height: 28px; fill: var(--coral); stroke: #fff; stroke-width: 2.5; paint-order: stroke; }
+#lives .gone { fill: rgba(18, 48, 79, .35); }
+#score { text-align: center; font: 44px/1 'Lilita One', Nunito, sans-serif; color: #fff; -webkit-text-stroke: 7px var(--navy); paint-order: stroke fill; font-variant-numeric: tabular-nums; }
+#pauseBtn { justify-self: end; width: 48px; height: 48px; padding: 11px; pointer-events: auto; background: #fff; border-radius: 50%; }
+#pauseBtn svg { width: 100%; display: block; fill: var(--navy); }
+#meter { position: relative; width: min(52vw, 230px); height: 22px; align-self: center; border-radius: 11px; background: rgba(18, 48, 79, .55); border: 3px solid #fff; }
+#meter i { position: absolute; inset: 0; border-radius: 8px; transform-origin: left; transform: scaleX(0); background: var(--gold); }
+#meter.hot i { background: linear-gradient(90deg, #ff5fa2, #ffcf33, #38d6a0, #38b6ff); }
+#meter svg { position: absolute; left: -17px; top: -7px; width: 40px; fill: #ff9f2e; stroke: #fff; stroke-width: 2.5; paint-order: stroke; }
+#meter circle { fill: var(--navy); stroke: none; }
+#mult { font: 24px/34px 'Lilita One', Nunito, sans-serif; background: var(--coral); color: #fff; padding: 0 12px; border-radius: 17px; }
+
+#pops { position: fixed; left: 0; right: 0; top: 25%; pointer-events: none; text-align: center; }
+#pops div { position: absolute; left: 8px; right: 8px; font: 34px/1.1 'Lilita One', Nunito, sans-serif; color: #fff; -webkit-text-stroke: 7px var(--navy); paint-order: stroke fill; animation: pop 1.1s ease-out forwards; }
+#pops .big { font-size: clamp(42px, 13vw, 66px); color: var(--gold); animation-duration: 1.7s; }
+#pops .tip { font: 900 19px/1.35 Nunito, sans-serif; -webkit-text-stroke-width: 5px; animation-duration: 3.4s; top: 70px; }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0 } 14% { transform: scale(1.15); opacity: 1 } 24% { transform: scale(1) } 75% { opacity: 1 } 100% { transform: translateY(-46px); opacity: 0 } }
+#count { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 13vh 24px 17vh; pointer-events: none; text-align: center; color: #fff; }
+#count b { font: 120px/1 'Lilita One', Nunito, sans-serif; -webkit-text-stroke: 14px var(--navy); paint-order: stroke fill; }
+#count span { margin-top: auto; max-width: 340px; font: 900 21px/1.3 Nunito, sans-serif; -webkit-text-stroke: 5px var(--navy); paint-order: stroke fill; }
+
+#final { font: 72px/1 'Lilita One', Nunito, sans-serif; color: var(--coral); font-variant-numeric: tabular-nums; }
+#stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; gap: 8px; }
+#stats div { background: var(--ice); border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column-reverse; }
+#stats dt { font-size: 14px; } #stats dd { margin: 0; font: 25px/1.1 'Lilita One', Nunito, sans-serif; }
+#unlock { background: var(--gold); border-radius: 14px; padding: 10px; }
+#pause, #help { justify-content: center; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  section { flex-direction: row; justify-content: space-between; align-items: center; padding-block: 10px; }
+  h1 { margin: 0 0 auto; flex: 1; font-size: 52px; } .panel { width: 390px; flex: none; gap: 8px; padding: 14px; }
+  #pause, #help, #over { justify-content: flex-end; }
+  button.main { padding-block: 11px 10px; margin-bottom: 4px; } #over h2 { font-size: 24px; } #final { font-size: 40px; } #unlock { padding: 5px; } #stats div { padding: 4px; }
+  #count { padding-block: 5vh 6vh; } #count b { font-size: 90px; }
+}
+@media (prefers-reduced-motion: reduce) { #pops div { animation-name: fade } @keyframes fade { 0%, 100% { opacity: 0 } 10%, 80% { opacity: 1 } } }
