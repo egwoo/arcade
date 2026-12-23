@@ -1,0 +1,12 @@
+{
+  "name": "Dead Level",
+  "short_name": "Dead Level",
+  "description": "Hold your phone flat and tilt it to roll a marble.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17313b",
+  "theme_color": "#17313b",
+  "icons": [{ "src": "icon.png", "type": "image/png", "sizes": "512x512" }]
+}

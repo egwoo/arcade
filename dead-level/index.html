@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dead Level</title>
+<meta name="claude:search" content="A tilt-controlled marble game for phones, in the spirit of Marble Madness and wooden labyrinth toys. Hold the phone flat like a tray and tip it to roll a marble through five 3D courses that are larger than the screen, with ramps, ice, bumpers, moving platforms and steel balls. Best times and stars are kept on the device. Drag or arrow keys also work.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17313b">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div class="clock"><span id="clock">0:00.0</span><span id="gems" aria-label="Gems"></span></div>
+  <button id="pause" type="button" aria-label="Pause"><i></i><i></i></button>
+  <canvas id="vial" width="168" height="168" aria-hidden="true"></canvas>
+  <div id="note" role="status"></div>
+</div>
+
+<section id="home" class="screen">
+  <header>
+    <h1>Dead<br>Level</h1>
+    <p>Hold your phone flat, like a tray. Tip it and the marble rolls.</p>
+  </header>
+  <ol id="courses"></ol>
+</section>
+
+<section id="level" class="screen" hidden>
+  <h2 id="levelName"></h2>
+  <canvas id="bigVial" width="520" height="520" aria-hidden="true"></canvas>
+  <p id="levelText"></p>
+  <div class="row">
+    <button id="tiltOn" type="button" class="main" hidden>Turn on tilt</button>
+    <button id="useAngle" type="button" hidden>Use this angle as level</button>
+    <button id="useTouch" type="button" hidden>Play by dragging</button>
+  </div>
+</section>
+
+<section id="menu" class="screen" hidden>
+  <div class="panel">
+    <h2 id="menuTitle"></h2>
+    <div id="result" hidden>
+      <div id="bigTime"></div>
+      <ul id="stars"></ul>
+    </div>
+    <div id="options">
+      <div class="opt"><span id="sensLabel">Tilt strength</span>
+        <div class="seg" id="sens" role="group" aria-labelledby="sensLabel">
+          <button type="button" data-v="0.7">Soft</button><button type="button" data-v="1">Normal</button><button type="button" data-v="1.4">Strong</button>
+        </div></div>
+      <div class="opt"><span id="soundLabel">Sound</span>
+        <div class="seg" id="sound" role="group" aria-labelledby="soundLabel">
+          <button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button>
+        </div></div>
+    </div>
+    <div class="col">
+      <button id="menuMain" type="button" class="main"></button>
+      <button id="again" type="button">Restart course</button>
+      <button id="toCourses" type="button">All courses</button>
+    </div>
+  </div>
+</section>
+
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="input.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
