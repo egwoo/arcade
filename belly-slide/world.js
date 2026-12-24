@@ -1,30 +1,67 @@
-// Everything you see: the chute, sky, scenery, props and the penguin.
-// The world is straight in memory; a small shader change bends it into hills and turns.
+// Everything you see: the slide, sky, scenery, props and the penguin.
+// The world is straight in memory. A small shader change moves each point to where the slide's
+// shape (drops, turns, how curved the floor is) puts it, reading that shape from a tiny texture.
 window.World = (() => {
-  const T = THREE, R = 5, S = window.Slide;
-  const bend = { value: new T.Vector2(0, 0) };
+  const T = THREE, S = window.Slide, R = S.R, K0 = 1 / R;
+  const NS = 140, BACK = 20;         // shape samples, 2 m apart, from 20 m behind the penguin
+  const shape = new Float32Array(NS * 2 * 4), shapeTex = new T.DataTexture(shape, NS, 2, T.RGBAFormat, T.FloatType);
+  const uShape = { value: shapeTex }, uD0 = { value: 0 };
+  let tk = null, here = 0;           // the track being drawn, and how far along it the penguin is
   let renderer, scene, cam, sun, sky, amb, ice, iceTex, hills, trees = [], cave, crystals, pen, puffs, flakes, shade;
-  let W = 1, H = 1, flash = 0, shake = 0, heading = 0;
+  let W = 1, H = 1, shake = 0;
   const dummy = new T.Object3D(), col = new T.Color();
 
-  function bent(mat) {
+  // what: 'prop' follows the slide, 'ice' is the slide itself, 'bank' is the hills beside it.
+  function bent(mat, what = 'prop') {
+    mat.customProgramCacheKey = () => 'bent-' + what;
     mat.onBeforeCompile = sh => {
-      sh.uniforms.uBend = bend;
-      sh.vertexShader = 'uniform vec2 uBend;\n' + sh.vertexShader.replace('#include <project_vertex>', `
+      sh.uniforms.uShape = uShape; sh.uniforms.uD0 = uD0;
+      sh.vertexShader = `uniform highp sampler2D uShape; uniform float uD0; varying float vHole;
+        vec4 shapeAt(int row, float i) { int a = int(i); return mix(texelFetch(uShape, ivec2(a, row), 0), texelFetch(uShape, ivec2(a + 1, row), 0), i - float(a)); }
+        ` + sh.vertexShader.replace('#include <project_vertex>', `
         vec4 mvPosition = vec4(transformed, 1.0);
         #ifdef USE_INSTANCING
           mvPosition = instanceMatrix * mvPosition;
         #endif
         mvPosition = modelMatrix * mvPosition;
-        float away = max(0.0, -mvPosition.z);
-        mvPosition.xy += uBend * away * away;
+        float at = clamp((-mvPosition.z - uD0) / 2.0, 0.0, ${NS - 1}.0 - 0.001);
+        vec4 A = shapeAt(0, at), B = shapeAt(1, at);
+        vHole = B.y;
+        ${what === 'ice' ? `
+          float an = transformed.x * A.w * ${R}.0 * A.z;
+          mvPosition.x = sin(an) / A.z; mvPosition.y = (1.0 - cos(an)) / A.z;
+          vNormal = normalize((viewMatrix * vec4(-sin(an), cos(an), cos(an) * B.z, 0.0)).xyz);` : ''}
+        ${what === 'bank' ? `
+          mvPosition.x += sign(mvPosition.x) * B.w; mvPosition.y += B.x;
+          float up = (vec4(vNormal, 0.0) * viewMatrix).y;
+          vNormal = normalize(vNormal + (viewMatrix * vec4(0.0, 0.0, B.z * up, 0.0)).xyz);` : ''}
+        mvPosition.xy += A.xy;
         mvPosition = viewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
+      if (what !== 'prop') sh.fragmentShader = 'varying float vHole;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vHole > .5) discard;');
     };
     return mat;
   }
   const paint = bent(new T.MeshPhongMaterial({ vertexColors: true, shininess: 30, specular: 0x333333 }));
+  const both = bent(new T.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x446677, side: T.DoubleSide }));
+  const stiff = new T.MeshPhongMaterial({ vertexColors: true, shininess: 30, specular: 0x333333 });   // the penguin turns by itself
   const glow = bent(new T.MeshBasicMaterial({ vertexColors: true }));
+
+  // How far the edge of the ice has moved from the usual chute, for the hills to follow.
+  const bankX0 = R * Math.sin(1.27), bankY0 = R - R * Math.cos(1.27);
+  function bankShift(d) { const k = tk.at(tk.K, d), a = Math.min(1.27, k * R * (tk.at(tk.E, d) - .05)); return [Math.sin(a) / k - bankX0, (1 - Math.cos(a)) / k - bankY0 + tk.at(tk.B, d)]; }
+  // Called once a frame before anything is placed.
+  function ride(track, d) {
+    tk = track; here = d;
+    const first = Math.floor((d - BACK) / 2) * 2, x = tk.at(tk.X, d), y = tk.height(d), hd = (tk.at(tk.X, d + 1) - tk.at(tk.X, d - 1)) / 2;
+    for (let i = 0; i < NS; i++) {
+      const at = first + i * 2, [bx, by] = bankShift(at), j = i * 4, q = (NS + i) * 4;
+      shape[j] = tk.at(tk.X, at) - x - hd * (at - d); shape[j + 1] = tk.height(at) - y; shape[j + 2] = tk.at(tk.K, at); shape[j + 3] = tk.at(tk.E, at);
+      shape[q] = by; shape[q + 1] = tk.at(tk.O, at); shape[q + 2] = tk.slope(at); shape[q + 3] = bx;
+    }
+    shapeTex.needsUpdate = true; uD0.value = first - d;
+    return hd;
+  }
 
   // Joins coloured pieces into one shape, so each prop is a single draw.
   // piece: [geometry, colour, [x,y,z], [rx,ry,rz], [sx,sy,sz]]
@@ -74,19 +111,69 @@ window.World = (() => {
     GEO.ramp = fuse([[wedge, '#ff5a4d'], ...arrow(.75), ...arrow(-.05), ...arrow(-.85)]);
     const fish = (body, fin) => fuse([[ball(.34, 12, 8), body, [0, 0, 0], [0, 0, 0], [1.25, .8, .5]], [cone(.27, .4, 4), fin, [-.55, 0, 0], [0, 0, -Math.PI / 2], [1, 1, .4]], [cone(.15, .28, 4), fin, [.02, .3, 0], [0, 0, .3], [1, 1, .4]], [ball(.06, 6, 5), '#14283c', [.25, .07, .14]], [ball(.06, 6, 5), '#14283c', [.25, .07, -.14]]]);
     GEO.fish = fish('#ff9f2e', '#ff6a3d'); GEO.gold = fish('#ffe14a', '#fff3b0');
+    GEO.tree = pine('#1f7f78', '#ffffff', .82); GEO.crystal = fuse([[cone(.6, 2.5, 6), '#8fe9ff', [0, 1.05, 0]], [cone(.42, 1.6, 5), '#ff9be0', [.62, .6, .1], [0, 0, -.5]], [cone(.4, 1.4, 5), '#b9a2ff', [-.6, .5, .15], [0, 0, .55]]]);
+    const cloth = (x, s) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([x, 2.7, 0, x, 1.75, 0, x + s * .95, 2.2, 0, x, 2.7, -.02, x + s * .95, 2.2, -.02, x, 1.75, -.02], 3)); g.computeVertexNormals(); return g; };
+    GEO.gate = fuse([-1, 1].flatMap(s => [[tube(.07, .07, 2.8, 6), '#ffffff', [s * 1.65, 1.4, 0]], [cloth(s * 1.65, -s), s < 0 ? '#ff4d6d' : '#2f7bff'], [cloth(s * 1.65, -s), s < 0 ? '#ff4d6d' : '#2f7bff', [0, 0, 0], [0, 0, 0], [1, 1, -1]]]));
+    // An ice arch over the sky bridge, with legs that go down into the mist.
+    GEO.arch = fuse([...[-1, 1].flatMap(s => [[box(1.1, 40, 1.3), '#6cc6ea', [s * 6.1, -14, 0]], [box(1.5, .7, 1.7), '#ffffff', [s * 6.1, 6.2, 0]], [box(1.5, .5, 1.7), '#ffffff', [s * 6.1, 1.6, 0]]]), [new T.TorusGeometry(6.1, .5, 6, 18, Math.PI), '#9fe0fa', [0, 6.2, 0]], [new T.TorusGeometry(6.35, .34, 6, 18, Math.PI), '#ffffff', [0, 6.45, 0]]]);
+    GEO.hoop = fuse([...Array(12)].map((_, i) => [new T.TorusGeometry(4.86, .12, 5, 5, .4), ['#5ef2ff', '#8dffcf', '#ff7ad1', '#ffe14a'][Math.floor(i / 3)], [0, 5, 0], [0, 0, Math.PI * 1.5 - 2.55 + i * .425]]));
+    GEO.cliff = cliff(); GEO.deckL = deck(-1); GEO.deckR = deck(1);
     const h = new T.Shape(); h.moveTo(0, -.5); h.bezierCurveTo(-.9, .1, -.5, .75, 0, .3); h.bezierCurveTo(.5, .75, .9, .1, 0, -.5);
     GEO.heart = fuse([[new T.ExtrudeGeometry(h, { depth: .16, bevelSize: .08, bevelThickness: .08, bevelSegments: 2 }), '#ff4d6d', [0, 0, -.08]]]);
     GEO.flag = fuse([[tube(.07, .07, 5, 8), '#ffffff', [-4.7, 4.6, 0]], [tube(.07, .07, 5, 8), '#ffffff', [4.7, 4.6, 0]], [box(9.4, 1, .08), '#ff4d6d', [0, 6.4, 0]],
       ...[...Array(20)].map((_, i) => [box(.47, .5, .1), '#ffffff', [-4.46 + i * .47, i % 2 ? 6.15 : 6.65, 0]])]);
   }
 
-  const pools = {};
-  function take(k) { const m = (pools[k] = pools[k] || []).pop() || mesh(GEO[k], k === 'fish' || k === 'gold' || k === 'heart' ? shiny : paint); m.visible = true; m.scale.setScalar(1); m.rotation.set(0, 0, 0); scene.add(m); return m; }
+  const pine = (leaf, tip, k = 1) => fuse([[tube(.22, .3, 1.4, 6), '#6b4630', [0, .5, 0]],
+    [cone(1.7, 2.2, 8), leaf, [0, 1.9, 0]], [cone(1.35, 1.9, 8), leaf, [0, 3.1, 0], [0, .4, 0]], [cone(.95, 1.7, 8), leaf, [0, 4.2, 0]],
+    [cone(1.25, .9, 8), tip, [0, 2.6, 0]], [cone(.95, .8, 8), tip, [0, 3.72, 0], [0, .4, 0]], [cone(.6, .95, 8), tip, [0, 4.62, 0]]]).scale(k * .8, k, k * .8);
+  // Builds a shape from four-cornered faces: [corner, corner, corner, corner, colour].
+  function faces(list) {
+    const P = [], C = [];
+    for (const [a, b, c, d, colour] of list) { P.push(...a, ...b, ...c, ...a, ...c, ...d); col.set(colour); for (let i = 0; i < 6; i++) C.push(col.r, col.g, col.b); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
+  }
+  // The far wall of a canyon, cut to the shape of the slide on top.
+  function cliff() {
+    const top = [], F = [], n = 44;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n * 2 - 1, a = Math.abs(t);
+      if (a < .5) { const th = t * 2 * 1.32; top.push([R * Math.sin(th), R - R * Math.cos(th)]); }
+      else { const u = (a - .5) * 2; top.push([Math.sign(t) * (R * Math.sin(1.32) + u * u * 75), bankY0 + .9 + u * u * 11 + Math.sin(i * 2.1) * .5]); }
+    }
+    const bands = [[0, '#ffffff'], [.7, '#c9efff'], [2.2, '#7fcdee'], [7, '#4fa9d6'], [16, '#3a86b8'], [34, '#2b6898'], [90, '#2b6898']];
+    for (let i = 0; i < n; i++) for (let j = 0; j < bands.length - 1; j++) {
+      const p = (k, m) => [top[k][0], top[k][1] - bands[m][0], (k % 2 ? .9 : -.3) * Math.min(1, m * .5)];
+      F.push([p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), bands[j][1]]);
+    }
+    return faces(F);
+  }
+  // The raised road at a fork: a ramp up, then a long shelf that ends in the air.
+  function deck(side) {
+    const F = [], { len, ramp, H, in: edge } = S.DECK, k = .031, cols = [edge, edge + .06, .62, .95, 1.28, 1.6, 1.98];
+    const p = (th, z, h) => { const a = k * R * th; return [side * Math.sin(a) / k, (1 - Math.cos(a)) / k + h, -z]; };
+    const rise = z => H * S.ease(Math.min(1, z / ramp)) + .03;
+    for (let z = 0; z < len; z += 2) {
+      const a = rise(z), b = rise(z + 2);
+      for (let i = 0; i < cols.length - 1; i++) F.push([p(cols[i], z, a), p(cols[i + 1], z, a), p(cols[i + 1], z + 2, b), p(cols[i], z + 2, b), i === 0 ? '#ffffff' : z % 12 < 2 ? '#8fd6f4' : z < ramp ? '#ffd479' : '#c9eefc']);
+      F.push([p(edge, z, -.3), p(edge, z, a - .5), p(edge, z + 2, b - .5), p(edge, z + 2, -.3), z % 8 < 4 ? '#3f9fd0' : '#4badda']);
+      F.push([p(edge, z, a - .5), p(edge, z, a), p(edge, z + 2, b), p(edge, z + 2, b - .5), '#ffffff']);
+    }
+    return faces(F);
+  }
+
+  const pools = {}, MAT = () => ({ fish: shiny, gold: shiny, heart: shiny, hoop: glow, cliff: both, deckL: both, deckR: both, gate: both });
+  function take(k) { const m = (pools[k] = pools[k] || []).pop() || mesh(GEO[k], MAT()[k] || paint); m.visible = true; m.scale.setScalar(1); m.rotation.set(0, 0, 0); scene.add(m); return m; }
   function give(k, m) { scene.remove(m); pools[k].push(m); }
   const shiny = bent(new T.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x888888, emissive: 0x553311, emissiveIntensity: .55 }));
 
   // A spot in the chute: angle around, height off the ice.
-  const spot = (th, h, v) => v.set((R - h) * Math.sin(th), R - (R - h) * Math.cos(th), v.z);
+  // Near the ice, height is measured straight off the surface; high in the air it is straight up.
+  function spot(th, h, v, d = here) {
+    const k = tk ? tk.at(tk.K, d) : K0, a = k * R * th, off = 1.2 * (1 - Math.exp(-Math.max(0, h) / 1.2));
+    return v.set(Math.sin(a) / k - off * Math.sin(a), (1 - Math.cos(a)) / k + off * Math.cos(a) + h - off, v.z);
+  }
+  const lean = (th, d = here) => (tk ? tk.at(tk.K, d) : K0) * R * th;
 
   function iceTexture() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
@@ -103,23 +190,25 @@ window.World = (() => {
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace; return t;
   }
 
+  let chuteMesh;
   function chute() {
-    const NA = 28, NZ = 150, z0 = 14, z1 = -250, A = 1.32, P = [], N = [], U = [], I = [];
+    // Across is stored as -1 to 1; the shader curls it into a chute, a tube or open ground.
+    const NA = 40, NZ = 134, z0 = 18, P = [], N = [], U = [], I = [];
     for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NA; i++) {
-      const z = z0 + (z1 - z0) * j / NZ, a = -A + 2 * A * i / NA;
-      P.push(R * Math.sin(a), R - R * Math.cos(a), z); N.push(-Math.sin(a), Math.cos(a), 0); U.push(i / NA, -z / 16);
+      const z = z0 - j * 2, a = -1 + 2 * i / NA;
+      P.push(a, 0, z); N.push(0, 1, 0); U.push(i / NA, -z / 16);
       if (i < NA && j < NZ) { const k = j * (NA + 1) + i; I.push(k, k + 1, k + NA + 1, k + 1, k + NA + 2, k + NA + 1); }
     }
     const g = new T.BufferGeometry(); g.setIndex(I);
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
     iceTex = iceTexture();
-    ice = bent(new T.MeshPhongMaterial({ map: iceTex, shininess: 90, specular: 0x556677, side: T.DoubleSide }));
-    scene.add(mesh(g, ice));
+    ice = bent(new T.MeshPhongMaterial({ map: iceTex, shininess: 90, specular: 0x556677, side: T.DoubleSide }), 'ice');
+    chuteMesh = mesh(g, ice); scene.add(chuteMesh);
   }
 
   // Snowy banks. Their bumps repeat every 80 m, so sliding the mesh by up to 80 m looks endless.
   function banks() {
-    const NX = 14, NZ = 84, len = 336, x0 = R * Math.sin(1.27), y0 = R - R * Math.cos(1.27), P = [], I = [];
+    const NX = 14, NZ = 84, len = 336, x0 = bankX0, y0 = bankY0, P = [], I = [];
     const bump = (x, z) => { const k = z * Math.PI * 2 / 80; return Math.sin(k + x * .3) * .9 + Math.sin(k * 2 + x * .17) * .6 + Math.sin(k * 3 - x * .5) * .3; };
     for (const s of [-1, 1]) {
       const base = P.length / 3;
@@ -130,15 +219,12 @@ window.World = (() => {
       }
     }
     const g = new T.BufferGeometry(); g.setIndex(I); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
-    hills = mesh(g, bent(new T.MeshPhongMaterial({ color: 0xffffff, shininess: 5 }))); scene.add(hills);
+    hills = mesh(g, bent(new T.MeshPhongMaterial({ color: 0xffffff, shininess: 5 }), 'bank')); scene.add(hills);
     hills.userData.ground = (x, z) => { const ax = Math.abs(x), u = Math.sqrt(Math.max(0, (ax - x0) / 95)); return y0 + .23 + Math.min(1, u * 5) * (bump(x, z) * .8 + .3) + u * u * 13; };
   }
 
   function forest() {
-    const layers = (leaf, tip) => fuse([[tube(.22, .3, 1.4, 6), '#6b4630', [0, .5, 0]],
-      [cone(1.7, 2.2, 8), leaf, [0, 1.9, 0]], [cone(1.35, 1.9, 8), leaf, [0, 3.1, 0], [0, .4, 0]], [cone(.95, 1.7, 8), leaf, [0, 4.2, 0]],
-      [cone(1.25, .9, 8), tip, [0, 2.6, 0]], [cone(.95, .8, 8), tip, [0, 3.72, 0], [0, .4, 0]], [cone(.6, .95, 8), tip, [0, 4.62, 0]]]);
-    [layers('#1f7f78', '#ffffff'), layers('#2c9a83', '#f2fbff')].forEach((g, v) => {
+    [pine('#1f7f78', '#ffffff'), pine('#2c9a83', '#f2fbff')].forEach((g, v) => {
       const m = new T.InstancedMesh(g, paint, 80); m.frustumCulled = false; scene.add(m);
       const list = [...Array(80)].map((_, i) => ({ s: Math.random() < .5 ? -1 : 1, x: 7.2 + Math.random() ** 1.6 * 46, z: i * 3 + Math.random() * 3, k: .75 + Math.random() * .85, r: Math.random() * 6 }));
       trees.push({ m, list, v });
@@ -146,7 +232,7 @@ window.World = (() => {
   }
 
   function cavern() {
-    const g = new T.CylinderGeometry(8.2, 8.2, S.STAGE, 14, 110, true, 0, Math.PI * 2); g.rotateX(Math.PI / 2);
+    const g = new T.CylinderGeometry(8.2, 8.2, S.STAGE, 14, 230, true, 0, Math.PI * 2); g.rotateX(Math.PI / 2);
     const p = g.attributes.position, v = new T.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = Math.atan2(v.y, v.x), n = 1 + .1 * Math.sin(a * 5 + v.z * .4) + .07 * Math.sin(a * 9 - v.z * .23); p.setXYZ(i, v.x * n, v.y * n, v.z); }
     const flat = g.toNonIndexed(); flat.computeVertexNormals();
@@ -233,9 +319,9 @@ window.World = (() => {
   };
 
   function penguin() {
-    const navy = '#24395c', pi = Math.PI;
+    const mesh = (g, m = stiff) => { const o = new T.Mesh(g, m); o.frustumCulled = false; return o; }, navy = '#24395c', pi = Math.PI;
     pen = { root: new T.Group(), body: new T.Group(), head: new T.Group(), hat: null, wing: [], foot: [], tail: [] };
-    pen.root.rotation.order = 'ZYX';
+    pen.root.rotation.order = 'XZY';
     pen.body.add(mesh(fuse([
       [ball(.56, 22, 16), navy, [0, 0, .08], [0, 0, 0], [1, .84, 1.42]],
       [ball(.52, 22, 16), '#ffffff', [0, -.1, .06], [0, 0, 0], [.94, .8, 1.4]],
@@ -261,7 +347,7 @@ window.World = (() => {
   }
   function wear(name) {
     if (pen.hat) { pen.head.remove(pen.hat); pen.hat.geometry.dispose(); pen.hat = null; }
-    if (HATS[name] && HATS[name].length) { pen.hat = mesh(fuse(HATS[name])); pen.hat.rotation.x = .12; pen.head.add(pen.hat); }
+    if (HATS[name] && HATS[name].length) { pen.hat = mesh(fuse(HATS[name]), stiff); pen.hat.rotation.x = .12; pen.head.add(pen.hat); }
   }
 
   // Snow spray, confetti and burst bits all share one pool.
@@ -293,6 +379,7 @@ window.World = (() => {
   let ratio = 1, slow = 0;
   function build(canvas) {
     renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    if (!renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is needed');
     ratio = Math.min(2, window.devicePixelRatio || 1); renderer.setPixelRatio(ratio);
     scene = new T.Scene(); cam = new T.PerspectiveCamera(70, 1, .1, 420); fog = scene.fog = new T.Fog(0xffffff, 45, 215);
     amb = new T.HemisphereLight(0xffffff, 0x88aacc, 1.7); scene.add(amb); sun = new T.DirectionalLight(0xffffff, 2); sun.position.set(-4, 9, 5); scene.add(sun);
@@ -302,22 +389,20 @@ window.World = (() => {
 
   const v1 = new T.Vector3(), v2 = new T.Vector3(), look1 = new T.Vector3(), camP = new T.Vector3(0, 4, 8);
   let fov = 70, stand = 1;
-  // s: { d, th, h, speed, steer, carve, spin, air, fever, hurt, blink, menu, dt, time, over }
+  let pitch = 0, roll = 0, lastY = 0, back = 0;
+  // s: { d, th, h, floor, slope, vy, speed, steer, carve, spin, air, fever, hurt, blink, menu, dt, time }
   function draw(s) {
     const { dt, time } = s;
-    bend.value.set(.00085 * Math.sin(s.d * .0062) + .00055 * Math.sin(s.d * .0141 + 1), -.0008 + .00055 * Math.sin(s.d * .0048 + 2));
-    if (s.menu) bend.value.set(.0007 * Math.sin(time * .1), -.0004);
-    heading += bend.value.x * s.speed * dt * 1.1;
     look(s.d, s.fever);
-    sky.uniforms.t.value = time; sky.uniforms.turn.value = heading;
-    iceTex.offset.y = (s.d / 16) % 1;
+    sky.uniforms.t.value = time; sky.uniforms.turn.value = s.heading * .7;
+    chuteMesh.position.z = s.d % 2; iceTex.offset.y = ((s.d - s.d % 2) / 16) % 1;
     hills.position.z = s.d % 80;
 
     const stage = Math.floor(s.d / S.STAGE) % 5;
     for (const { m, list, v } of trees) {
       list.forEach((t, i) => {
-        const z = -((((t.z - s.d) % 240) + 240) % 240) + 10, full = stage === 1 || i % 2 === v;
-        dummy.position.set(t.s * t.x, hills.userData.ground(t.s * t.x, z - s.d % 80) - .2, z); dummy.rotation.set(0, t.r, 0); dummy.scale.setScalar(full && !(cave.visible && t.x < 13) ? t.k : 0); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
+        const z = -((((t.z - s.d) % 240) + 240) % 240) + 10, full = (stage === 1 || i % 2 === v) && tk.at(tk.O, s.d - z) + tk.at(tk.O, s.d - z + 2) + tk.at(tk.O, s.d - z - 2) === 0, [bx, by] = bankShift(s.d - z);
+        dummy.position.set(t.s * (t.x + bx), hills.userData.ground(t.s * t.x, z - s.d % 80) - .2 + by, z); dummy.rotation.set(0, t.r, 0); dummy.scale.setScalar(full && !(cave.visible && t.x < 13) ? t.k : 0); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
       });
       m.instanceMatrix.needsUpdate = true;
     }
@@ -327,8 +412,9 @@ window.World = (() => {
     stand += ((s.menu ? 1 : 0) - stand) * Math.min(1, dt * 7);
     const flop = Math.sin(Math.PI * stand) * (s.menu ? .2 : .9), lift = .42 + stand * .62 + flop;
     v1.z = 0; spot(s.th, s.h + lift, v1); pen.root.position.copy(v1);
-    pen.root.rotation.z = s.th * (1 - stand); pen.root.rotation.y = stand * (Math.PI + Math.sin(time * .8) * .25) + s.spin - s.carve * .32 * (1 - stand);
-    pen.root.rotation.x = s.air ? S.clamp(s.vy * .035, -.4, .5) : 0;
+    pen.root.rotation.z = lean(s.th) * (1 - stand) * (s.air ? Math.max(.3, 1 - (s.h - s.floor) * .2) : 1); pen.root.rotation.y = stand * (Math.PI + Math.sin(time * .8) * .25) + s.spin - s.carve * .32 * (1 - stand);
+    pitch += ((s.air ? S.clamp(Math.atan2(s.vy, Math.max(14, s.speed)), -.75, .5) : Math.atan(s.slope)) - pitch) * Math.min(1, dt * (s.air ? 5 : 14));
+    pen.root.rotation.x = pitch * (1 - stand);
     pen.body.rotation.x = stand * Math.PI / 2; pen.body.rotation.z = -s.carve * .35 * (1 - stand) + stand * Math.sin(time * 2.2) * .06;
     if (s.hurt > 0) pen.root.rotation.y += s.hurt * 9;
     pen.head.rotation.x = -stand * Math.PI / 2 + (1 - stand) * (.18 + (s.air ? .15 : 0)); pen.head.rotation.y = -s.steer * .35 * (1 - stand); pen.head.rotation.z = stand * Math.sin(time * 1.3) * .12;
@@ -347,13 +433,14 @@ window.World = (() => {
       const from = i ? pen.tail[i - 1].userData.p : v2; v1.copy(p).sub(from); if (v1.lengthSq() < 1e-4) v1.set(0, 0, 1); v1.setLength(i ? .24 : .16); p.copy(from).add(v1);
       m.position.copy(p); m.lookAt(from); m.visible = seen;
     });
-    v1.z = 0; spot(s.th, .07, v1); shade.position.copy(v1); shade.rotation.set(-Math.PI / 2, 0, 0); shade.rotation.z = 0;
-    shade.quaternion.setFromAxisAngle(v2.set(0, 0, 1), s.th).multiply(new T.Quaternion().setFromAxisAngle(v2.set(1, 0, 0), -Math.PI / 2)); shade.scale.set(1, 1.35 - stand * .4, 1).multiplyScalar(1 / (1 + s.h * .3));
+    v1.z = 0; spot(s.th, s.floor + .07, v1); shade.position.copy(v1); shade.visible = tk.at(tk.O, s.d) < .5;
+    shade.quaternion.setFromAxisAngle(v2.set(1, 0, 0), Math.atan(s.slope) * (1 - stand)).multiply(new T.Quaternion().setFromAxisAngle(v2.set(0, 0, 1), lean(s.th))).multiply(new T.Quaternion().setFromAxisAngle(v2.set(1, 0, 0), -Math.PI / 2)); shade.scale.set(1, 1.35 - stand * .4, 1).multiplyScalar(1 / (1 + (s.h - s.floor) * .22));
 
     // Bits
+    const nowY = tk.height(s.d), fell = Math.abs(nowY - lastY) < 9 ? nowY - lastY : 0; lastY = nowY;
     for (let i = 0; i < MAX; i++) {
       const b = bits[i];
-      if (b.life > 0) { b.life -= dt; b.v.y -= 9 * dt; b.p.addScaledVector(b.v, dt); b.p.z += s.speed * dt * .35; dummy.position.copy(b.p); dummy.rotation.set(b.life * 9, b.life * 7, 0); dummy.scale.setScalar(Math.max(0, b.life / b.full) * b.s); } else dummy.scale.setScalar(0);
+      if (b.life > 0) { b.life -= dt; b.v.y -= 9 * dt; b.p.addScaledVector(b.v, dt); b.p.z += s.speed * dt * .35; b.p.y -= fell * .35; dummy.position.copy(b.p); dummy.rotation.set(b.life * 9, b.life * 7, 0); dummy.scale.setScalar(Math.max(0, b.life / b.full) * b.s); } else dummy.scale.setScalar(0);
       dummy.updateMatrix(); puffs.setMatrixAt(i, dummy.matrix);
     }
     puffs.instanceMatrix.needsUpdate = true; dummy.scale.setScalar(1); dummy.rotation.set(0, 0, 0);
@@ -363,13 +450,17 @@ window.World = (() => {
     flakes.geometry.attributes.position.needsUpdate = true;
 
     // Camera. It leans against the phone's tilt, so the horizon stays level in the room.
-    const wide = S.clamp(W / H, .4, 1.8), px = pen.root.position.x, py = pen.root.position.y;
+    // On a slope it follows the ice behind the penguin and looks along the ice ahead.
+    const wide = S.clamp(W / H, .4, 1.8), px = pen.root.position.x; spot(s.th, .42, v1); const wallY = v1.y, up = s.h;
+    const rel = a => tk.height(s.d + a) - tk.height(s.d), tube = S.clamp((tk.at(tk.E, s.d) - 1.95) / .8, 0, 1);
+    back += ((s.air ? S.clamp(-s.vy * .012, -.1, .32) : 0) - back) * Math.min(1, dt * 3);
     if (s.menu) { v1.set(Math.sin(time * .25) * .7, 1.9, 5.4 + (wide < .8 ? 1.3 : 0)); v2.set(0, wide < .8 ? .55 : .9, 0); if (H < 520 && wide > 1.2) { v1.x += 1.7; v2.x += 1.7; } }
-    else { v1.set(px * .66, 3.5 + py * .42, 6.6); v2.set(px * .8, .9 + py * .5, -7); }
+    else { v1.set(px * .66, 3.5 + wallY * .42 + up * .82 + Math.max(rel(-6.6) * .75, -1.6), 6.6 + Math.min(3, (up - s.floor) * .35)); v2.set(px * .8, .9 + wallY * .5 + up * .72 + rel(8) * .8 - back * 8, -7); }
     const k = 1 - Math.exp(-dt * (s.menu ? 3 : 9)); camP.lerp(v1, k); look1.lerp(v2, k);
     cam.position.copy(camP); if (shake > 0) { shake -= dt; cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake; }
-    cam.lookAt(look1); cam.rotateZ(-s.steer * .16 * (1 - stand));
-    const want = (wide < .8 ? 72 : 58) + (s.menu ? -14 : s.speed * .22 + s.fever * 12); fov += (want - fov) * Math.min(1, dt * 4); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.lookAt(look1); const curve = (tk.at(tk.X, s.d + 24) - 2 * tk.at(tk.X, s.d + 12) + tk.at(tk.X, s.d)) / 144;
+    roll += (tube * lean(s.th) * .3 - (s.menu ? 0 : curve * 15) - roll) * Math.min(1, dt * 5); cam.rotateZ((roll - s.steer * .16) * (1 - stand));
+    const want = (wide < .8 ? 72 : 58) + (s.menu ? -14 : Math.min(60, s.speed) * .22 + s.fever * 12); fov += (want - fov) * Math.min(1, dt * 4); cam.fov = fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     sky.uniforms.inv.value.copy(cam.projectionMatrixInverse); sky.uniforms.wld.value.copy(cam.matrixWorld);
     renderer.render(scene, cam);
     // Draw fewer pixels on a phone that can't keep up.
@@ -378,9 +469,9 @@ window.World = (() => {
 
   const NONE = new T.Vector3();
   return {
-    build, draw, take, give, spray, wear, spot, R, HATS: Object.keys(HATS),
+    build, draw, ride, take, give, spray, wear, R, HATS: Object.keys(HATS),
     shake: v => { shake = Math.max(shake, v); },
     where: () => pen ? pen.root.position : NONE,
-    place(m, th, h, z, extra = 0) { m.position.z = z; spot(th, h, m.position); m.rotation.z = th + extra; }
+    place(m, th, h, away, extra = 0) { m.position.z = -away; spot(th, h, m.position, here + away); m.rotation.z = lean(th, here + away) + extra; }
   };
 })();

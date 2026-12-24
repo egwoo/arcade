@@ -21,26 +21,46 @@ test('steering is measured from the resting tilt and stops at the ends', () => {
   assert.equal(Tilt.steer(90, 0, 'normal'), 1);
   assert.ok(Tilt.steer(10, 0, 'quick') > Tilt.steer(10, 0, 'gentle'));
 });
+// The safe line, as the self-playing mode follows it.
+const line = (path, d) => { const i = Math.max(1, path.findIndex(q => q.d >= d)), a = path[i - 1], b = path[i]; return { th: S.lerp(a.th, b.th, S.ease(S.clamp((d + 1 - a.d) / (b.d - a.d - 3), 0, 1))), h: S.lerp(a.h, b.h, S.clamp((d - a.d) / 20, 0, 1)) }; };
 test('the safe line is never blocked and never needs an impossible move, over 300 runs', () => {
-  let kinds = {};
+  const kinds = {};
   for (let seed = 1; seed <= 300; seed++) {
-    const t = new S.Track(seed); let prev = { d: 0, th: 0 };
-    while (t.d < 6000) {
-      const row = t.next(), at = t.path[t.path.length - (row.kind === 'ramp' ? 2 : 1)], v = S.speedAt(at.d);
-      kinds[row.kind] = (kinds[row.kind] || 0) + 1;
-      assert.ok(Math.abs(at.th - prev.th) / ((at.d - prev.d) / v) < 1.75, `seed ${seed}: too fast at ${at.d | 0}`);
-      for (const o of row) {
-        assert.ok(Math.abs(o.th) <= S.EDGE + .01);
-        if (!['rock', 'snowman', 'wall', 'ball'].includes(o.k)) continue;
-        for (const f of [1, 1.4]) {
-          const oth = o.k === 'ball' ? S.ballAt(o, 0, v * f) : o.th;
-          assert.ok(!S.hits(o, at.th, 0, oth), `seed ${seed}: ${o.k} blocks the gap at ${at.d | 0}`);
-        }
-      }
-      prev = t.path[t.path.length - 1];
+    const t = new S.Track(seed), path = [{ d: 0, th: 0, h: 0 }], all = [];
+    while (t.d < 6500) { t.path = t.path.slice(-1); const was = t.path.slice(); all.push(...t.next()); path.push(...t.path.filter(p => !was.includes(p))); }
+    t.log.forEach(k => { kinds[k] = (kinds[k] || 0) + 1; });
+    path.sort((a, b) => a.d - b.d);
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], wide = Math.max(t.edge(a.d), t.edge(b.d)) / S.EDGE;
+      if (Math.abs(b.th - a.th) > .02) assert.ok(Math.abs(b.th - a.th) / ((b.d - a.d) / S.speedAt(a.d)) < 1.75 * wide, `seed ${seed}: too fast at ${b.d | 0}, ${a.d | 0} ${a.th} to ${b.th}`);
+      assert.ok(Math.abs(b.th) <= t.edge(b.d) + .02, `seed ${seed}: off the side at ${b.d | 0}`);
+    }
+    for (const o of all) {
+      if (!S.HARD.includes(o.k) || o.d > t.d - 5) continue;
+      assert.ok(!t.holes.some(h => o.d > h.a - 8 && o.d < h.b + 8), `seed ${seed}: ${o.k} at a chasm, ${o.d | 0}`);
+      const p = line(path, o.d);
+      for (const f of [1, 1.4]) assert.ok(!S.hits(o, p.th, p.h, o.k === 'ball' ? S.ballAt(o, 0, 30 * f) : o.th), `seed ${seed}: ${o.k} blocks the line at ${o.d | 0}`);
     }
   }
-  for (const k of ['rocks', 'snowmen', 'side', 'wall', 'ball', 'ramp']) assert.ok(kinds[k] > 100, k);
+  for (const k of ['rocks', 'snowmen', 'side', 'wall', 'ball', 'ramp', 'trees', 'gates', 'plunge', 'chasm', 'rollers', 'fork', 'tube', 'field', 'spiral', 'bridge']) assert.ok(kinds[k] > 100, `${k} ${kinds[k]}`);
+  console.log(kinds);
+});
+test('every chasm is cleared, even at a slightly low speed', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const t = new S.Track(seed); while (t.d < 5000) t.next();
+    for (const o of t.holes) { const v = t.speed(o.a - 4) * .92, f = t.fly(o.a, t.height(o.a), t.slope(o.a - 2) * v, v); assert.ok(f.d > o.b + 1, `seed ${seed}: falls short by ${o.b - f.d}`); }
+  }
+});
+test('no obstacle in a landing zone, and every drop is a real one', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const t = new S.Track(seed), all = []; while (t.d < 5000) all.push(...t.next());
+    for (let b = S.STAGE; b < 4300; b += S.STAGE) {
+      const e = b - 6, v = t.speed(e), f = t.fly(e, t.height(e), .02 * v, v);
+      assert.ok(t.height(b - 6) - t.height(b + 100) > 20, `seed ${seed}: shallow drop at ${b}`);
+      assert.ok(f.t > .9 && f.t < 2.6, `seed ${seed}: ${f.t} s in the air at ${b}`);
+      assert.ok(!all.some(o => S.HARD.includes(o.k) && o.d > e - 10 && o.d < f.d + v * .3), `seed ${seed}: obstacle where you land at ${b}`);
+    }
+  }
 });
 test('same seed, same slide', () => {
   const a = new S.Track(7), b = new S.Track(7);

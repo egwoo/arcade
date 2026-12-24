@@ -19,7 +19,7 @@
 
   let state = 'menu', mode = 'tilt', seed = 1, clock = 0, last = 0, demo = location.hash === '#demo';
   let run, steer = 0, key = 0, dragX = null, dragSteer = 0;
-  const fresh = () => ({ d: 0, th: 0, vel: 0, h: 0, vy: 0, air: false, spin: 0, spinV: 0, speed: 0, score: 0, fish: 0, chain: 0, chainT: 0, lives: 3, meter: 0, fever: 0, feverK: 0, hurt: 0, blink: 0, slow: 1, streak: 0, stage: 0, tricks: 0, items: [], track: new S.Track(seed), rowClose: -1, tipped: false, overT: 0, flagged: false });
+  const fresh = () => ({ d: 0, th: 0, vel: 0, h: 0, y: 0, lastY: 0, floor: 0, vy: 0, air: false, big: false, airT: 0, spin: 0, spinV: 0, gates: 0, speed: 0, score: 0, fish: 0, chain: 0, chainT: 0, lives: 3, meter: 0, fever: 0, feverK: 0, hurt: 0, blink: 0, slow: 1, streak: 0, stage: 0, tricks: 0, items: [], track: new S.Track(seed), rowClose: -1, tipped: false, overT: 0, flagged: false });
 
   // ---------- small helpers
   const show = id => ['menu', 'help', 'pause', 'over'].forEach(s => { $(s).hidden = s !== id; });
@@ -51,10 +51,10 @@
     const at = W.where();
     if (run.fever > 0) {
       drop(o); o.gone = true; run.streak++; pop('Smash! +' + gain(40)); Sound.fx('smash'); buzz(25);
-      W.spray(at, 26, { up: 8, wide: 5, z: -8, size: 2, colors: o.k === 'rock' ? ['#5b7690', '#ffffff'] : ['#ffffff', '#9fe0fa'] }); W.shake(.35); return;
+      W.spray(at, 26, { up: 8, wide: 5, z: -8, size: 2, colors: o.k === 'rock' ? ['#5b7690', '#ffffff'] : o.k === 'tree' ? ['#1f7f78', '#ffffff'] : o.k === 'crystal' ? ['#8fe9ff', '#ff9be0'] : ['#ffffff', '#9fe0fa'] }); W.shake(.35); return;
     }
     if (run.blink > 0) return;
-    if (o.k === 'snowman' || o.k === 'ball') { drop(o); o.gone = true; }
+    if (o.k !== 'wall' && o.k !== 'rock') { drop(o); o.gone = true; }
     run.lives--; run.hurt = .7; run.blink = 2.1; run.slow = .35; run.streak = 0; run.chain = 0; lives();
     $('edge').className = 'on'; setTimeout(() => { $('edge').className = ''; }, 130);
     W.shake(.8); W.spray(at, 40, { up: 7, wide: 4, size: 1.7 }); Sound.fx('hurt'); buzz([90, 40, 60]);
@@ -62,21 +62,28 @@
   }
 
   function items(prev) {
-    const r = run;
-    while (r.track.d < r.d + 190) addRow();
+    const r = run, tk = r.track;
+    while (tk.d < r.d + 290) addRow();
+    heading = W.ride(tk, r.d);
     if (state === 'play' && !r.flagged && save.far > 150 && save.far < r.d + 190) { r.flagged = true; r.items.push({ k: 'flag', th: 0, d: save.far, h: 0, row: -1 }); }
     for (const o of r.items) {
       if (o.gone) continue;
       const away = o.d - r.d;
-      if (away < -7) { o.gone = true; drop(o); continue; }
-      if (away > 190) continue;
+      const deco = S.DECO.includes(o.k);
+      if (away < (o.k[0] === 'd' ? -S.DECK.len - 8 : -9)) { o.gone = true; drop(o); continue; }
+      if (away > (deco ? 240 : 190)) continue;
       if (!o.m) o.m = W.take(o.k);
       const bait = o.k === 'fish' || o.k === 'gold' || o.k === 'heart';
+      if (deco && o.k !== 'flag') {
+        o.m.position.set(0, 0, -away); if (o.k === 'hoop') o.m.scale.setScalar(1);
+        if (o.k === 'hoop' && away <= 0 && !o.passed) { o.passed = true; if (state === 'play') Sound.fx('hoop'); }
+        continue;
+      }
       if (o.k === 'flag') { o.m.position.set(0, 0, -away); if (away <= 0 && !o.passed) { o.passed = true; pop('New best distance!', 'big'); Sound.fx('best'); } continue; }
       let th = o.th;
-      if (o.k === 'ball') { th = S.ballAt(o, away, Math.max(12, r.speed)); W.place(o.m, th, .95, -away, -th * 5); }
-      else if (bait) { W.place(o.m, th, .7 + o.h + Math.sin(clock * 4 + o.d) * .08, -away); o.m.rotation.set(0, clock * 3 + o.d * .3, 0); if (o.k === 'gold') o.m.scale.setScalar(1.35); }
-      else W.place(o.m, th, 0, -away);
+      if (o.k === 'ball') { th = S.ballAt(o, away, Math.max(12, r.speed)); W.place(o.m, th, .95, away, -th * 5); }
+      else if (bait) { W.place(o.m, th, .7 + o.h + Math.sin(clock * 4 + o.d) * .08, away); o.m.rotation.set(0, clock * 3 + o.d * .3, 0); if (o.k === 'gold') o.m.scale.setScalar(1.35); }
+      else W.place(o.m, th, o.h, away);
       if (state !== 'play') continue;
 
       const [w, tall, long] = S.SIZE[o.k];
@@ -85,9 +92,11 @@
       if (bait) {
         if (gap < w + S.BODY && Math.abs(r.h - o.h) < tall) { drop(o); o.gone = true; eat(o); }
       } else if (o.k === 'ramp') {
-        if (!r.air && gap < w + .06) jump();
+        if (!r.air && gap < w + .06 && Math.abs(r.h - o.h) < 1) jump();
+      } else if (o.k === 'gate') {
+        if (!o.hit && gap < w && away < 1) { o.hit = true; r.streak++; fill(2); pop('Gate! +' + gain(50)); Sound.fx('gate', r.gates++); buzz(15); W.spray(W.where(), 14, { up: 6, wide: 4, colors: ['#ff4d6d', '#2f7bff', '#ffffff'] }); }
       } else {
-        o.clear = Math.min(o.clear, r.h < tall ? gap - w - S.BODY : 9);
+        o.clear = Math.min(o.clear, r.h - o.h < tall && r.h - o.h > -1 ? gap - w - S.BODY : 9);
         if (S.hits(o, r.th, r.h, th) && !o.hit) { o.hit = true; crash(o); if (state !== 'play') return; }
       }
     }
@@ -95,7 +104,7 @@
   }
   function judge(o) {            // just slipped past something?
     o.judged = true;
-    if (o.hit || o.clear > .15 || run.rowClose === o.row || run.blink > 0 || run.fever > 0) return;
+    if (!S.HARD.includes(o.k) || o.hit || o.clear > .15 || run.rowClose === o.row || run.blink > 0 || run.fever > 0) return;
     run.rowClose = o.row; run.streak++; fill(2); pop('Close! +' + gain(25)); Sound.fx('close'); buzz(15);
   }
   function eat(o) {
@@ -105,23 +114,50 @@
     const gold = o.k === 'gold'; run.fish += gold ? 3 : 1; gain(gold ? 30 : 10); fill(gold ? 2 : 1);
     Sound.fx(gold ? 'gold' : 'fish', run.chain); W.spray(at, 5, { up: 4, size: .8, colors: ['#ffcf33', '#ff9f2e', '#ffffff'], z: -4 });
   }
-  function jump() {
-    run.air = true; run.vy = S.jumpSpeed(run.d); run.h = .9; run.spin = 0; run.spinV = 0; Sound.fx('jump'); buzz(30);
-    W.spray(W.where(), 18, { up: 5, wide: 3 });
-    if (!run.tipped) { run.tipped = true; if (save.runs < 4) pop(mode === 'tilt' ? 'Tilt hard in the air to spin!' : 'Steer hard in the air to spin!', 'tip'); }
+  // Leaves the ice: off a ramp, or because the slide falls away faster than the penguin does.
+  function launch(vy) {
+    const r = run; r.air = true; r.airT = 0; r.vy = vy; r.spin = 0; r.spinV = 0;
+    r.big = r.track.fly(r.d, r.y, vy, r.speed).t > .72 && !r.track.waves.some(w => r.d > w.a && r.d < w.b);      // only a long flight has time for a spin
+    r.from = r.d;
+    if (!r.big) return;
+    Sound.fx('jump'); buzz(30); W.spray(W.where(), 18, { up: 5, wide: 3 });
+    if (!r.tipped) { r.tipped = true; if (save.runs < 4) pop(mode === 'tilt' ? 'Tilt hard in the air to spin!' : 'Steer hard in the air to spin!', 'tip'); }
   }
-  function land() {
-    run.air = false; run.h = 0; run.vy = 0;
-    const turns = Math.round(Math.abs(run.spin) / TAU - .12); run.spin -= TAU * Math.round(run.spin / TAU);
-    W.spray(W.where(), 26, { up: 5, wide: 4, size: 1.3 }); W.shake(.18); Sound.fx('land'); buzz(20);
-    if (turns > 0) { run.tricks += turns; run.streak += turns; fill(5 * turns); pop(`${turns * 360} spin! +${gain(75 * turns)}`); Sound.fx('trick', turns); }
+  function jump() { run.h += .9; run.y = run.track.height(run.d) + run.h; launch(run.track.slope(run.d) * run.speed + S.jumpSpeed(run.d)); }
+  function land(floor) {
+    const r = run, big = r.big; r.air = r.big = false; r.h = floor; r.vy = r.track.slope(r.d) * r.speed;
+    if (!big) { if (r.airT > .25) W.spray(W.where(), 8, { up: 3, wide: 3 }); return; }
+    const turns = Math.round(Math.abs(r.spin) / TAU - .12); r.spin -= TAU * Math.round(r.spin / TAU);
+    W.spray(W.where(), 26, { up: 5, wide: 4, size: 1.3 }); W.shake(.18 + Math.min(.25, r.airT * .12)); Sound.fx('land'); buzz(20);
+    if (turns > 0) { r.tricks += turns; r.streak += turns; fill(5 * turns); pop(`${turns * 360} spin! +${gain(75 * turns)}`); Sound.fx('trick', turns); }
+    else if (r.airT > 1.2) { fill(2); pop('Big air! +' + gain(40)); }
+  }
+  // Height: the penguin has its own rise and fall, and the ice pushes up from below.
+  function heave(dt) {
+    const r = run, tk = r.track, k = tk.deck(r.d), base = tk.height(r.d);
+    if (k) {                       // the raised road's side is a wall unless you are up there already
+      const top = tk.rise(k, r.d), side = S.DECK.in - S.BODY;
+      if (k.side * r.th > side && r.h < top - .7) { r.th = k.side * side; if (k.side * r.vel > 0) { if (r.vel * k.side > 1) W.spray(W.where(), 4, { up: 3, wide: 1 }); r.vel = 0; } }
+    }
+    const floor = r.floor = tk.floor(r.d, r.th), lift = k ? (tk.floor(r.d + 1, r.th) - tk.floor(r.d - 1, r.th)) / 2 : 0, rise = (tk.slope(r.d) + Math.max(0, lift)) * r.speed;
+    r.vy -= S.pull(r.h) * dt;
+    if (!r.air) {
+      r.vy = Math.max(r.vy, rise);
+      if (r.h > floor + .4) { r.y = base + r.h; launch(tk.slope(r.d) * r.speed); }                       // slid off the raised road
+      else if (r.vy - rise > 1.2) { r.y = r.lastY + r.vy * dt; r.h = Math.max(floor, r.y - base); r.y = base + r.h; launch(r.vy); }
+      else { r.h = floor; r.y = base + floor; }
+    } else {
+      r.airT += dt; r.y += r.vy * dt; r.h = r.y - base;
+      if (r.h <= floor) { const o = tk.hole(r.d); if (o && r.d > o.a + 1) { r.h = floor; r.y = base; r.vy = 13; } else land(floor); r.y = base + r.h; }
+    }
+    r.lastY = r.y;
   }
 
   // ---------- controls
   function read(dt) {
     if (demo) {
       const p = run.track.path, i = Math.max(1, p.findIndex(q => q.d > run.d + 1)), a = p[i - 1], b = p[i];
-      steer = S.clamp(S.lerp(a.th, b.th, S.ease(S.clamp((run.d + 2 - a.d) / (b.d - a.d - 3), 0, 1))) / S.EDGE, -1, 1); if (run.air) steer = steer < 0 ? -1 : 1;
+      steer = S.clamp(S.lerp(a.th, b.th, S.ease(S.clamp((run.d + 2 - a.d) / (b.d - a.d - 3), 0, 1))) / run.track.edge(run.d), -1, 1); if (run.air && run.big) steer = steer < 0 ? -1 : 1;
     } else if (mode === 'tilt') steer = Tilt.steer(Tilt.now, Tilt.zero, save.feel);
     else if (mode === 'keys') steer += S.clamp(key - steer, -dt * (key ? 3.4 : 5), dt * (key ? 3.4 : 5));
     else steer = dragSteer;
@@ -219,7 +255,7 @@
   addEventListener('orientationchange', () => { if (mode === 'tilt' && (state === 'play' || state === 'ready')) pause(true); });
 
   // ---------- each frame
-  let shown = {};
+  let shown = {}, heading = 0;
   function hud(force) {
     const s = Math.floor(run.score), m = mult(), hot = run.fever > 0, f = hot ? run.fever / FEVER : run.meter / NEED;
     if (force || s !== shown.s) $('score').textContent = s.toLocaleString();
@@ -231,24 +267,25 @@
   function move(dt) {
     const r = run, prev = r.d; read(dt);
     r.slow += (1 - r.slow) * Math.min(1, dt * 1.1);
-    const want = S.speedAt(r.d) * r.slow * (1 + .35 * r.feverK); r.speed += (want - r.speed) * Math.min(1, dt * 3.5);
+    const tk = r.track, edge = tk.edge(r.d), hole = tk.hole(r.d);
+    if (hole) r.slow = Math.max(r.slow, .97);          // always enough speed for a canyon
+    const want = tk.speed(r.d) * r.slow * (1 + .35 * r.feverK); r.speed += (want - r.speed) * Math.min(1, dt * (hole ? 7 : 3.5));
     r.d += r.speed * dt; r.score += r.speed * dt * mult() * .5;
     if (r.fever > 0) { r.fever -= dt; if (r.fever <= 0) r.blink = Math.max(r.blink, 1.2); }
     r.feverK += ((r.fever > 0 ? 1 : 0) - r.feverK) * Math.min(1, dt * 4);
     r.hurt = Math.max(0, r.hurt - dt); r.blink = Math.max(0, r.blink - dt); r.chainT -= dt;
     // The chute pulls the penguin to where the tilt balances, like a marble in a bowl.
-    const w = r.air ? 3.4 : 11.5, goal = steer * S.EDGE; r.vel += ((goal - r.th) * w * w - 2 * w * r.vel) * dt; r.th = S.clamp(r.th + r.vel * dt, -S.EDGE - .06, S.EDGE + .06);
+    const w = r.air && r.big ? 3.4 : 11.5, goal = steer * edge; r.vel += ((goal - r.th) * w * w - 2 * w * r.vel) * dt; r.th = S.clamp(r.th + r.vel * dt, -edge - .06, edge + .06);
+    heave(dt);
     if (r.air) {
-      r.vy -= S.G * dt; r.h += r.vy * dt;
-      const push = Math.abs(steer) > .34 ? Math.sign(steer) * (5 + 9 * Math.abs(steer)) : 0; r.spinV += (push - r.spinV) * Math.min(1, dt * 9); r.spin -= r.spinV * dt;
-      if (r.h <= 0) land();
+      const push = r.big && Math.abs(steer) > .34 ? Math.sign(steer) * (5 + 9 * Math.abs(steer)) : 0; r.spinV += (push - r.spinV) * Math.min(1, dt * 9); r.spin -= r.spinV * dt;
     } else r.spin *= Math.exp(-dt * 11);
     const carve = S.clamp(r.vel / 3.4, -1, 1);
     if (!r.air && Math.random() < dt * (12 + 70 * Math.abs(carve))) W.spray(W.where(), 1 + (Math.abs(carve) > .4), { up: 1.5 + 4 * Math.abs(carve), wide: .8, x: -carve * 5, z: 5, size: .9, colors: r.fever > 0 ? ['#ff5fa2', '#ffcf33', '#38d6a0', '#38b6ff'] : null });
     if (r.fever > 0 && Math.random() < dt * 60) W.spray(W.where(), 1, { up: 3, wide: 1.2, z: 9, size: 1.3, colors: ['#ff5fa2', '#ffcf33', '#38d6a0', '#38b6ff'] });
     items(prev);
-    const st = Math.floor(r.d / S.STAGE); if (st !== r.stage) { r.stage = st; pop(S.STAGES[st % 5], 'big'); Sound.fx('stage'); }
-    Sound.slide(r.air ? 0 : Math.min(1, r.speed / 50), r.air ? 0 : Math.abs(carve)); if (state === 'play') Sound.mood(r.fever > 0, st % 5 === 2);
+    const st = Math.floor(r.d / S.STAGE); if (st !== r.stage) { r.stage = st; pop(S.STAGES[st % 5], 'big'); Sound.fx('stage'); Sound.fx('drop'); }
+    Sound.slide(r.air ? 0 : Math.min(1, r.speed / 55), r.air ? 0 : Math.abs(carve)); if (state === 'play') Sound.mood(r.fever > 0, st % 5 === 2);
     hud(); return carve;
   }
   function frame(now) {
@@ -258,9 +295,9 @@
     if (state === 'pause') step = 0;
     clock += step;
     if (state === 'play') carve = move(dt);
-    else if (state === 'over') { run.overT += dt; run.speed *= Math.exp(-dt * 2.2); run.d += run.speed * dt; run.hurt = Math.max(0, .75 - run.overT * .6); run.h = Math.max(0, run.h - dt * 6); run.th *= Math.exp(-dt * 2); items(run.d); }
+    else if (state === 'over') { run.overT += dt; run.speed *= Math.exp(-dt * 2.2); run.d += run.speed * dt; run.hurt = Math.max(0, .75 - run.overT * .6); run.floor = run.track.floor(run.d, run.th); run.h = Math.max(run.floor, run.h - dt * 9); run.air = false; run.th *= Math.exp(-dt * 2); items(run.d); }
     else if (state === 'menu' || state === 'ready') { items(run.d); }
-    W.draw({ d: run.d, th: run.th, h: run.h, vy: run.vy, speed: state === 'pause' || state === 'hold' ? 0 : run.speed, steer: state === 'play' ? steer : 0, carve, spin: run.spin, air: run.air, fever: run.feverK, hurt: run.hurt, blink: state === 'over' ? 0 : run.blink, menu: state === 'menu' || state === 'ready', dt: step, time: clock });
+    const tk = run.track; W.draw({ d: run.d, heading, slope: tk.slope(run.d) + (tk.floor(run.d + 1, run.th) - tk.floor(run.d - 1, run.th)) / 2, floor: run.floor, th: run.th, h: run.h, vy: run.vy, speed: state === 'pause' || state === 'hold' ? 0 : run.speed, steer: state === 'play' ? steer : 0, carve, spin: run.spin, air: run.air, fever: run.feverK, hurt: run.hurt, blink: state === 'over' ? 0 : run.blink, menu: state === 'menu' || state === 'ready', dt: step, time: clock });
   }
 
   run = fresh();
@@ -268,5 +305,6 @@
   menu();
   try { W.build($('view')); W.wear(save.hat); requestAnimationFrame(frame); }
   catch (e) { console.error(e); $('how').hidden = false; $('how').textContent = 'This browser could not start 3D graphics. Close some tabs and reload.'; $('play').hidden = true; }
-  if (demo) window.BELLY_TEST = { get run() { return run; }, get state() { return state; }, get steer() { return steer; }, manual() { demo = false; mode = 'tilt'; } };
+  if (demo) window.BELLY_TEST = { get run() { return run; }, get state() { return state; }, get steer() { return steer; }, manual() { demo = false; mode = 'tilt'; }, start(n, d) { clearAll(); seed = n; const lives = 3; run = fresh(); run.lives = lives; while (run.track.d < d + 290) addRow(); run.items = run.items.filter(o => o.d > d); run.d = d; run.stage = Math.max(0, Math.floor(d / S.STAGE)); run.lastY = run.y = run.track.height(d); run.speed = run.track.speed(d); const p = run.track.path.find(q => q.d >= d); run.th = p ? p.th : 0; state = 'play'; },
+    sim(secs, step) { for (let t = 0; t < secs && state === 'play'; t += step) { clock += step; move(step); } } };
 }
