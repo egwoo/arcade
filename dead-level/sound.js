@@ -46,6 +46,8 @@ const Sound = (() => {
     clack(v) { tone(1900, 0.05, { type: 'square', to: 1500, vol: loud(v) * 0.4 }); thud(loud(v), 3000, 0.04); },
     bumper() { tone(320, 0.16, { type: 'square', to: 760, vol: 0.1 }); thud(0.25, 1500); },
     gem(n) { [0, 4, 7].forEach((s, i) => tone(784 * 2 ** ((s + n * 2) / 12), 0.22, { vol: 0.14, at: i * 0.055 })); },
+    launch() { tone(170, 0.45, { type: 'sawtooth', to: 900, vol: 0.12 }); thud(0.35, 700, 0.18); },
+    crack() { thud(0.16, 2200, 0.05); },
     check() { tone(392, 0.14, { vol: 0.2 }); tone(587, 0.3, { vol: 0.2, at: 0.1 }); },
     fall() { tone(620, 0.6, { type: 'sine', to: 70, vol: 0.25 }); },
     respawn() { tone(180, 0.18, { to: 420, vol: 0.12 }); },

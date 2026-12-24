@@ -26,15 +26,16 @@ h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1; }
 #home { isolation: isolate; justify-content: space-between; gap: 20px; overflow-y: auto; max-width: 520px; margin: 0 auto; }
 #home h1 { font-size: clamp(56px, 19vw, 92px); text-transform: uppercase; letter-spacing: -0.02em; text-shadow: 0 4px 0 var(--bg); }
 #home header p { max-width: 17em; margin-top: 14px; font-size: 19px; font-weight: 700; text-shadow: 0 1px 6px var(--bg); }
-#courses { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#courses { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#courses li { display: grid; }
 #courses button {
-  width: 100%; display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;
-  text-align: left; padding: 0 16px; min-height: 58px; border-radius: 6px; border: 0;
-  background: var(--c-floor); color: var(--c-ink); box-shadow: 0 5px 0 var(--c-side);
-  margin-bottom: 5px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  text-align: left; padding: 12px 13px; min-height: 80px; border-radius: 6px; border: 0;
+  background: var(--c-floor); color: var(--c-ink); box-shadow: 0 5px 0 var(--c-side); margin-bottom: 5px;
 }
+#courses .foot { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 #courses button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--c-side); }
-#courses b { font: 400 18px/1.1 var(--display); }
+#courses b { font: 400 17px/1.1 var(--display); }
 #courses .best { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 button {
@@ -45,7 +46,7 @@ button.main { background: var(--floor); color: var(--ink); border-color: var(--f
 button:active { opacity: 0.8; }
 button:focus-visible { outline: 3px solid var(--wall); outline-offset: 3px; }
 
-.star { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; margin-left: 4px; vertical-align: -2px; }
+.star { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; margin-right: 4px; vertical-align: -2px; }
 .star.on { background: currentColor; }
 
 /* levelling */

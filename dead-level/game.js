@@ -9,10 +9,10 @@
   const LEVEL_WITHIN = Math.sin((6 * Math.PI) / 180), LEVEL_FOR = 0.7;
 
   let mode = 'home', w = null, index = 0, acc = 0, intro = 0, held = 0, waited = 0, resuming = false, asking = false, noteTimer = 0, wake = null;
-  let best = saved.get('best', {});       // by course name: { time, stars: [finished, under par, all gems] }
+  let best = saved.get('best2', {});       // by course name: { time, stars: [finished, under par, all gems] }
 
   function theme(i) {
-    const t = THEMES[i], s = document.documentElement.style;
+    const t = THEMES[World.COURSES[i].theme], s = document.documentElement.style;
     s.setProperty('--bg', t.bg); s.setProperty('--floor', t.high); s.setProperty('--wall', t.wall); s.setProperty('--ink', t.ink);
     document.querySelector('meta[name=theme-color]').content = t.bg;
   }
@@ -35,10 +35,10 @@
     load(saved.get('last', 0) % World.COURSES.length);
     Scene3.snap(w.c.start.x, w.c.start.y, w.ball.z - 1);
     $('courses').replaceChildren(...World.COURSES.map((c, i) => {
-      const li = document.createElement('li'), b = document.createElement('button'), t = THEMES[i], r = best[c.name];
+      const li = document.createElement('li'), b = document.createElement('button'), t = THEMES[c.theme], r = best[c.name];
       b.type = 'button';
       b.style.cssText = `--c-floor:${t.high};--c-side:${t.side};--c-ink:${t.ink}`;
-      b.innerHTML = `<b>${c.name}</b><span class="best">${r ? time(r.time) : ''}</span><span aria-label="${r ? r.stars.filter(Boolean).length : 0} of 3 stars">${starsHtml(r && r.stars)}</span>`;
+      b.innerHTML = `<b>${c.name}</b><span class="foot"><span aria-label="${r ? r.stars.filter(Boolean).length : 0} of 3 stars">${starsHtml(r && r.stars)}</span><span class="best">${r ? time(r.time) : ''}</span></span>`;
       b.onclick = () => begin(i);
       li.append(b); return li;
     }));
@@ -87,7 +87,7 @@
     const c = w.c, old = best[c.name], stars = [true, w.time <= c.par, w.got.every(Boolean)];
     const record = !old || w.time < old.time;
     best[c.name] = { time: record ? w.time : old.time, stars: stars.map((s, i) => s || !!(old && old.stars[i])) };
-    saved.set('best', best);
+    saved.set('best2', best);   // 'best' held times for the first, flatter courses
     setTimeout(() => {
       if (mode !== 'end') return;
       $('menuTitle').textContent = record && old ? 'New best time' : `${c.name} finished`;
@@ -118,7 +118,9 @@
         Sound.gem(w.got.filter(Boolean).length - 1); buzz(15);
         $('gems').children[w.got.filter(Boolean).length - 1].className = 'on';
         const g = w.c.gems[e.n]; Scene3.burst(g.x, b.z + 0.5, g.y, '#ffd23e');
-      } else if (e.type === 'check') { Sound.check(); note('Checkpoint'); Scene3.burst(b.x, b.z + 0.2, b.y, '#fff', 18, 3); }
+      } else if (e.type === 'launch') { Sound.launch(); Scene3.shake(0.25); buzz(40); Scene3.burst(b.x, b.z + 0.1, b.y, '#29c3b1', 20, 5); }
+      else if (e.type === 'crack') Sound.crack();
+      else if (e.type === 'check') { Sound.check(); note('Checkpoint'); Scene3.burst(b.x, b.z + 0.2, b.y, '#fff', 18, 3); }
       else if (e.type === 'fall') { Sound.fall(); buzz(120); }
       else if (e.type === 'respawn') Sound.respawn();
       else if (e.type === 'goal') finish();
@@ -151,8 +153,8 @@
       waited += dt;
       // First look: fly from the target back to the marble, to show how big the course is.
       intro = Math.max(0, intro - dt / 2.2);
-      const f = intro * intro * (3 - 2 * intro), c = w.c, z0 = w.ball.z - 1.4;
-      if (!resuming) focus = { x: c.start.x + (c.goal.x - c.start.x) * f, y: c.start.y + (c.goal.y - c.start.y) * f, z: z0 + (World.floorZ(c, c.goal.x, c.goal.y) - z0) * f };
+      const f = intro * intro * (3 - 2 * intro), c = w.c, z0 = c.start.z;
+      if (!resuming) focus = { x: c.start.x + (c.goal.x - c.start.x) * f, y: c.start.y + (c.goal.y - c.start.y) * f, z: z0 + (c.goal.z - z0) * f };
       const ok = Tilt.live() || Tilt.touch();
       held = ok && intro === 0 && Math.hypot(t.x, t.y) < LEVEL_WITHIN ? held + dt : 0;
       levelText(); vial($('bigVial'), t, held / LEVEL_FOR);
@@ -165,7 +167,7 @@
       $('clock').textContent = time(w.time); vial($('vial'), t, 0);
     }
     if (noteTimer > 0 && (noteTimer -= dt) <= 0) $('note').classList.remove('on');
-    if (mode === 'home') focus = { x: w.c.start.x, y: w.c.start.y - 2.2 + Math.sin(now / 4000) * 0.8, z: w.ball.z - 1.4 };
+    if (mode === 'home') focus = { x: w.c.start.x, y: w.c.start.y - 0.4 + Math.sin(now / 4000) * 0.8, z: w.c.start.z };
     Scene3.draw(w, mode === 'pause' || mode === 'end' ? { x: 0, y: 0 } : t, dt, focus);
   }
 
