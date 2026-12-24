@@ -8,4 +8,4 @@ Play: https://egwoo.github.io/arcade/
 - **Versus (with a VS CPU mode):** Ricochet Rumble, Sumo Bumpers, Monster Feeding Frenzy
 - **Co-op:** Buddy Doors, Co-Pilots, Core Keepers
 - **Solo, by tilting the phone:** [Belly Slide](https://egwoo.github.io/arcade/belly-slide/) — race a penguin off cliffs, over canyons and through ice tunnels, and unlock hats. [Dead Level](https://egwoo.github.io/arcade/dead-level/) — roll a marble through eight 3D courses bigger than the screen, with lifts, launchers, half-pipes and a tower to spiral down.
-- **Solo** — [Drift](https://egwoo.github.io/arcade/drift/) has five scrolling sky courses. Hold your phone face up, tap Start tilt and allow motion access. You can also drag or use the arrow keys.
+- **Solo** — [Drift](https://egwoo.github.io/arcade/drift/) has five scrolling courses with hills, cliff drops, ice, bumpers and launch pads. Hold your phone face up, tap Start tilt and allow motion access. You can also drag or use the arrow keys.
