@@ -28,6 +28,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1; }
 #home header p { max-width: 17em; margin-top: 14px; font-size: 19px; font-weight: 700; text-shadow: 0 1px 6px var(--bg); }
 #courses { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #courses li { display: grid; }
+#courses .head { grid-column: 1 / -1; margin-top: 12px; font: 400 24px/1.1 var(--display); text-shadow: 0 2px 0 var(--bg), 0 0 12px var(--bg); }
 #courses button {
   display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
   text-align: left; padding: 12px 13px; min-height: 80px; border-radius: 6px; border: 0;

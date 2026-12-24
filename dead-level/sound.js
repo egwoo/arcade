@@ -1,6 +1,6 @@
 // Every sound is made here with Web Audio; the rolling noise follows the marble's speed.
 const Sound = (() => {
-  let ctx = null, master, roll, rollFilter, noiseBuf, on = true;
+  let ctx = null, master, rock, roll, rollFilter, noiseBuf, on = true;
   function start() {
     try {
       if (!ctx) {
@@ -12,7 +12,9 @@ const Sound = (() => {
         const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
         rollFilter = ctx.createBiquadFilter(); rollFilter.type = 'bandpass'; rollFilter.Q.value = 1.2;
         roll = ctx.createGain(); roll.gain.value = 0;
-        src.connect(rollFilter).connect(roll).connect(master); src.start();
+        src.connect(rollFilter).connect(roll).connect(master);
+        const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 130;
+        rock = ctx.createGain(); rock.gain.value = 0; src.connect(low).connect(rock).connect(master); src.start();
       }
       if (ctx.state !== 'running') ctx.resume().catch(() => {});
     } catch (e) { ctx = null; }
@@ -41,6 +43,16 @@ const Sound = (() => {
       roll.gain.setTargetAtTime(Math.min(0.2, speed * 0.02) * (surf === 'ice' ? 0.4 : surf === 'grit' ? 1.6 : 1), t, 0.04);
       rollFilter.frequency.setTargetAtTime((surf === 'ice' ? 900 : 180) + speed * 70, t, 0.05);
     },
+    rumble(v) { if (ctx) rock.gain.setTargetAtTime(v * v * 1.6, ctx.currentTime, 0.08); },
+    load() { thud(0.3, 700, 0.12); tone(240, 0.12, { type: 'square', to: 180, vol: 0.06 }); },
+    cannon() { thud(0.9, 420, 0.5); tone(140, 0.4, { type: 'sine', to: 38, vol: 0.4 }); },
+    whoosh() { tone(300, 0.7, { type: 'sine', to: 1200, vol: 0.12 }); },
+    pop() { tone(900, 0.1, { type: 'sine', to: 300, vol: 0.25 }); },
+    change(kind) { if (kind === 'paper') { thud(0.2, 5000, 0.25); tone(880, 0.25, { type: 'sine', to: 1320, vol: 0.12 }); } else { tone(420, 0.5, { type: 'square', to: 400, vol: 0.06 }); tone(1130, 0.6, { to: 1100, vol: 0.12 }); } },
+    swap(on) { tone(on ? 440 : 660, 0.09, { type: 'square', vol: 0.07 }); tone(on ? 660 : 440, 0.14, { type: 'square', vol: 0.07, at: 0.08 }); },
+    smash() { thud(0.5, 1800, 0.2); tone(210, 0.09, { type: 'square', to: 90, vol: 0.12 }); },
+    drum(high) { tone(high ? 95 : 150, high ? 0.6 : 0.3, { type: 'sine', to: high ? 48 : 85, vol: 0.45 }); thud(0.18, 900, 0.05); },
+    squash() { thud(0.9, 300, 0.4); tone(200, 0.35, { type: 'sine', to: 45, vol: 0.4 }); },
     wall(v) { thud(loud(v), 900); tone(190, 0.07, { to: 120, vol: loud(v) * 0.7 }); },
     land(v) { thud(loud(v) * 1.2, 500, 0.14); },
     clack(v) { tone(1900, 0.05, { type: 'square', to: 1500, vol: loud(v) * 0.4 }); thud(loud(v), 3000, 0.04); },

@@ -3,7 +3,7 @@
 A marble game for phones. Hold the phone flat like a tray and tip it to roll the marble. The courses are bigger than the screen.
 
 - `index.html`, `style.css`: the page and its screens
-- `world.js`: the eight courses and the physics, with no rendering. Courses are built from floors, ramps, curved land, bridges, lifts, sliders, launchers, sweeping arms, bumpers and crumbling tiles
+- `world.js`: the fourteen courses and the physics, with no rendering. The first eight are about rolling: ramps, curved land, bridges, lifts, launchers, sweeping arms, bumpers. The last six are each built around one contraption: cannons, catapults, pipes and switches, a marble that turns to iron or paper, drums, and a boulder
 - `input.js`: tilt sensor, dragging and arrow keys, all turned into one tilt vector
 - `scene.js`, `sound.js`, `game.js`: drawing, sound, and the round itself
 - `three.min.js`: three.js 0.180, MIT licensed (`three-LICENSE.txt`)

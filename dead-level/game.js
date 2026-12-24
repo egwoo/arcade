@@ -31,16 +31,17 @@
   }
 
   function home() {
-    mode = 'home'; Sound.rolling(0); wake && wake.release().catch(() => {}); wake = null;
+    mode = 'home'; Sound.rolling(0); Sound.rumble(0); wake && wake.release().catch(() => {}); wake = null;
     load(saved.get('last', 0) % World.COURSES.length);
     Scene3.snap(w.c.start.x, w.c.start.y, w.ball.z - 1);
-    $('courses').replaceChildren(...World.COURSES.map((c, i) => {
+    $('courses').replaceChildren(...World.COURSES.flatMap((c, i) => {
+      const head = i === 8 && Object.assign(document.createElement('li'), { className: 'head', textContent: 'Contraptions' });
       const li = document.createElement('li'), b = document.createElement('button'), t = THEMES[c.theme], r = best[c.name];
       b.type = 'button';
       b.style.cssText = `--c-floor:${t.high};--c-side:${t.side};--c-ink:${t.ink}`;
       b.innerHTML = `<b>${c.name}</b><span class="foot"><span aria-label="${r ? r.stars.filter(Boolean).length : 0} of 3 stars">${starsHtml(r && r.stars)}</span><span class="best">${r ? time(r.time) : ''}</span></span>`;
       b.onclick = () => begin(i);
-      li.append(b); return li;
+      li.append(b); return head ? [head, li] : [li];
     }));
     show('home');
   }
@@ -72,17 +73,17 @@
       : 'Finding the tilt sensor';
   }
 
-  function play() { mode = 'play'; show('play'); Sound.level(); if (!resuming) note('Go'); }
+  function play() { mode = 'play'; show('play'); Sound.level(); if (!resuming) note(w.rock ? 'Outrun the boulder' : 'Go', w.rock ? 2.4 : 1); }
 
   function pause() {
     if (mode !== 'play') return;
-    mode = 'pause'; Sound.rolling(0);
+    mode = 'pause'; Sound.rolling(0); Sound.rumble(0);
     $('menuTitle').textContent = 'Paused'; $('result').hidden = true; $('options').hidden = false;
     $('menuMain').textContent = 'Resume'; $('again').textContent = 'Restart course'; $('again').hidden = false; show('menu');
   }
 
   function finish() {
-    mode = 'end'; Sound.rolling(0); Sound.goal(); buzz([30, 50, 30, 50, 90]);
+    mode = 'end'; Sound.rolling(0); Sound.rumble(0); Sound.goal(); buzz([30, 50, 30, 50, 90]);
     Scene3.burst(w.ball.x, w.ball.z + 0.5, w.ball.y, '#ffd23e', 40, 6);
     const c = w.c, old = best[c.name], stars = [true, w.time <= c.par, w.got.every(Boolean)];
     const record = !old || w.time < old.time;
@@ -104,7 +105,11 @@
     }, 1300);
   }
 
-  function note(text) { $('note').textContent = text; $('note').classList.add('on'); noteTimer = 1; }
+  function note(text, secs = 1) { $('note').textContent = text; $('note').classList.add('on'); noteTimer = secs; }
+  const HINT = {
+    cannon: () => (Tilt.live() && !Tilt.touch() ? 'Tilt to aim, tap to fire' : 'Tilt to aim'), catapult: () => 'Tip back, then flick',
+    iron: () => 'Iron: smashes crates', paper: () => 'Paper: rides the wind',
+  };
   function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* not offered */ } }
 
   function events() {
@@ -123,6 +128,17 @@
       else if (e.type === 'check') { Sound.check(); note('Checkpoint'); Scene3.burst(b.x, b.z + 0.2, b.y, '#fff', 18, 3); }
       else if (e.type === 'fall') { Sound.fall(); buzz(120); }
       else if (e.type === 'respawn') Sound.respawn();
+      else if (e.type === 'load') {
+        buzz(20); if (e.kind === 'tube') Sound.whoosh(); else Sound.load();
+        if (HINT[e.kind] && e.first) note(HINT[e.kind](), 2.4);
+        if (e.kind === 'tube' && b.held && b.held.m.next) note('Lean to pick a pipe', 2);
+      } else if (e.type === 'fire') { e.kind === 'cannon' ? Sound.cannon() : Sound.launch(); Scene3.shake(0.35); buzz(70); Scene3.burst(b.x, b.z + 0.5, b.y, '#ffe9b8', 26, 6); }
+      else if (e.type === 'pop') { Sound.pop(); buzz(15); }
+      else if (e.type === 'change') { Sound.change(e.kind); note(HINT[e.kind](), 1.8); buzz(30); Scene3.burst(b.x, b.z + 0.3, b.y, e.kind === 'paper' ? '#ffffff' : '#7c8590', 22, 4); }
+      else if (e.type === 'switch') { Sound.swap(w.phase); buzz(25); Scene3.burst(b.x, b.z + 0.1, b.y, w.phase ? '#2f86ff' : '#ff8a24', 16, 4); }
+      else if (e.type === 'smash') { const m = w.c.crates[e.n]; Sound.smash(); Scene3.shake(0.15); buzz(30); Scene3.burst(m.x + 0.5, m.z + 0.5, m.y + 0.5, '#b9793f', 18, 5); }
+      else if (e.type === 'drum') { Sound.drum(e.high); buzz(e.high ? 45 : 18); }
+      else if (e.type === 'squash') { Sound.squash(); Scene3.shake(0.5); buzz(200); }
       else if (e.type === 'goal') finish();
     }
   }
@@ -163,7 +179,12 @@
       acc += dt;
       while (acc >= World.DT && mode === 'play') { acc -= World.DT; World.step(w, t.x, t.y); if (w.events.length) events(); }
       const b = w.ball, tile = World.tileAt(w.c, b.x, b.y);
-      Sound.rolling(mode === 'play' && b.on ? Math.hypot(b.vx, b.vy) : 0, tile && tile.surf);
+      Sound.rolling(mode === 'play' && (b.on || (b.held && b.held.kind === 'tube')) ? Math.hypot(b.vx, b.vy) : 0, tile && tile.surf);
+      if (w.rock) {   // the boulder is heard and felt before it is seen
+        const far = Math.hypot(b.x - w.rock.x, b.y - w.rock.y), moving = w.rock.v > 0.5 && w.rock.s < w.c.boulder.len;
+        Sound.rumble(mode === 'play' && moving ? Math.max(0, 1 - far / 16) : 0);
+        if (moving && far < 7) Scene3.shake(0.12 * (1 - far / 7));
+      }
       $('clock').textContent = time(w.time); vial($('vial'), t, 0);
     }
     if (noteTimer > 0 && (noteTimer -= dt) <= 0) $('note').classList.remove('on');
@@ -191,6 +212,9 @@
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape' || e.code === 'KeyP') { if (mode === 'play') pause(); else if (mode === 'pause') $('menuMain').click(); }
   });
+  // A tap, or the space bar, fires a loaded cannon early. When steering by dragging, the fuse does it.
+  $('view').addEventListener('pointerdown', () => { if (mode === 'play' && Tilt.live() && !Tilt.touch()) w.tap = true; });
+  addEventListener('keydown', (e) => { if (e.code === 'Space' && mode === 'play') { w.tap = true; e.preventDefault(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   addEventListener('contextmenu', (e) => e.preventDefault());
 
