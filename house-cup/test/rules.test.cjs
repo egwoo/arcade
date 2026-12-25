@@ -9,7 +9,7 @@ for (const d in Q) {
     assert(!seen.has(q[1]), q[1]); seen.add(q[1]);
   }
   for (const r of Q[d].rooms) for (const v of [10, 20, 30, 40, 50]) assert(r.q.filter(q => q[0] === v).length >= 2, r.id + v);
-  Q[d].finals.forEach(f => assert.equal(f.length, 3));
+  assert(Q[d].finals.length >= 6); Q[d].finals.forEach(f => { assert(f.length === 3 || f.length === 4); assert(f[1].split(' ').length <= 3 && !/[,;/]/.test(f[1]), 'one short answer: ' + f[1]); });
 }
 for (let n = 0; n < 2000; n++) { // whole games, played at random
   const players = Array.from({ length: 1 + Math.floor(rnd() * 8) }, (_, i) => ({ n: 'P' + i, h: null })), want = 2 + Math.floor(rnd() * 3);

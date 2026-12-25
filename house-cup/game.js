@@ -99,11 +99,11 @@ const SCREENS = {
   },
 
   goblet: () => {
-    const g = S.game, f = g.final, [q, a, cite] = Q[g.deck].finals[f.i];
+    const g = S.game, f = g.final, [q, a, cite, note] = Q[g.deck].finals[f.i] || Q[g.deck].finals[0];
     let body = '';
     if (f.phase === 'stake') body = `<h1>The Goblet of Fire</h1><p>One last question, and every house answers it. Write nothing yet: first decide how many of your points to risk.</p><div class="stakes">${g.houses.map(h => `<div>${A.crest(h)}<span>${H[h].name}<small>has ${g.scores[h]}, may risk up to ${R.maxStake(g, h)}</small></span><span class="step">${btn('stake', '−', '', `data-h="${h}" data-d="-10" aria-label="${H[h].name} risks less"`)}<b>${f.stake[h]}</b>${btn('stake', '+', '', `data-h="${h}" data-d="10" aria-label="${H[h].name} risks more"`)}${btn('stake', 'All', '', `data-h="${h}" data-d="all" aria-label="${H[h].name} risks everything"`)}</span></div>`).join('')}</div>${btn('drop-names', 'Drop the names in the Goblet', 'wax big')}`;
-    if (f.phase === 'read') body = `<h1 class="q">${words(q)}</h1><p>Each house writes its answer down. No conferring with portraits. It has to be completely right to count.</p>${S.setup.secs ? '<div class="candle" role="timer" aria-label="Time left"><i><u></u></i><span id="left"></span></div>' : ''}${btn('final-answer', 'Reveal the answer', 'wax big')}`;
-    if (f.phase === 'mark') body = `<h1 class="q small">${esc(q)}</h1><div class="ans">${reveal(esc(a).split(' / ').join('<br>'))}<p class="cite">${esc(cite)}</p></div><div class="stakes">${g.houses.map(h => `<div>${A.crest(h)}<span>${H[h].name}<small>risked ${f.stake[h]}</small></span><span class="step mark">${btn('mark', 'Right', f.ok[h] === true ? 'on' : '', `data-h="${h}" data-ok="1" aria-pressed="${f.ok[h] === true}"`)}${btn('mark', 'Wrong', f.ok[h] === false ? 'on' : '', `data-h="${h}" data-ok="" aria-pressed="${f.ok[h] === false}"`)}</span></div>`).join('')}</div>${btn('award-cup', 'Award the House Cup', 'wax big', g.houses.every(h => h in f.ok) ? '' : 'disabled')}`;
+    if (f.phase === 'read') body = `<h1 class="q">${words(q)}</h1><p>It’s one short answer. Each house writes it down, then you all show at once. Spelling doesn’t count.</p>${S.setup.secs ? '<div class="candle" role="timer" aria-label="Time left"><i><u></u></i><span id="left"></span></div>' : ''}${btn('final-answer', 'Reveal the answer', 'wax big')}`;
+    if (f.phase === 'mark') body = `<h1 class="q small">${esc(q)}</h1><div class="ans">${reveal(esc(a))}${note ? `<p class="note">${esc(note)}</p>` : ''}<p class="cite">${esc(cite)}</p></div><div class="stakes">${g.houses.map(h => `<div>${A.crest(h)}<span>${H[h].name}<small>risked ${f.stake[h]}</small></span><span class="step mark">${btn('mark', 'Right', f.ok[h] === true ? 'on' : '', `data-h="${h}" data-ok="1" aria-pressed="${f.ok[h] === true}"`)}${btn('mark', 'Wrong', f.ok[h] === false ? 'on' : '', `data-h="${h}" data-ok="" aria-pressed="${f.ok[h] === false}"`)}</span></div>`).join('')}</div>${btn('award-cup', 'Award the House Cup', 'wax big', g.houses.every(h => h in f.ok) ? '' : 'disabled')}`;
     return `<main class="hall fireside">${tools(f.phase === 'stake' ? btn('map', 'Back to the map') : '')}<div class="pair"><div class="gob">${A.goblet}</div><article class="parch letter">${body}</article></div></main>${bar()}`;
   },
 
@@ -230,11 +230,11 @@ const ACT = {
   },
   next() { const { h, p } = S.game.cur.got; R.next(S.game); go('map'); if (h) ceremony(h, p); },
   undo() { S.game = JSON.parse(S.back.pop()); SFX.snitch(); draw(); shout('<b>Time turned back</b><span>The last question never happened.</span>'); },
-  goblet() { const g = S.game, n = Q[g.deck].finals.length, seen = S.used.filter(k => k.startsWith('final:' + g.deck)).map(k => +k.split(':')[2]), left = [...Array(n).keys()].filter(i => !seen.includes(i)); if (!left.length) S.used = S.used.filter(k => !k.startsWith('final:' + g.deck)); g.final = { i: R.pick(left.length ? left : [...Array(n).keys()], rnd), phase: 'stake', stake: Object.fromEntries(g.houses.map(h => [h, 0])), ok: {} }; SFX.out(); go('goblet'); },
+  goblet() { const g = S.game, n = Q[g.deck].finals.length, seen = S.used.filter(k => k.startsWith('last:' + g.deck)).map(k => +k.split(':')[2]), left = [...Array(n).keys()].filter(i => !seen.includes(i)); if (!left.length) S.used = S.used.filter(k => !k.startsWith('last:' + g.deck)); g.final = { i: R.pick(left.length ? left : [...Array(n).keys()], rnd), phase: 'stake', stake: Object.fromEntries(g.houses.map(h => [h, 0])), ok: {} }; SFX.out(); go('goblet'); },
   stake(b) { const g = S.game, h = b.dataset.h, m = R.maxStake(g, h), d = b.dataset.d; g.final.stake[h] = d === 'all' ? m : Math.max(0, Math.min(m, g.final.stake[h] + +d)); SFX.tap(); draw(); $(`[data-act=stake][data-h=${h}][data-d="${d}"]`).focus({ preventScroll: true }); },
   'drop-names': moment(async () => {
     scrollTo(0, 0); $('.gob').insertAdjacentHTML('beforeend', S.game.houses.map((h, i) => `<i class="slip" style="--i:${i};--c:${H[h].a}"></i>`).join('')); $('.fireside').classList.add('flare'); SFX.fire(); await wait(1900);
-    S.game.final.phase = 'read'; S.used.push(`final:${S.game.deck}:${S.game.final.i}`); SFX.fan(); draw(true, 'new');
+    S.game.final.phase = 'read'; S.used.push(`last:${S.game.deck}:${S.game.final.i}`); SFX.fan(); draw(true, 'new');
   }),
   'final-answer'() { S.game.final.phase = 'mark'; SFX.reveal(); draw(false, 'answer'); },
   mark(b) { const f = S.game.final, h = b.dataset.h; f.ok[h] = !!b.dataset.ok; SFX.tap(); draw(); $(`[data-act=mark][data-h=${h}][data-ok="${b.dataset.ok}"]`).focus({ preventScroll: true }); },

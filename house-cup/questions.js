@@ -1,5 +1,6 @@
 /* Every question comes from the seven novels, never the films.
    Row: [points, question, answer, [three wrong answers], where to find it, optional extra line]
+   Finals: [question, answer, where to find it, optional extra line]. One short answer each, so nobody has to judge a near miss.
    US chapter titles and spellings are used; US and UK editions number their chapters alike. */
 (function (root) {
 const BOOK_ONE = {
@@ -107,10 +108,12 @@ const BOOK_ONE = {
     [50, 'Which bottle in Snape’s puzzle takes you back through the purple fire?', 'The rounded one at the right end', ['The smallest', 'The largest', 'The one at the left end'], 'Book 1, ch. 16'],
   ]}],
   finals: [
-    ['In order, name the seven protections guarding the Stone, from the trapdoor down.', 'Fluffy, Devil’s Snare, the winged keys, the chess set, the troll, the potions, the Mirror of Erised', 'Book 1, ch. 16–17'],
-    ['Write out the address on Harry’s first Hogwarts letter, line by line.', 'Mr. H. Potter / The Cupboard under the Stairs / 4 Privet Drive / Little Whinging / Surrey', 'Book 1, ch. 3'],
-    ['Name the first two passwords to Gryffindor Tower in Harry’s first year.', 'Caput Draconis, then Pig Snout', 'Book 1, ch. 7 and 9'],
-    ['Of the seven bottles in Snape’s puzzle, how many hold poison, and what do the harmless two hold?', 'Three hold poison. The harmless two hold nettle wine', 'Book 1, ch. 16'],
+    ['What is the first password to Gryffindor Tower?', 'Caput Draconis', 'Book 1, ch. 7'],
+    ['How many points in all does Professor McGonagall take from Gryffindor on the night Norbert leaves?', '150', 'Book 1, ch. 15', 'Fifty each from Harry, Hermione, and Neville.'],
+    ['How many of the seven bottles in Snape’s puzzle hold poison?', 'Three', 'Book 1, ch. 16', 'Two more hold nettle wine. The last two lead forward and back.'],
+    ['Which goblin takes Harry and Hagrid down to the vaults?', 'Griphook', 'Book 1, ch. 5'],
+    ['In which pub does Hagrid win the dragon’s egg?', 'The Hog’s Head', 'Book 1, ch. 16'],
+    ['On what day and month was Gringotts broken into?', 'July 31', 'Book 1, ch. 8', 'Harry’s birthday.'],
   ]
 };
 
@@ -213,10 +216,12 @@ const ALL_SEVEN = {
     [50, 'What is the final score when Gryffindor wins the Quidditch Cup in Harry’s third year?', '230 to 20', ['200 to 30', '220 to 60', '170 to 20'], 'Book 3, ch. 15'],
   ]}],
   finals: [
-    ['Name all four breeds of dragon in the first task.', 'Hungarian Horntail, Swedish Short-Snout, Chinese Fireball, Common Welsh Green', 'Book 4, ch. 19–20'],
-    ['Six people drink Polyjuice Potion to become the other Harrys at Privet Drive. Name them all.', 'Ron, Hermione, Fred, George, Fleur, and Mundungus Fletcher', 'Book 7, ch. 4'],
-    ['Match each Peverell brother to his Hallow.', 'Antioch: the Elder Wand. Cadmus: the Resurrection Stone. Ignotus: the Cloak of Invisibility', 'Book 7, ch. 21–22'],
-    ['Name all seven Horcruxes, counting the one Voldemort never meant to make.', 'The diary, the ring, the locket, the cup, the diadem, Nagini, and Harry', 'Book 7, ch. 33'],
+    ['What was the first name of Dumbledore’s mother?', 'Kendra', 'Book 7, ch. 2'],
+    ['Which animal is Aberforth Dumbledore’s Patronus?', 'A goat', 'Book 7, ch. 28'],
+    ['Who was the Hogwarts caretaker when Mr. and Mrs. Weasley were students?', 'Apollyon Pringle', 'Book 4, ch. 31', '“Pringle” is enough.'],
+    ['What is the name of Percy Weasley’s owl?', 'Hermes', 'Book 2, ch. 3'],
+    ['Which year of death is carved on James and Lily’s headstone?', '1981', 'Book 7, ch. 16'],
+    ['From which wandmaker did Grindelwald steal the Elder Wand?', 'Gregorovitch', 'Book 7, ch. 14'],
   ]
 };
 const QUESTIONS = { one: BOOK_ONE, all: ALL_SEVEN };
