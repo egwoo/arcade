@@ -44,7 +44,7 @@ function hourglass(k, frac) {
   <pattern id="gem-${k}" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="${h.a}"/><path d="M3.5 0L7 3.5L3.5 7L0 3.5Z" fill="${h.gem}"/><path d="M3.5 0L5 2.6L3.5 3.4L2 2.6Z" fill="#fff" opacity=".65"/></pattern>
   <clipPath id="gl"><path d="M12 14H52V34Q52 50 35 58V62Q52 70 52 86V106H12V86Q12 70 29 62V58Q12 50 12 34Z"/></clipPath></defs>
   <path d="M12 14H52V34Q52 50 35 58V62Q52 70 52 86V106H12V86Q12 70 29 62V58Q12 50 12 34Z" fill="#cfe3ea" opacity=".22"/>
-  <g clip-path="url(#gl)"><rect x="8" y="${58 - top}" width="48" height="${top}" fill="url(#gem-${k})"/><rect x="8" y="${106 - low}" width="48" height="${low}" fill="url(#gem-${k})"/></g>
+  <g clip-path="url(#gl)"><rect class="gt" x="8" y="${58 - top}" width="48" height="${top}" fill="url(#gem-${k})"/><rect class="gb" x="8" y="${106 - low}" width="48" height="${low}" fill="url(#gem-${k})"/></g>
   <path d="M17 18V34Q17 44 24 50M17 102V88Q17 78 24 72" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/>
   <rect x="5" y="6" width="54" height="9" rx="3" fill="#c79a45"/><rect x="5" y="105" width="54" height="9" rx="3" fill="#a97a2c"/><rect x="5" y="6" width="54" height="3" rx="1.5" fill="#f1d387"/>
   <path d="M8 15V105M56 15V105" stroke="#a97a2c" stroke-width="3"/></svg>`;
@@ -66,6 +66,12 @@ const snitch = `<svg viewBox="-80 -50 160 100" aria-hidden="true"><defs><radialG
   <g class="wl">${wing}</g><g transform="scale(-1 1)"><g class="wr">${wing}</g></g>
   <circle r="19" fill="url(#sg)"/><path d="M-18-4Q0 6 18-4M-6-18Q-12 0-6 18M6-18Q12 0 6 18" stroke="#80540e" stroke-width="1.6" fill="none"/></svg>`;
 
+const owl = `<svg class="bird" viewBox="-110 -80 220 170" aria-hidden="true"><g class="ow"><path d="M-14-4Q-50-62-104-54Q-96-42-100-34Q-90-24-90-14Q-78-8-74 2Q-44 14-14 14Z" fill="#f7f3e8"/><path d="M-22-2Q-56-40-92-42M-22 4Q-56-20-86-22M-22 10Q-50-2-74-4" stroke="#c9bfa6" stroke-width="3" fill="none"/></g>
+  <g transform="scale(-1 1)"><g class="ow"><path d="M-14-4Q-50-62-104-54Q-96-42-100-34Q-90-24-90-14Q-78-8-74 2Q-44 14-14 14Z" fill="#e6dfcd"/><path d="M-22-2Q-56-40-92-42M-22 4Q-56-20-86-22" stroke="#b9ae94" stroke-width="3" fill="none"/></g></g>
+  <g transform="rotate(-6 0 62)"><rect x="-30" y="46" width="60" height="38" rx="2" fill="#ecd9ab"/><path d="M-30 46L0 68L30 46" fill="none" stroke="#a5824d" stroke-width="2.5"/><circle cy="67" r="8" fill="#8e1b1e"/></g>
+  <path d="M-10 42v8M10 42v8" stroke="#d99a2b" stroke-width="5" stroke-linecap="round"/><ellipse cy="14" rx="25" ry="32" fill="#fffdf5"/><path d="M-12 12l4 4 4-4M4 12l4 4 4-4M-6 24l4 4 4-4M-14 30l4 4M8 30l4 4" stroke="#b9ae94" stroke-width="2.4" fill="none"/>
+  <ellipse cy="-24" rx="27" ry="23" fill="#fffdf5"/><circle cx="-10" cy="-25" r="8" fill="#f2b62f"/><circle cx="10" cy="-25" r="8" fill="#f2b62f"/><circle cx="-9" cy="-25" r="4" fill="#1b130b"/><circle cx="9" cy="-25" r="4" fill="#1b130b"/><path d="M-4-18h8l-4 9z" fill="#4a3a28"/></svg>`;
+const wand = `<svg viewBox="0 0 150 60" aria-hidden="true"><path d="M8 8L96 40L92 48L6 13Z" fill="#8a5a34"/><path d="M90 36L140 54L136 60L86 48Z" fill="#4a2c16"/><path d="M92 34l8 3-6 14-8-3zM112 42l5 2-5 13-5-2z" fill="#c99a5b"/></svg>`;
 const goblet = `<svg class="goblet" viewBox="0 0 300 420" aria-hidden="true"><defs><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#8a5f36"/><stop offset=".4" stop-color="#6a4424"/><stop offset="1" stop-color="#38210f"/></linearGradient><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eaffff"/><stop offset=".4" stop-color="#59c4f5"/><stop offset="1" stop-color="#2a57d0"/></linearGradient></defs>
   <g class="fire"><path d="M70 196Q40 130 88 84Q86 118 108 124Q96 60 150 6Q150 62 184 90Q196 74 192 52Q246 112 232 196Z" fill="url(#fl)"/><path d="M104 196Q88 150 122 122Q126 146 140 148Q138 104 162 82Q168 122 190 142Q208 166 196 196Z" fill="#dffaff" opacity=".75"/></g>
   <path d="M54 188H246Q246 288 168 306V350Q206 360 222 392H78Q94 360 132 350V306Q54 288 54 188Z" fill="url(#wd)"/>
@@ -129,7 +135,7 @@ function hall() {
   <path d="M0 640H1600V1000H0Z" fill="url(#flr)"/><path d="M590 600H1010V644H590Z" fill="#6b4526"/><path d="M580 594H1020V606H580Z" fill="#8a5f36"/>
   ${table(-230, 60, 596, 640, '#a3161f')}${table(330, 600, 706, 750, '#efb71f')}${table(1000, 1270, 850, 894, '#1f3f8f')}${table(1540, 1830, 960, 1004, '#1a6b42')}</svg>`;
 }
-const feet = `<svg viewBox="0 0 26 26" aria-hidden="true"><g fill="currentColor"><path d="M2 6q0-4 6-4t7 4-6 4T2 6zM16 6q0-3 3-3t3 3-3 3-3-3z"/><path d="M6 19q0-4 6-4t7 4-6 4-7-4zM20 19q0-3 3-3t3 3-3 3-3-3z"/></g></svg>`;
-const ART = { HOUSES, crest, hourglass, hat, snitch, goblet, cup, scene, hall, feet, star };
+const feet = `<svg viewBox="0 0 40 26" aria-hidden="true"><g fill="currentColor"><path d="M1 6q0-3 3-3t3 3-3 3-3-3zM8.500 6q0-4 7-4 5 0 5 4t-5 4q-7 0-7-4z"/><path d="M20 20q0-3 3-3t3 3-3 3-3-3zM27.500 20q0-4 7-4 5 0 5 4t-5 4q-7 0-7-4z"/></g></svg>`; // heel behind, sole in front, walking right
+const ART = { HOUSES, crest, hourglass, hat, snitch, owl, wand, goblet, cup, scene, hall, feet, star };
 if (typeof module !== 'undefined') module.exports = ART; else root.ART = ART;
 })(this);
