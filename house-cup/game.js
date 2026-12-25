@@ -4,11 +4,14 @@ const $ = (s, el = document) => el.querySelector(s), app = $('#app'), over = $('
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'house-cup-1';
-const base = () => ({ screen: 'gate', setup: { players: [], deck: 'one', rooms: 6, secs: 60, want: 2 }, game: null, used: [], sound: true, back: [] });
+const base = () => ({ screen: 'gate', setup: { players: [], deck: 'one', rooms: 6, secs: 60, want: 2 }, game: null, used: [], sound: true, music: true, song: '', back: [] });
 let S = base();
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-SFX.set(S.sound);
+SFX.set(S.sound); SFX.setMusic(S.music);
+/* A family's own recording stays on their device, in this browser. It is never uploaded. */
+const shelf = (mode, f) => new Promise((ok, no) => { const o = indexedDB.open('house-cup', 1); o.onupgradeneeded = () => o.result.createObjectStore('music'); o.onerror = () => no(o.error); o.onsuccess = () => { const q = f(o.result.transaction('music', mode).objectStore('music')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }; });
+if (S.song) shelf('readonly', s => s.get('song')).then(b => b ? SFX.own(b) : (S.song = '')).catch(() => { S.song = ''; });
 
 /* Landscape is the TV layout: one fixed stage, 620 units tall, scaled to fill any screen without scrolling. */
 let W = 1100, HT = 620, tv = false, lastW = 0;
@@ -30,7 +33,7 @@ const btn = (act, label, cls = '', more = '') => `<button type="button" class="$
 const names = h => S.setup.players.filter(p => p.h === h).map(p => p.n);
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const answerer = h => { const n = names(h); return n.length ? n[S.game.asked[h] % n.length] : H[h].name; };
-const tools = extra => `<nav class="tools">${extra || ''}${full() ? btn('full', document.fullscreenElement ? 'Exit full screen' : 'Full screen') : ''}${btn('rules', 'Rules')}${btn('sound', S.sound ? 'Sound on' : 'Sound off', '', `aria-pressed="${S.sound}"`)}</nav>`;
+const tools = extra => `<nav class="tools">${extra || ''}${full() ? btn('full', document.fullscreenElement ? 'Exit full screen' : 'Full screen') : ''}${btn('rules', 'Rules')}${btn('sound', 'Sound')}</nav>`;
 const words = t => t.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
 const sparks = n => `<span class="sparks" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--a:${(360 / n * i + rnd() * 14).toFixed(0)}deg;--r:${(60 + rnd() * 90).toFixed(0)}px;--t:${(rnd() * .15).toFixed(2)}s"></i>`).join('')}</span>`;
 const reveal = html => `<p class="a"><span class="txt">${html}</span><i class="wand" aria-hidden="true">${A.wand}<u></u></i><em class="spell" aria-hidden="true">Revelio!</em>${sparks(18)}</p>`;
@@ -201,7 +204,12 @@ const ACT = {
   resume() { SFX.music(true); const g = S.game; go(g.cur ? 'question' : g.final ? (g.final.phase === 'over' ? 'feast' : 'goblet') : 'map', true); },
   gate() { SFX.music(false); go('gate'); },
   map() { S.game.final = null; go('map'); },
-  sound(b) { S.sound = !S.sound; SFX.set(S.sound); if (S.sound) SFX.music(true); b.textContent = S.sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', S.sound); save(); },
+  sound() {
+    const row = (k, t) => btn('toggle', `${t}: ${S[k] ? 'on' : 'off'}`, 'line', `data-k="${k}" aria-pressed="${S[k]}"`);
+    dialog(`<h2>Sound</h2><div class="acts">${row('sound', 'All sound')}${row('music', 'Music')}</div><h2 class="gap">Music</h2><p>${S.song ? `Playing your file, ${esc(S.song)}.` : 'Playing the game’s own waltz, “The Moving Staircase”.'} Have the film soundtrack as an audio file? Choose it here and it will loop during the game. It stays on this device.</p><div class="acts"><label class="line file">Choose an audio file<input type="file" id="song" accept="audio/*,.mp3,.m4a,.wav,.ogg"></label>${S.song ? btn('waltz', 'Go back to the waltz', 'line') : ''}</div><p id="oops" role="status"></p>${btn('shut', 'Done', 'wax')}`);
+  },
+  toggle(b) { const k = b.dataset.k; S[k] = !S[k]; if (k === 'sound') SFX.set(S.sound); else SFX.setMusic(S.music); save(); ACT.sound(); $(`[data-act=toggle][data-k=${k}]`, dlg).focus(); },
+  waltz() { S.song = ''; SFX.own(null); shelf('readwrite', s => s.delete('song')).catch(() => {}); save(); ACT.sound(); },
   house(b) { S.setup.players[b.dataset.i].h = b.dataset.h; SFX.tap(); draw(); },
   drop(b) { S.setup.players.splice(b.dataset.i, 1); draw(); },
   sort: hatSort,
@@ -254,7 +262,15 @@ const ACT = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b); else if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { if (S.game && S.screen !== 'gate') { const el = $('.bar'); if (el) el.outerHTML = bar(); save(); } });
 document.addEventListener('submit', e => { if (e.target.id !== 'add') return; e.preventDefault(); const v = $('#nm').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); v.forEach(n => S.setup.players.length < 16 && S.setup.players.push({ n: n.slice(0, 18), h: null })); SFX.tap(); draw(); $('#nm').focus(); });
-document.addEventListener('change', e => { const t = e.target; if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' ? t.value : +t.value; save(); });
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'song' || !e.target.files[0]) return; const file = e.target.files[0], test = new Audio(URL.createObjectURL(file));
+  const ok = await new Promise(r => { test.oncanplay = () => r(true); test.onerror = () => r(false); setTimeout(() => r(false), 6000); });
+  if (!ok) { $('#oops').textContent = 'This browser can’t play that file. Try an MP3.'; return; }
+  S.song = file.name.replace(/\.[^.]+$/, ''); S.music = S.sound = true; SFX.set(true); SFX.setMusic(true); SFX.own(file); SFX.music(true); save();
+  let kept = true; try { await shelf('readwrite', s => s.put(file, 'song')); } catch (x) { kept = false; }
+  ACT.sound(); if (!kept) $('#oops').textContent = 'It will play now, but you’ll need to choose it again next time.';
+});
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'song') return; if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' ? t.value : +t.value; save(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); });
 document.addEventListener('click', () => { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }, { once: true });
 addEventListener('resize', layout); document.addEventListener('focusout', () => setTimeout(layout, 300));
