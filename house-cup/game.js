@@ -111,7 +111,7 @@ const SCREENS = {
     const g = S.game, order = g.houses.slice().sort((a, b) => g.scores[b] - g.scores[a]), top = g.scores[order[0]], win = order.filter(h => g.scores[h] === top), w = win[0];
     return `<main class="hall feast${win.length > 1 ? ' tie' : ''}" style="--a:${H[w].a};--b:${H[w].b}">${candles()}<div class="flags" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i>${A.crest(win[i % win.length])}</i>`).join('')}</div>
       <div class="glow">${A.cup}</div><h1>${win.length > 1 ? list(win.map(h => H[h].name)) + ' share the House Cup' : H[w].name + ' wins the House Cup'}</h1>
-      <p class="heroes">${esc(list(win.flatMap(names)))}${win.flatMap(names).length ? ', take a bow.' : ''} The feast may begin.</p>
+      <p class="heroes">${win.flatMap(names).length > 6 ? 'Take a bow, all of you.' : esc(list(win.flatMap(names))) + ', take a bow.'} The feast may begin.</p>
       ${glasses(g.scores)}<div class="stars" aria-hidden="true">${Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--d:${(rnd() * 3).toFixed(2)}s;--c:${i % 3 ? H[w].gem : '#f3d27a'}"></i>`).join('')}</div>
       <div class="acts">${btn('again', 'Play another year', 'parchb')}${btn('mischief', 'Mischief managed', 'wax big')}</div></main>`;
   }
