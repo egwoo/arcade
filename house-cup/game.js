@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* The 3D world is an extra. When a browser can't draw it, every call here does nothing and the drawn scenes stay. */
 const w3 = (f, ...a) => window.WORLD && WORLD[f] ? WORLD[f](...a) : undefined, in3d = () => !!window.WORLD;
 /* Clear the page for a moment so everyone watches the Hall. Tap to skip. */
-async function showtime(f, ...a) { if (!in3d()) return; document.body.classList.add('showtime'); over.innerHTML = ''; await Promise.race([w3(f, ...a), wait(9000)]); document.body.classList.remove('showtime'); }
+async function showtime(f, ...a) { if (!in3d()) return; document.body.classList.add('showtime'); over.innerHTML = ''; await Promise.race([w3(f, ...a), wait(12000), new Promise(r => showtime.stop = r)]); showtime.stop = null; document.body.classList.remove('showtime'); }
 const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const KEY = 'house-cup-1';
 const base = () => ({ screen: 'gate', setup: { players: [], deck: 'one', level: 'fifth', rooms: 6, secs: 60, want: 2 }, game: null, used: [], sound: true, music: true, song: '', back: [] });
@@ -152,6 +152,8 @@ function draw(relight, fx = '') {
   if (y || draw.last !== S.screen) scrollTo(0, y);
   if (focus && draw.last === S.screen) { const n = $(`[data-act="${focus}"]:not(:disabled)`); if (n && focus !== 'answer') n.focus({ preventScroll: true }); }
   if (draw.last !== S.screen || fx === 'new') w3('screen', S.screen, S.screen === 'question' ? S.game.board[S.game.cur.r].id : '');
+  if (S.game) w3('scores', S.game.houses, S.game.scores, Math.max(...Object.values(S.game.scores)));
+  if (S.screen === 'map' && !draw.wax) { draw.wax = 1; [10, 20, 30, 40, 50].forEach((v, i) => setTimeout(() => w3('warmup', [String(v)]), 900 + i * 350)); }
   draw.last = S.screen; save(); fit();
   if (relight) light(S.screen === 'goblet' ? Math.max(90, S.setup.secs) : S.setup.secs, fx === 'new' && !calm ? 1.5 : 0); else if (!$('.candle')) clearInterval(tick);
   if (S.screen === 'question' && S.game.cur.phase === 'snitch') chase();
@@ -176,8 +178,23 @@ function ceremony(h, p) {
 /* From the question back to the map, by way of a Patronus or the dark. */
 async function home() {
   const { h, p } = S.game.cur.got; R.next(S.game); save();
-  if (h) { SFX.patronus(h); await showtime('patronus', h); } else { SFX.snuff(); await showtime('nobody'); }
-  go('map'); if (h) { SFX.crowd(2); ceremony(h, p); } else { if (!in3d()) SFX.wrong(); shout('<b>No points this time</b>', 1300); }
+  if (h && in3d()) { SFX.patronus(h); await showtime('patronus', h); await tally(h, p); over.innerHTML = ''; return go('map'); }
+  if (!h) { SFX.snuff(); await showtime('nobody'); }
+  go('map'); if (h) ceremony(h, p); else { if (!in3d()) SFX.wrong(); shout('<b>No points this time</b>', 1300); }
+}
+/* In 3D the stones really pour: the numbers on the page only count what has landed. */
+const labels = v => S.game.houses.map(h => `<div class="tl" data-h="${h}" style="--g:${H[h].gem}"><b>${v[h]}</b><span>${H[h].name}</span></div>`).join('');
+const count1 = (h, n) => { const b = $(`.tl[data-h=${h}] b`); if (!b || b.textContent === String(n)) return; b.textContent = n; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+async function tally(h, p) {
+  const g = S.game, to = { ...g.scores }, from = { ...to, [h]: Math.max(0, to[h] - p) }, best = Math.max(...Object.values(to)), lead = g.houses.filter(x => to[x] === best), was = Math.max(...g.houses.filter(x => x !== h).map(x => from[x]), -1);
+  const line = lead.length > 1 ? list(lead.map(x => H[x].name)) + ' are level' : H[lead[0]].name + (lead[0] === h && from[h] <= was ? ' takes the lead!' : ' leads');
+  const show = showtime('points', h, g.houses, from, to, (k, live) => { count1(h, Math.round(from[h] + (to[h] - from[h]) * k)); if (k === 1) { const t = $('.tally'); if (t) t.classList.add('full'); } });
+  over.innerHTML = `<div class="tally" style="--a:${H[h].a};--g:${H[h].gem}"><h1><b>${p}</b> points to <em>${H[h].name}!</em></h1><p>${line}</p>${labels(from)}</div>`; const l = $(`.tl[data-h=${h}]`); if (l) l.classList.add('win'); await show;
+}
+async function reckoning() {
+  scrollTo(0, 0);
+  const g = S.game, to = Object.fromEntries(g.houses.map(h => [h, Math.max(0, g.scores[h])])), win = winners(g), show = showtime('reckon', g.houses, to, (h, k, live) => { count1(h, Math.round(to[h] * k)); if (k === 1 && win.includes(h)) { const t = $('.tally'); if (t) t.classList.add('full'); } });
+  over.innerHTML = `<div class="tally last" style="--g:${H[win[0]].gem}"><h1>The final count</h1><p>${win.length > 1 ? list(win.map(h => H[h].name)) + ' finish level!' : H[win[0]].name + '!'}</p>${labels(Object.fromEntries(g.houses.map(h => [h, 0])))}</div>`; await show; over.innerHTML = '';
 }
 const winners = g => { const top = Math.max(...g.houses.map(h => g.scores[h])); return g.houses.filter(h => g.scores[h] === top); };
 
@@ -232,9 +249,14 @@ const ACT = {
   sort: hatSort,
   begin() { S.game = R.newGame(Q, S.setup, S.used, rnd); S.back = []; SFX.fan(); go('map', false, 'unfold'); shout(`<b>${H[R.up(S.game)].name} goes first</b><span>Break any seal on the map.</span>`, 2000); },
   open: moment(async b => {
-    clearTimeout(shout.t); snap(); const v = b.textContent, at = in3d() ? [innerWidth / 2, innerHeight / 2] : []; R.open(S.game, +b.dataset.r, +b.dataset.c);
+    clearTimeout(shout.t); snap(); const v = b.textContent; R.open(S.game, +b.dataset.r, +b.dataset.c);
+    if (in3d()) { // the map melts away from the tapped seal, and the seal itself comes up to meet you
+      const r = b.getBoundingClientRect(), m = $('main'), o = m.getBoundingClientRect(), f = tv ? HT / innerHeight : 1, n = $('.bar').getBoundingClientRect(), cx = tv ? n.left / 2 : innerWidth / 2, cy = tv ? innerHeight * .48 : n.top * .46, x = (r.left + r.width / 2 - o.left) * f, y = (r.top + r.height / 2 - o.top) * f;
+      over.innerHTML = `<i class="melt" style="--x:${(r.left + r.width / 2) * f}px;--y:${(r.top + r.height / 2) * f}px"></i>`; m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); document.body.classList.add('dissolve');
+      await Promise.race([w3('seal', r, v, cx, cy), wait(5000)]); go('question', true, 'new'); $('main').dataset.fx = 'new open'; over.innerHTML = ''; return;
+    }
     over.innerHTML = `<div class="crack"><b class="seal">${v}</b><b class="seal l">${v}</b><b class="seal r">${v}</b>${sparks(20)}</div>`; SFX.tap();
-    await wait(560); SFX.crack(); SFX.whoosh(); w3('burst', ...at); await wait(170); go('question', true, 'new'); $('.crack').classList.add('off'); await wait(420); over.innerHTML = '';
+    await wait(560); SFX.crack(); await wait(170); go('question', true, 'new'); $('.crack').classList.add('off'); await wait(420); over.innerHTML = '';
   }),
   skip() { clearTimeout(shout.t); over.innerHTML = ''; },
   close() { S.game = JSON.parse(S.back.pop()); go('map'); },
@@ -260,7 +282,7 @@ const ACT = {
   }),
   'final-answer'() { S.game.final.phase = 'mark'; SFX.reveal(); draw(false, 'answer'); w3('revelio', $('.letter')); },
   mark(b) { const f = S.game.final, h = b.dataset.h; f.ok[h] = !!b.dataset.ok; SFX.tap(); draw(); $(`[data-act=mark][data-h=${h}][data-ok="${b.dataset.ok}"]`).focus({ preventScroll: true }); },
-  'award-cup'() { const g = S.game; g.houses.forEach(h => g.scores[h] += g.final.ok[h] ? g.final.stake[h] : -g.final.stake[h]); g.final.phase = 'over'; go('feast', false, 'feast'); w3('feast', winners(g)); SFX.whoosh(1.2); const z = Object.fromEntries(g.houses.map(h => [h, 0])); SFX.gems(22); pour(app, z, g.scores, calm ? 1 : 2300, 300); setTimeout(() => { SFX.fan(); SFX.crowd(5); }, calm ? 0 : 2500); },
+  'award-cup': moment(async () => { const g = S.game; g.houses.forEach(h => g.scores[h] += g.final.ok[h] ? g.final.stake[h] : -g.final.stake[h]); g.final.phase = 'over'; save(); if (in3d()) await reckoning(); go('feast', false, 'feast'); w3('feast', winners(g)); SFX.whoosh(1.2); if (in3d()) { SFX.fan(); return SFX.crowd(5); } const z = Object.fromEntries(g.houses.map(h => [h, 0])); SFX.gems(22); pour(app, z, g.scores, calm ? 1 : 2300, 300); setTimeout(() => { SFX.fan(); SFX.crowd(5); }, calm ? 0 : 2500); }),
   again() { S.game = null; go('sorting'); },
   mischief() { S.game = null; S.back = []; SFX.music(false); SFX.lake(true); SFX.out(); go('gate'); shout('<b>Mischief managed</b>', 1800); },
   adjust(b) { const h = b.dataset.h; dialog(`<h2>Correct ${H[h].name}’s score</h2><p class="num">${S.game.scores[h]}</p><div class="step">${[-10, -5, 5, 10].map(d => btn('nudge', (d > 0 ? '+' : '−') + Math.abs(d), '', `data-h="${h}" data-d="${d}"`)).join('')}</div>${btn('shut', 'Done', 'wax')}`); },
@@ -273,7 +295,7 @@ const ACT = {
   },
   rules() { dialog(`<h2>How to play</h2><ol><li>Houses take turns. Break a seal on the map to get a question. Bigger numbers are harder.</li><li>Answer aloud from memory for full points, or ask for four choices and play for half.</li><li>If a house misses, the others can steal for half. Write your guesses down before the answer is revealed.</li><li>With four choices, a wrong pick passes the question to the next house.</li><li>Each house has three pieces of magic: Felix Felicis, Owl Post, and Evanesco. Each works once.</li><li>The Golden Snitch hides under one seal. Catch it and that question is worth double.</li><li>The Goblet of Fire asks the last question. Risk as many points as you dare.</li></ol><p>Every answer comes from the books, and says which chapter. If the films disagree, the books win. Tap an hourglass to correct a score.</p>${btn('shut', 'Close', 'wax')}`); }
 };
-document.addEventListener('click', e => { if (document.body.classList.contains('showtime')) return void w3('skip'); const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b); else if (e.target === dlg) dlg.close(); });
+document.addEventListener('click', e => { if (document.body.classList.contains('showtime')) { w3('skip'); if (showtime.stop) showtime.stop(); return; } if (document.body.classList.contains('dissolve')) return void w3('skip'); const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b); else if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { if (S.game && S.screen !== 'gate') { const el = $('.bar'); if (el) el.outerHTML = bar(); save(); } });
 document.addEventListener('submit', e => { if (e.target.id !== 'add') return; e.preventDefault(); const v = $('#nm').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); v.forEach(n => S.setup.players.length < 16 && S.setup.players.push({ n: n.slice(0, 18), h: null })); SFX.tap(); draw(); $('#nm').focus(); });
 document.addEventListener('change', async e => {
@@ -291,6 +313,6 @@ addEventListener('resize', layout); document.addEventListener('focusout', () => 
 document.addEventListener('fullscreenchange', () => { const b = $('[data-act=full]'); if (b) b.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; layout(); });
 if (document.fonts) document.fonts.ready.then(fit);
 addEventListener('worldoff', () => { if (!busy && !sorting) draw(); });
-addEventListener('world', () => { WORLD.boom = SFX.boom; WORLD.thunder = SFX.thunder; draw.last = ''; if (!busy && !sorting) draw(); });
+addEventListener('world', () => { WORLD.sfx = (n, ...a) => SFX[n] && SFX[n](...a); WORLD.boom = SFX.boom; WORLD.thunder = SFX.thunder; draw.last = ''; if (!busy && !sorting) draw(); });
 S.screen = 'gate'; layout(); draw();
 }

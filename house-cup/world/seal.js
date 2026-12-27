@@ -1,0 +1,37 @@
+/* One wax seal: it lifts off the map, light leaks out through the cracks, and it goes to pieces. */
+import { THREE, T, rnd, clamp, canvasTex, normalFrom } from './core.js';
+const shape = a => 1 + .035 * Math.sin(a * 3 + 1) + .028 * Math.sin(a * 5 + 2.2) + .022 * Math.sin(a * 8);
+function stamp(value) {
+  const N = 512, soft = (g, w) => { const c = document.createElement('canvas'); c.width = c.height = w / 2; const q = c.getContext('2d'); q.drawImage(g.canvas, 0, 0, w / 2, w / 2); g.drawImage(c, 0, 0, w, w); };
+  const h = canvasTex(N, N, (g, w) => { const m = w / 2, blob = k => { g.beginPath(); for (let i = 0; i <= 90; i++) { const a = i / 90 * 6.2832, r = m * .93 * k * shape(a); g.lineTo(m + Math.cos(a) * r, m - Math.sin(a) * r); } g.closePath(); }; g.fillStyle = '#000'; g.fillRect(0, 0, w, w); g.fillStyle = '#9a9a9a'; blob(1); g.fill(); g.fillStyle = '#e4e4e4'; blob(.93); g.fill(); g.fillStyle = '#777'; g.beginPath(); g.arc(m, m, m * .7, 0, 7); g.fill(); soft(g, w); soft(g, w);
+    g.strokeStyle = '#b8b8b8'; g.lineWidth = 5; g.beginPath(); g.arc(m, m, m * .62, 0, 7); g.stroke(); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; g.fillStyle = '#c4c4c4'; g.beginPath(); g.arc(m + Math.cos(a) * m * .545, m + Math.sin(a) * m * .545, i % 6 ? 4.5 : 9, 0, 7); g.fill(); }
+    g.fillStyle = '#e8e8e8'; g.font = `700 ${m * .82}px Almendra, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(value, m, m * 1.04); soft(g, w); }, { srgb: false });
+  const map = canvasTex(N, N, (g, w) => { g.drawImage(h.image, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#d01a24'; g.fillRect(0, 0, w, w); g.globalCompositeOperation = 'screen'; g.fillStyle = '#4a0608'; g.fillRect(0, 0, w, w); });
+  return { map, normalMap: normalFrom(h, 7) };
+}
+export class Seal {
+  constructor() {
+    this.g = new THREE.Group(); this.tex = {}; this.u = { map: { value: null }, nm: { value: null }, heat: { value: 0 }, glint: { value: 0 } };
+    // wax carries its own studio light, so it never washes out next to a lamp in the Hall
+    const mk = cap => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: this.u, defines: { CAP: cap }, vertexShader: 'varying vec2 u;varying vec3 n,V;varying mat3 M;void main(){u=uv;n=normal;M=normalMatrix;vec4 m=modelViewMatrix*vec4(position,1.);V=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
+      fragmentShader: `uniform sampler2D map,nm;uniform float heat,glint;varying vec2 u;varying vec3 n,V;varying mat3 M;void main(){vec3 l=n;vec3 c=vec3(.36,.014,.024);
+        if(CAP==1){vec3 q=texture2D(nm,u).xyz*2.-1.;if(n.z>0.){l=normalize(vec3(q.xy*1.7,q.z));c=texture2D(map,u).rgb*.72;}}
+        vec3 N=normalize(M*l),v=normalize(V);if(dot(N,v)<0.)N=-N;vec3 K=normalize(vec3(-.45+glint,.7,.62)),R=normalize(vec3(.8,-.1,-.25));float d=max(0.,dot(N,K)*.75+.25),s=pow(max(0.,dot(N,normalize(K+v))),70.),s2=pow(max(0.,dot(N,normalize(K+v))),14.),r=pow(1.-max(0.,dot(N,v)),3.)*max(0.,dot(N,R)+.6);
+        vec3 o=c*(vec3(1.7,1.35,1.1)*d+vec3(.10,.12,.2))+vec3(1.,.82,.7)*(s*.42+s2*.05)+vec3(.35,.5,.9)*r*.35+vec3(.5,.04,.03)*pow(1.-max(0.,dot(N,v)),2.)*.35;
+        if(CAP==0)o+=vec3(3.2,1.35,.3)*heat;gl_FragColor=vec4(o,1.);}` }); this.wax = mk(1); this.side = mk(0);
+    const out = []; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.2832; out.push([Math.cos(a) * shape(a), Math.sin(a) * shape(a)]); }
+    const hit = [.16, .1], S = Array.from({ length: 34 }, () => { const a = rnd(6.283), r = Math.pow(Math.random(), .75) * .98; return [hit[0] * (1 - r) + Math.cos(a) * r, hit[1] * (1 - r) + Math.sin(a) * r]; });
+    this.bits = S.map((s, i) => { let p = out; for (let j = 0; j < S.length; j++) { if (j === i) continue; const q = S[j], nx = q[0] - s[0], ny = q[1] - s[1], d = (q[0] * q[0] + q[1] * q[1] - s[0] * s[0] - s[1] * s[1]) / 2, f = v => v[0] * nx + v[1] * ny - d, r = []; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length], x = f(a), y = f(b); if (x <= 0) r.push(a); if (x * y < 0) { const m = x / (x - y); r.push([a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m]); } } p = r; if (p.length < 3) break; } if (p.length < 3) return null;
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(p.map(v => new THREE.Vector2(...v))), { depth: .26, bevelEnabled: false }), P = g.attributes.position, uv = new Float32Array(P.count * 2); let cx = 0, cy = 0; for (const v of p) { cx += v[0] / p.length; cy += v[1] / p.length; }
+      for (let k = 0; k < P.count; k++) { let x = P.getX(k), y = P.getY(k); uv[k * 2] = .5 + x * .465; uv[k * 2 + 1] = .5 + y * .465; const a = Math.atan2(y, x), e = Math.hypot(x, y) / shape(a) > .985 && P.getZ(k) > .1 ? .94 : 1; P.setXYZ(k, x * e - cx, y * e - cy, P.getZ(k) - .13); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, [this.wax, this.side]); this.g.add(m); return { m, c: new THREE.Vector3(cx, cy, 0), d: Math.hypot(cx - hit[0], cy - hit[1]), v: new THREE.Vector3(), w: new THREE.Vector3(), j: rnd(-1, 1), stage: 0 }; }).filter(Boolean); const by = this.bits.slice().sort((a, b) => a.d - b.d); by.forEach((b, i) => b.stage = i < 9 ? 1 : i < 20 ? 2 : 3);
+    this.lit = new THREE.Mesh(new THREE.CircleGeometry(.97, 40), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: T, k: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float t,k;varying vec2 u;void main(){float r=length(u)*2.;gl_FragColor=vec4(mix(vec3(3.4,2.3,.9),vec3(2.2,.8,.12),r)*k*(.85+.15*sin(t*31.))*smoothstep(1.,.8,r),1.);}' })); this.lit.position.z = -.1; this.g.add(this.lit);
+    this.g.visible = false; this.open = [0, 0, 0, 0]; this.free = false;
+  }
+  warm(vals) { for (const v of vals) this.tex[v] ||= stamp(v); }
+  show(v) { const t = this.tex[v] ||= stamp(v); this.u.map.value = t.map; this.u.nm.value = t.normalMap; this.free = false; this.open = [0, 0, 0, 0]; this.slow = .14; this.lit.material.uniforms.k.value = 0; this.u.heat.value = 0; this.u.glint.value = 0; for (const b of this.bits) { b.m.position.copy(b.c); b.m.rotation.set(0, 0, 0); b.m.scale.setScalar(1); b.m.visible = true; } this.g.visible = true; this.lit.visible = true; this.age = 0; }
+  /* stage s of the cracks opens by k */
+  crack(s, k) { this.open[s] = k; const tot = this.open[1] + this.open[2] + this.open[3]; this.lit.material.uniforms.k.value = tot / 3 * .9; this.u.heat.value = tot * .2; for (const b of this.bits) { const o = this.open[b.stage], m = 1 + .085 * o; b.m.position.set(b.c.x * m, b.c.y * m, o * (.05 + .05 * b.j)); b.m.rotation.set(b.c.y * .16 * o * (1 + b.j), -b.c.x * .16 * o * (1 - b.j), b.j * .04 * o); } }
+  burst() { this.free = true; this.age = 0; this.lit.visible = false; for (const b of this.bits) { const s = 3.6 / (.45 + b.d); b.v.set(b.c.x * s + rnd(-1, 1), b.c.y * s + rnd(0, 2.2), rnd(-1.5, 8.5)); b.w.set(rnd(-11, 11), rnd(-11, 11), rnd(-8, 8)); } }
+  tick(dt) { if (!this.g.visible || !this.free) return; this.age += dt; this.slow = Math.min(1, this.age < .2 ? .16 : this.slow + dt * 4.5); const d = dt * this.slow; this.u.heat.value *= Math.exp(-dt * 3.2); for (const b of this.bits) { b.v.y -= 11 * d; b.m.position.addScaledVector(b.v, d); b.m.rotation.x += b.w.x * d; b.m.rotation.y += b.w.y * d; b.m.rotation.z += b.w.z * d; } if (this.age > 2.4) this.g.visible = false; }
+}
