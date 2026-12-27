@@ -15,7 +15,7 @@ for (let n = 0; n < 2000; n++) { // whole games, played at random
   const players = Array.from({ length: 1 + Math.floor(rnd() * 8) }, (_, i) => ({ n: 'P' + i, h: null })), want = 2 + Math.floor(rnd() * 3);
   players.forEach((p, i) => p.h = R.sortOne(players, i, want, rnd));
   assert.equal(new Set(players.map(p => p.h)).size, Math.min(want, players.length));
-  const g = R.newGame(Q, { players, deck: n % 2 ? 'one' : 'all', rooms: n % 3 ? 6 : 3 }, [], rnd); let snitches = 0, sum = 0;
+  const g = R.newGame(Q, { players, deck: n % 2 ? 'one' : 'all', rooms: n % 3 ? 6 : 3, level: ['first', 'fifth', 'seventh', undefined][n % 4] }, [], rnd); let snitches = 0, sum = 0;
   while (!R.finished(g)) {
     const open = []; g.board.forEach((r, i) => r.cells.forEach((c, j) => c.by || open.push([i, j]))); const before = R.up(g);
     R.open(g, ...R.pick(open, rnd)); if (g.cur.phase === 'snitch') { snitches++; g.cur.caught = rnd() < .5; g.cur.phase = 'read'; }
@@ -26,4 +26,10 @@ for (let n = 0; n < 2000; n++) { // whole games, played at random
 }
 const g = R.newGame(Q, { players: [{ h: 'g' }, { h: 's' }], deck: 'one', rooms: 6 }, [], rnd); g.snitch = null; R.open(g, 0, 4); const me = g.cur.house, you = g.houses.find(h => h !== me);
 assert.equal(R.worth(g, me), 50); assert.equal(R.worth(g, you), 25); g.cur.felix = true; assert.equal(R.worth(g, me), 100); assert.equal(R.worth(g, you), 25); R.choices(Q, g, rnd); assert.equal(R.worth(g, me), 50);
+for (const deck of ['one', 'all']) for (const level in R.LEVELS) { // night after night: nothing repeats until a shelf is empty, and no board holds the same question twice
+  const used = []; let games = 0, repeat = 0;
+  while (!repeat && games < 60) { const b = R.newGame(Q, { players: [{ h: 'g' }], deck, level, rooms: 6 }, used, rnd).board, ks = b.flatMap(r => r.cells.map(c => R.key(deck, r.id, c.i))); assert.equal(new Set(ks).size, 30); ks.forEach(k => used.includes(k) ? repeat++ : used.push(k)); if (!repeat) games++; }
+  assert(games >= 4, deck + level + games); console.log(deck, level, games + ' full games before a repeat');
+}
+for (const d in Q) console.log(d, Q[d].rooms.reduce((n, r) => n + r.q.length, 0), 'questions', Q[d].finals.length, 'finals');
 console.log('ok');

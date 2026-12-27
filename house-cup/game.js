@@ -4,9 +4,10 @@ const $ = (s, el = document) => el.querySelector(s), app = $('#app'), over = $('
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'house-cup-1';
-const base = () => ({ screen: 'gate', setup: { players: [], deck: 'one', rooms: 6, secs: 60, want: 2 }, game: null, used: [], sound: true, music: true, song: '', back: [] });
+const base = () => ({ screen: 'gate', setup: { players: [], deck: 'one', level: 'fifth', rooms: 6, secs: 60, want: 2 }, game: null, used: [], sound: true, music: true, song: '', back: [] });
 let S = base();
-try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); S.setup = Object.assign(base().setup, S.setup); } catch (e) {}
+const count = d => Q[d].rooms.reduce((n, r) => n + r.q.length, Q[d].finals.length);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 SFX.set(S.sound); SFX.setMusic(S.music);
 /* A family's own recording stays on their device, in this browser. It is never uploaded. */
@@ -67,8 +68,9 @@ const SCREENS = {
       <ul>${P.map((p, i) => `<li><span class="who">${esc(p.n)}</span><span class="pick">${R.ORDER.map(h => btn('house', A.crest(h), p.h === h ? 'on' : '', `data-i="${i}" data-h="${h}" aria-label="${esc(p.n)}: ${H[h].name}" aria-pressed="${p.h === h}"`)).join('')}</span>${btn('drop', '×', 'x', `data-i="${i}" aria-label="Remove ${esc(p.n)}"`)}</li>`).join('') || '<li class="none">Add everyone at the table. Tap a crest if they already know their house, or let the Hat decide.</li>'}</ul>
       ${P.some(p => !p.h) ? `<div class="hatrow">${btn('sort', 'Let the Hat sort ' + (P.some(p => p.h) ? 'the rest' : 'everyone'), 'wax')}<label class="want">into <select id="want">${[2, 3, 4].map(n => `<option ${st.want === n ? 'selected' : ''}>${n}</option>`).join('')}</select> houses</label></div>` : ''}</section>
     <section class="parch terms"><h2>What shall we study?</h2>
-      <fieldset><legend>Books</legend>${opt('deck', 'one', 'Book one only', 'The year the new series covers')}${opt('deck', 'all', 'All seven books', 'For those who know Karkus from Golgomath')}</fieldset>
-      <fieldset><legend>Length</legend>${opt('rooms', 3, 'Three rooms', '15 questions')}${opt('rooms', 6, 'Six rooms', '30 questions')}</fieldset>
+      <fieldset><legend>Books</legend>${opt('deck', 'one', 'Book one only', `The new series · ${count('one')} questions`)}${opt('deck', 'all', 'All seven books', `The whole story · ${count('all')} questions`)}</fieldset>
+      <fieldset><legend>Difficulty</legend>${opt('level', 'first', 'First years', 'Easy all the way')}${opt('level', 'fifth', 'Fifth years', 'Easy, then harder')}${opt('level', 'seventh', 'Seventh years', 'For Potterheads')}</fieldset>
+      <fieldset class="len"><legend>Length</legend>${opt('rooms', 3, 'Three rooms', '15 questions')}${opt('rooms', 6, 'Six rooms', '30 questions')}</fieldset>
       <fieldset><legend>Candle</legend>${opt('secs', 30, '30 seconds')}${opt('secs', 60, '60 seconds')}${opt('secs', 0, 'Never burns out')}</fieldset>
       ${btn('begin', 'Open the map', 'wax big', ready ? '' : 'disabled')}${ready ? '' : `<p class="hint">${P.length ? 'Everyone needs a house first.' : 'Add at least one player first.'}</p>`}</section></main>`;
   },
@@ -227,7 +229,7 @@ const ACT = {
   charm(b) {
     const g = S.game, c = g.cur, k = b.dataset.k, cl = R.cell(g); g.charms[c.house][k] = 0; SFX.snitch();
     if (k === 'felix') { c.felix = true; const left = end - Date.now(); draw(false, 'felix'); if (S.setup.secs) { light(S.setup.secs); end = Date.now() + Math.max(0, left); } return; }
-    if (k === 'owl') { markUsed(); cl.i = R.draw(Q, g.deck, g.board[c.r].id, cl.v, S.used, rnd, [cl.i]); return ACT.owl(); }
+    if (k === 'owl') { markUsed(); cl.i = R.draw(Q, g.deck, g.board[c.r].id, R.tier(g.level, cl.v), S.used, rnd, g.board[c.r].cells.map(x => x.i)); return ACT.owl(); }
     R.choices(Q, g, rnd); markUsed(); const right = c.choices.indexOf(R.question(Q, g)[2]); c.gone = R.shuffle([0, 1, 2, 3].filter(i => i !== right), rnd).slice(0, 2); SFX.deal(); draw(true, 'deal vanish');
   },
   owl: moment(async () => { over.innerHTML = `<div class="post">${A.owl}</div>`; SFX.owl(); await wait(850); draw(true, 'new'); await wait(850); over.innerHTML = ''; }),
@@ -270,7 +272,7 @@ document.addEventListener('change', async e => {
   let kept = true; try { await shelf('readwrite', s => s.put(file, 'song')); } catch (x) { kept = false; }
   ACT.sound(); if (!kept) $('#oops').textContent = 'It will play now, but you’ll need to choose it again next time.';
 });
-document.addEventListener('change', e => { const t = e.target; if (t.id === 'song') return; if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' ? t.value : +t.value; save(); });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'song') return; if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' || t.name === 'level' ? t.value : +t.value; save(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); });
 document.addEventListener('click', () => { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }, { once: true });
 addEventListener('resize', layout); document.addEventListener('focusout', () => setTimeout(layout, 300));
