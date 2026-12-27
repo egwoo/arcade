@@ -186,3 +186,33 @@ dialog{border:0;padding:0;background:none;width:min(94vw,600px);max-height:88dvh
 .tv dialog{zoom:var(--s);width:760px;max-width:calc(94vw/var(--s));max-height:calc(94dvh/var(--s))}.tv dialog .parch{padding:20px 28px}.tv dialog h2{margin-bottom:8px}.tv dialog li{margin-bottom:4px}.tv dialog .wax{margin-top:12px}
 .tv .points h1{font-size:66px}.tv .points .glass{height:240px}.tv .points .glasses{gap:62px}.tv .mid.sorting .air i:nth-child(-n+3),.tv .mid.sorting .air i:nth-child(n+9){display:none}.tv .bar{width:calc(154px + env(safe-area-inset-right)/var(--s))}
 @media(prefers-reduced-motion:reduce){.stars{display:none}*,*:before,*:after{animation:none!important;transition:none!important}.walk i{opacity:.5}}
+
+/* ---------- the 3D world, when the browser can draw it (world.js adds .has3d) ---------- */
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;animation:fade 1.4s both}#wandlight{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+.has3d,.has3d body{background:#050b18}.has3d #stage{position:relative;z-index:1}.has3d.tv #stage{position:fixed}
+.has3d :is(.scene,.hallbg,.air),.has3d :is(.gob,.glow,.hatbox,.hatshow:not(.named) .big)>svg,.has3d .slip,.has3d .stars,.has3d .flags{visibility:hidden}
+.has3d .hall,.has3d .gate,.has3d .fireside,.has3d .hallside{background:none}.has3d :is(.gob,.glow,.hatbox){filter:none}
+#app{transition:opacity .35s}.showtime #app{opacity:0;pointer-events:none}.showtime{cursor:pointer}
+.has3d .letter,.has3d .roll,.has3d .terms{box-shadow:0 0 0 1px #0003,0 24px 60px #000b,0 0 90px #ffb45e26}
+.has3d .title h1{text-shadow:0 2px 1px #0009,0 0 34px #ffcf7a88,0 0 110px #ffb45e66;animation:titleglow 5s ease-in-out infinite alternate}@keyframes titleglow{to{text-shadow:0 2px 1px #0009,0 0 54px #ffdf9acc,0 0 150px #ffb45e99}}
+.has3d .on-gate main>*{animation:fade 1.6s .5s both}
+.has3d [data-fx~=arrive]>*{animation:arrive .9s cubic-bezier(.2,.9,.3,1) both}.has3d [data-fx~=arrive]>section{animation-delay:.25s}.has3d [data-fx~=arrive]>.terms{animation-delay:.45s}@keyframes arrive{from{opacity:0;transform:translateY(60px)}}
+/* the letter flies up the Hall to the table and unfolds */
+.has3d .ask[data-fx~=new] .letter{animation:post .95s cubic-bezier(.16,.9,.3,1) both}@keyframes post{from{opacity:0;transform:perspective(1100px) translate3d(0,-60px,-1500px) rotateX(62deg) rotateZ(-14deg)}55%{opacity:1}}
+/* the map is one folded sheet; the ink comes up after it opens */
+.has3d .on-map{background:none}.has3d .map{background:none;position:relative}.has3d .map:before{content:"";position:absolute;z-index:-1;inset:6px;background:linear-gradient(90deg,#0000 24.6%,#5a34122e 25%,#fff3 25.3%,#0000 26.5% 49.6%,#5a34123d 50%,#fff4 50.3%,#0000 51.6% 74.6%,#5a34122e 75%,#fff3 75.3%,#0000 76.5%),var(--grain),radial-gradient(ellipse at 50% 40%,#f3e3b8,#e6cf9a 55%,#c39c5c);border-radius:5px;box-shadow:inset 0 0 60px #6b3f1466,0 20px 70px #000c}
+.has3d.tv .map:before{inset:7px calc(162px + env(safe-area-inset-right)/var(--s)) 7px 7px}
+.has3d [data-fx~=unfold].map:before{animation:unfold 1.15s cubic-bezier(.3,0,.2,1) both}@keyframes unfold{0%{transform:perspective(1200px) rotateX(38deg) scale(.24,.5);opacity:0}25%{opacity:1}45%{transform:perspective(1200px) rotateX(16deg) scale(.25,.9)}to{transform:none}}
+.has3d [data-fx~=unfold]>*{animation:ink 1.3s .95s both}.has3d [data-fx~=unfold] .room{animation:ink 1.1s calc(1.05s + var(--o,0)*.13s) both}@keyframes ink{from{opacity:0;filter:blur(9px) sepia(1)}60%{filter:blur(1.5px)}to{filter:none}}
+.room:nth-child(2){--o:1}.room:nth-child(3){--o:2}.room:nth-child(4){--o:3}.room:nth-child(5){--o:4}.room:nth-child(6){--o:5}
+.has3d .crack{background:radial-gradient(circle,#ffb04a55,#0b1424a6 60%)}.has3d .map button.seal{transition:transform .25s,box-shadow .25s}.has3d .map button.seal:hover{transform:translateY(-4px) scale(1.08);box-shadow:0 10px 18px #0006,0 0 24px #ff9a3a88}
+/* ceremonies let the Hall show through */
+.has3d .points{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--a) 62%,#0b1424cc),#0b1424b8 58%,#0b142455)}.has3d .points h1{text-shadow:0 0 40px var(--g),0 3px 0 #0008}
+.has3d .hatshow{background:radial-gradient(circle at 50% 44%,#0000 30%,#05080fcc 82%)}.has3d .hatshow p{text-shadow:0 2px 10px #000,0 0 30px #000}
+.has3d .named{color:#fff;background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--a) 78%,#0000),#0000 74%)}.has3d .named .ho{animation:roar .8s cubic-bezier(.15,1.5,.3,1) both;text-shadow:0 5px 0 #0007,0 0 60px #fff6}@keyframes roar{from{transform:scale(3.2);opacity:0;filter:blur(12px)}50%{opacity:1}}
+.has3d .named .big{animation:crestin .9s cubic-bezier(.2,1.3,.4,1) both;filter:drop-shadow(0 12px 24px #000a)}@keyframes crestin{from{transform:perspective(700px) rotateY(540deg) scale(.1);opacity:0}}
+.has3d #snitch{transition:none;animation:none;width:190px;height:150px;border-radius:50%}.has3d #snitch svg{opacity:0}.has3d .say h1,.has3d .say p,.has3d .feast h1,.has3d .heroes{text-shadow:0 2px 3px #000,0 0 26px #000c}.has3d .feast h1{color:#ffe7ab}
+.has3d .feast [class=glasses],.has3d .feast .glasses{filter:drop-shadow(0 6px 14px #000a)}
+.has3d .shout{box-shadow:0 0 0 1px #0006,0 0 70px #ffb45e55}
+.has3d body:has(.hatshow,.points) #app{opacity:0;transition-duration:.2s}.has3d .feast{background:linear-gradient(#0000 42%,#0b1424a8 74%,#0b1424cc)}
+.has3d :is(.sorting header,.tools){text-shadow:0 1px 3px #000,0 0 14px #000c}.has3d .map .tools{text-shadow:none}
