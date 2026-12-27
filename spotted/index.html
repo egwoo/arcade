@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Spotted!"><meta name="theme-color" content="#0f3b3a">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Spotted! EPCOT family hunt</title>
+<style>
+:root{--ink:#112b2b;--deep:#0f3b3a;--paper:#fffdf6;--line:#d9d5c4;--soft:#526564;--sun:#ffc83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.35 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:var(--deep);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 0}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+h1{font-size:23px;margin:0;font-weight:900}
+.bar button{background:none;border:0;color:#fff;min-height:44px;padding:0 0 0 14px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.scores{display:flex;gap:6px;padding:4px 16px 10px}
+.sc{flex:1;min-width:0;border-radius:12px;padding:6px 4px;text-align:center;color:#fff;background:var(--c)}
+.sc b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}.sc span{display:block;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 10px;scrollbar-width:none;background:#0b2d2c}nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;border-radius:99px;min-height:44px;padding:0 15px;background:#1d504e;color:#fff;font-weight:700;font-size:15px}
+nav button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:14px 16px}
+.intro{color:var(--soft);margin:0 0 6px;font-size:15.5px}
+.it{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .t{flex:1;min-width:0;font-weight:650}.it small{display:block;color:var(--soft);font-weight:500;font-size:14.5px;margin-top:3px}
+.hint{background:none;border:0;padding:8px 14px 8px 0;min-height:40px;color:#0b6663;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.go{flex:none;min-width:64px;min-height:48px;border-radius:14px;border:2px solid var(--deep);background:#fff;font-weight:900;font-size:18px}
+.go small{display:block;font-size:11px;font-weight:700;margin:-2px 0 0;color:var(--soft)}
+.it.done .go{background:var(--c);border-color:var(--c);color:#fff;font-size:14px;max-width:92px;padding:0 8px;overflow:hidden;text-overflow:ellipsis}
+.it.done .t{color:var(--soft)}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 30%)}
+.big{display:block;width:100%;max-width:608px;margin:0 auto;min-height:56px;border:0;border-radius:16px;background:var(--sun);font-weight:900;font-size:19px}
+dialog{border:0;padding:0;width:100%;max-width:640px;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--paper);color:var(--ink);max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#0b2d2ccc}
+.in{padding:22px 18px calc(20px + env(safe-area-inset-bottom))}.in h2{margin:0 0 6px;font-size:22px;line-height:1.2;text-wrap:balance}.in p{margin:0 0 14px;color:var(--soft)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who button{min-height:58px;border:0;border-radius:14px;background:var(--c);color:#fff;font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis}
+.alt{width:100%;min-height:50px;margin-top:10px;border:2px solid var(--deep);border-radius:14px;background:#fff;font-weight:800}
+.f{display:flex;align-items:center;gap:10px;margin:10px 0}.f i{width:22px;height:22px;border-radius:50%;background:var(--c);flex:none}
+.f input{flex:1;min-width:0;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-size:18px}
+ol{list-style:none;margin:0 0 14px;padding:0}ol li{display:flex;justify-content:space-between;padding:11px 14px;border-radius:12px;background:var(--c);color:#fff;font-weight:800;font-size:19px;margin:7px 0}
+ul{margin:0 0 14px;padding-left:20px;color:var(--soft)}
+</style></head><body>
+<header><div class="bar"><h1>Spotted! EPCOT</h1><div><button id="bset">Names</button><button id="bres">Results</button></div></div><div class="scores" id="scores"></div><nav id="nav" aria-label="Hunt sections"></nav></header>
+<main><p class="intro" id="intro"></p><div id="list"></div></main>
+<div class="foot"><button class="big" id="race">Race! Give us one to find</button></div>
+<dialog id="dlg"><div class="in" id="in"></div></dialog>
+<script>
+// Each find: [id, points, text, hint]
+const S={
+people:{n:'People',i:'Works anywhere, and best in a long line. Be kind: no pointing and no photos of strangers.',f:[
+['shirts',1,'A whole family in matching shirts'],['lights',1,'Mickey ears that light up'],['santa',1,'A Santa hat'],['button',1,'Someone wearing a birthday or “First Visit” button'],
+['mule',1,'A parent carrying everything for everyone'],['poncho',1,'A rain poncho that has given up'],
+['nap',2,'Someone fast asleep in public'],['snack',2,'Someone eating a snack bigger than their face'],['plush',2,'A grown-up carrying a giant stuffed animal'],
+['kidult',2,'An adult having way more fun than their kids'],['state',2,'Someone wearing something from your home state'],['weather',2,'Shorts and a winter coat, side by side'],
+['film',2,'Someone walking while filming, and nearly hitting something'],['walk',2,'Someone speed-walking to a ride and pretending they’re not'],['ice',2,'Ice cream lost to gravity'],
+['bound',3,'Someone dressed like a character without wearing a costume','Look for the colors. A yellow skirt, blue top and red bow is Snow White.'],['same',3,'A stranger wearing the same shirt as one of you'],['love',3,'Newlyweds, or an actual proposal','Watch for bride and groom ears.']]},
+holiday:{n:'Holidays',i:'The storytellers come out at set times. Look up “Festival of the Holidays” in the Disney app. The festival runs through December 30.',f:[
+['noel',2,'Père Noël','France.'],['father',2,'Father Christmas','United Kingdom.'],['befana',2,'A kind witch who brings presents','La Befana, in Italy.'],['barn',2,'A mischievous barn Santa','Norway.'],
+['lion',2,'A lion that dances','China.'],['daruma',2,'A round red doll with a wish to tell','The Daruma storyteller, in Japan.'],['voy',2,'Holiday voyageurs','Canada.'],
+['goofy',3,'Goofy dressed as Santa','The Odyssey, between Test Track and Mexico.'],['ginger',2,'Spaceship Earth made of gingerbread','It puts on a little light show every 15 minutes.'],['green',1,'Holiday lights inside a greenhouse','Ride Living with the Land.'],['tree',1,'The best Christmas tree in the park','Everyone picks a favorite. Whoever wins the vote gets the point.']]},
+world:{n:'World',i:'All the way around the lagoon. Try each one before you open the clue.',f:[
+['night',2,'A place where it’s always nighttime','Go inside the pyramid in Mexico.'],['aleb',2,'A wild, brightly painted animal that doesn’t exist','Alebrijes, inside the Mexico pavilion.'],['grass',2,'A roof with real grass growing on it','Norway. Look up.'],
+['echo',3,'The spot where your own voice sounds strange','China. Stand in the exact center of the round temple and talk.'],['train',1,'A town where you’re the giant','The model train village, on the path between Germany and Italy.'],
+['angel',1,'A golden angel standing on a tower','Italy. It’s on top of the bell tower.'],['door33',3,'A fancy door marked 33','Around the American Adventure. It’s a private club, so look but don’t knock.'],
+['koi',1,'Koi fish','The gardens in Japan.'],['torii',1,'A red gate at the edge of the water','Japan.'],['tot',3,'A haunted hotel from a different park','Look at Morocco from across the lagoon. The Tower of Terror is behind it.'],
+['remy',2,'Remy, anywhere except on his ride','Check the signs, shops and fountains in France.'],['phone',1,'A red phone box','United Kingdom.'],['maze',2,'A hidden garden with little hedges','Behind the shops in the United Kingdom.'],['totem',2,'An animal carved on a totem pole','Canada.'],
+['far',3,'The Cast Member from farthest away','Read the hometowns on name tags. Highest distance at the end of the day wins, so you can change the winner.'],['mlion',5,'Expert: Mickey hiding under a lion’s paws','Germany, near the lamp by the Biergarten. Fans reported this one, so it may be gone.']]},
+front:{n:'Front of park',i:'Most of these are in Journey of Water, the walk-through Moana trail.',f:[
+['heihei',2,'Hei Hei the rooster','Journey of Water. Where the path splits, follow the footprints on the ground.'],['pua',2,'Pua the pig','Journey of Water, by a rock bench.'],['tefiti',2,'Te Fiti in the rocks','Journey of Water, close to the entrance.'],
+['maui',3,'Maui in the rocks','Journey of Water, in the stream section.'],['baby',3,'Baby Moana','Journey of Water. Look by a waterfall in the ocean section.'],['mjow',5,'Expert: Mickey’s face, seen from the side','Journey of Water, in the rocks around the middle.'],
+['walt',1,'Walt Disney sitting down','Dreamers Point, behind Spaceship Earth. There’s room to sit next to him.'],['puddle',2,'Spaceship Earth upside down','Find its reflection in a puddle or fountain.'],['fig',1,'Figment, the purple dragon','Try the shops.'],['veg',2,'A fruit or vegetable bigger than your head','Living with the Land.'],['mbub',5,'Expert: Mickey made of bubbles','The mural in the line for Living with the Land.']]},
+rides:{n:'On rides',i:'For the lines and the rides themselves.',f:[
+['gust',2,'A sign that starts talking to you','Remy’s line, on the rooftops. Watch for Chef Gusteau.'],['ball',2,'Spaceship Earth on an alien’s TV','The line for Guardians.'],['song',2,'Guess your Guardians song before you board','Everyone calls one out. Closest guess wins.'],['waltg',4,'Walt Disney hiding in space','The line for Guardians. Watch the screens.'],
+['monk',2,'Someone asleep on the job','Spaceship Earth. Look for the monks at their desks.'],['smell',1,'Something burning','Spaceship Earth, when Rome falls. First to smell it.'],['face',1,'The best face in your Spaceship Earth photo','It’s taken near the start and shown near the end.'],['mpaint',5,'Expert: Mickey made of paint rings','Spaceship Earth, near the sculptor.'],
+['horiz',4,'The logo of a ride that’s long gone','Mission: SPACE. Look at the middle of the giant wheel in line. It’s from Horizons.'],['oaken',2,'A man in a steamy sauna','The line for Frozen. Yoo-hoo!'],['float',1,'Something odd floating past the window at Space 220']]},
+dares:{n:'Dares',i:'Finds you have to earn. If you all do it, tap Everyone.',f:[
+['thanks',2,'Learn “thank you” in a new language from a Cast Member'],['bday',2,'Wish a stranger with a button a happy birthday'],['ears',2,'Compliment a stranger’s ears or outfit'],['wave',1,'Wave at a passing boat and get a wave back'],
+['laugh',3,'Make a Cast Member laugh'],['statue',2,'Copy a statue’s pose for a photo'],['blink',2,'A family photo where nobody blinks, first try'],['new',2,'Eat something nobody in the family has tried'],['guide',2,'Lead everyone to the next stop without a map']]}
+};
+const C=['#c2410c','#1d4ed8','#7e22ce','#047857','#be185d','#525252'],K='spotted-epcot-1',$=x=>document.getElementById(x);
+const all=Object.values(S).flatMap(s=>s.f),byId=Object.fromEntries(all.map(f=>[f[0],f]));
+let st;try{st=JSON.parse(localStorage.getItem(K))}catch{}
+if(!st||!Array.isArray(st.names)||!st.got)st={names:['Player 1','Player 2','Player 3','Player 4'],got:{},tab:'people',open:{}};
+// Names can come in the link after #, so they never leave the phone.
+const h=decodeURIComponent(location.hash.slice(1)).split(',').map(x=>x.trim().slice(0,14)).filter(Boolean);
+const fresh=st.names.every((n,i)=>n==='Player '+(i+1));if(h.length>1&&h.length<7&&fresh)st.names=h;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch{}};
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
+const col=(e,i)=>{e.style.setProperty('--c',i==='all'?'#0f3b3a':C[i]);return e};
+const score=i=>Object.entries(st.got).reduce((a,[id,w])=>a+(byId[id]&&(w===i||w==='all')?byId[id][1]:0),0);
+const nm=w=>w==='all'?'Everyone':st.names[w];
+function draw(){
+  $('scores').replaceChildren(...st.names.map((n,i)=>col(el('div',{className:'sc'},el('b',{textContent:score(i)}),el('span',{textContent:n})),i)));
+  $('nav').replaceChildren(...Object.entries(S).map(([k,s])=>{const b=el('button',{textContent:`${s.n} ${s.f.filter(f=>f[0]in st.got).length}/${s.f.length}`,onclick:()=>{st.tab=k;save();draw();scrollTo(0,0);$('nav').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})}});b.setAttribute('aria-pressed',k===st.tab);return b}));
+  const s=S[st.tab]||S.people;$('intro').textContent=s.i;
+  $('list').replaceChildren(...s.f.map(f=>{const[id,p,t,c]=f,w=st.got[id],d=id in st.got,o=st.open[id];
+    const tx=el('div',{className:'t'},t,c?(o||d?el('small',{textContent:c}):el('button',{className:'hint',textContent:'Show clue',style:'display:block',onclick:()=>{st.open[id]=1;save();draw()}})):null);
+    const g=el('button',{className:'go',onclick:()=>ask(f)});if(d)g.textContent=nm(w);else g.append('+'+p,el('small',{textContent:'Found it'}));
+    g.setAttribute('aria-label',d?`${t}. Found by ${nm(w)}. Change`:`Found it: ${t}, ${p} points`);
+    const r=el('div',{className:'it'+(d?' done':'')},tx,g);if(d)col(r,w);return r}));
+}
+const pop=(...k)=>{$('in').replaceChildren(...k);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0},shut=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))shut()};
+const alt=(t,f)=>el('button',{className:'alt',textContent:t,onclick:f});
+function who(id){const set=w=>{st.got[id]=w;save();draw();shut()};return[el('div',{className:'who'},...st.names.map((n,i)=>col(el('button',{textContent:n,onclick:()=>set(i)}),i))),alt('Everyone',()=>set('all'))]}
+function ask(f){const d=f[0]in st.got;pop(el('h2',{textContent:f[2]}),el('p',{textContent:`${f[1]} point${f[1]>1?'s':''}. Who found it first?`}),...who(f[0]),d?alt('Undo this find',()=>{delete st.got[f[0]];save();draw();shut()}):null,alt('Cancel',shut))}
+let lastR;
+function race(){
+  const here=st.tab==='people'||st.tab==='dares'?S.people.f.concat(S.dares.f):S[st.tab].f;
+  let q=here.filter(f=>!(f[0]in st.got));if(!q.length)q=all.filter(f=>!(f[0]in st.got));
+  if(!q.length)return pop(el('h2',{textContent:'You found everything!'}),el('p',{textContent:'There’s nothing left to race for. Check the results.'}),alt('Close',shut));
+  if(q.length>1)q=q.filter(f=>f[0]!==lastR);const f=q[Math.random()*q.length|0];lastR=f[0];
+  pop(el('h2',{textContent:f[2]}),el('p',{textContent:`First to spot it gets ${f[1]} point${f[1]>1?'s':''}.`+(f[3]?' Clue: '+f[3]:'')}),...who(f[0]),alt('Too hard, give us another',race),alt('Close',shut))}
+$('race').onclick=race;
+$('bres').onclick=()=>{const r=st.names.map((n,i)=>[n,score(i),i]).sort((a,b)=>b[1]-a[1]),top=r.filter(x=>x[1]===r[0][1]),n=Object.keys(st.got).length;
+  pop(el('h2',{textContent:!n?'Nothing found yet':top.length>1?`${top.map(x=>x[0]).join(' and ')} are tied`:`${top[0][0]} is in the lead`}),el('p',{textContent:`${n} of ${all.length} found. The winner picks dessert.`}),
+  el('ol',{},...r.map(([a,b,i])=>col(el('li',{},el('span',{textContent:a}),el('span',{textContent:b})),i))),alt('Close',shut))};
+$('bset').onclick=()=>{const ins=st.names.map((n,i)=>col(el('div',{className:'f'},el('i'),el('input',{value:n,maxLength:14,ariaLabel:`Name ${i+1}`,autocomplete:'off'})),i));
+  let sure=false;const box=el('div',{},...ins);
+  pop(el('h2',{textContent:'Who’s playing?'}),el('p',{textContent:'One phone keeps score. Names and scores stay on this phone.'}),box,
+  alt('Save',()=>{st.names=[...box.querySelectorAll('input')].map((x,i)=>x.value.trim()||'Player '+(i+1));save();draw();shut()}),
+  alt('Start over',e=>{if(!sure){sure=true;e.target.textContent='Tap again to erase all finds';return}st.got={};st.open={};save();draw();shut()}),alt('Cancel',shut))};
+save();draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
