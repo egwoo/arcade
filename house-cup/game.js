@@ -87,18 +87,18 @@ const SCREENS = {
 
   question: () => {
     const g = S.game, c = g.cur, q = R.question(Q, g), room = Q[g.deck].rooms.find(x => x.id === g.board[c.r].id), v = R.cell(g).v, ch = g.charms[c.house];
-    if (c.phase === 'snitch') return `<main class="hall chase mid">${candles()}<div class="say"><h1>The Golden Snitch!</h1><p>It was hiding under this seal. ${esc(answerer(c.house))}, catch it before it gets away, and this question is worth 150.</p></div><button type="button" id="snitch" data-act="catch" aria-label="Catch the Snitch">${A.snitch}</button></main>${bar()}`;
+    if (c.phase === 'snitch') return `<main class="hall chase mid">${candles()}<div class="say"><h1>The Golden Snitch!</h1><p>It was hiding under this seal. ${esc(answerer(c.house))}, catch it before it gets away, and this question is worth double: ${R.cell(g).v * 2} points.</p></div><button type="button" id="snitch" data-act="catch" aria-label="Catch the Snitch">${A.snitch}</button></main>${bar()}`;
     const live = c.phase === 'read' || c.phase === 'choices', others = g.houses.filter(h => h !== c.house);
     let body = '';
     if (c.phase === 'read') body = `<p class="how">${esc(answerer(c.house))} answers aloud for ${H[c.house].name}.${others.length ? ' Everyone else writes down a guess, in case there are points to steal.' : ''}</p>
       <div class="acts">${btn('answer', 'Reveal the answer', 'wax big')}${btn('choices', `Ask for four choices<small>for half the points</small>`, 'line')}</div>
-      <div class="charms"><h3>${H[c.house].name}’s magic, once each</h3>${[['felix', 'Felix Felicis', 'Doubles your points here', c.felix], ['owl', 'Owl Post', 'Sends for a different question'], ['evan', 'Evanesco', 'Four choices, two vanished']].map(([k, n, d, active]) => btn('charm', `<b>${n}</b><small>${active ? 'You feel lucky' : ch[k] ? d : 'Used'}</small>`, 'charm ' + k + (active ? ' lit' : ''), `data-k="${k}" ${ch[k] ? '' : 'disabled'}`)).join('')}</div>`;
+      <div class="charms"><h3>${H[c.house].name}’s magic, once each</h3>${[['felix', 'Felix Felicis', 'Doubles your points here', c.felix], ['owl', 'Owl Post', 'Sends for a different question'], ['evan', 'Evanesco', 'Four choices, two vanished']].map(([k, n, d, active]) => btn('charm', `<b>${n}</b><small>${active ? 'You feel lucky' : !ch[k] ? 'Used' : k === 'felix' && c.caught ? 'Already doubled' : d}</small>`, 'charm ' + k + (active ? ' lit' : ''), `data-k="${k}" ${ch[k] && !(k === 'felix' && c.caught) ? '' : 'disabled'}`)).join('')}</div>`;
     if (c.phase === 'choices' || (c.phase === 'done' && c.choices)) body = `${c.phase === 'choices' ? `<p class="how"><span class="tagc">${A.crest(c.asker)}</span>${H[c.asker].name} to choose, for ${R.worth(g, c.asker)} points</p>` : ''}<div class="four">${c.choices.map((t, i) => btn('guess', esc(t) + (c.phase === 'done' && t === q[2] ? sparks(16) : ''), c.gone.includes(i) ? 'gone' + (c.last === i ? ' last' : '') : c.phase === 'done' && t === q[2] ? 'yes' : '', `style="--i:${i}" data-n="${i}" ${c.gone.includes(i) || c.phase === 'done' ? 'disabled' : ''}`)).join('')}</div>`;
     const ans = `<div class="ans">${c.choices ? '' : reveal(esc(q[2]))}${q[5] ? `<p class="note">${esc(q[5])}</p>` : ''}<p class="cite">${esc(q[4])}</p></div>`;
     if (c.phase === 'answer') body = `${ans}<h3 class="hadit">Who had it?</h3><div class="award">${[c.house, ...others].map(h => btn('award', `${A.crest(h)}<span>${H[h].name}${h === c.house ? '' : ' steals'}</span><b>+${R.worth(g, h)}</b>`, '', `data-h="${h}"`)).join('')}${btn('award', 'Nobody had it', 'none', 'data-h=""')}</div>`;
     if (c.phase === 'done') body += `${ans}<p class="got">${c.got.h ? `${c.got.p} points to ${H[c.got.h].name}` : 'No points this time'}</p>${btn('next', 'Back to the map', 'wax big')}`;
     return `<main class="hall ask">${candles()}${tools(c.phase === 'read' ? btn('close', 'Put it back') : '')}
-      <article class="letter parch"><header><span>${A.crest(c.house)}</span><h2>${room.name}</h2><b class="val">${c.caught ? 150 : v}${c.felix ? ' ×2' : ''}</b></header>
+      <article class="letter parch"><header><span>${A.crest(c.house)}</span><h2>${room.name}</h2><b class="val">${v}${c.felix || c.caught ? ' ×2' : ''}</b></header>
       ${live && S.setup.secs ? `<div class="candle" role="timer" aria-label="Time left"><i><u></u></i><span id="left"></span></div>` : ''}
       <h1 class="q">${words(q[1])}</h1>${body}</article></main>${bar()}`;
   },
@@ -223,7 +223,7 @@ const ACT = {
   }),
   skip() { clearTimeout(shout.t); over.innerHTML = ''; },
   close() { S.game = JSON.parse(S.back.pop()); go('map'); },
-  catch() { clearTimeout(flying); const c = S.game.cur; c.caught = true; c.phase = 'read'; SFX.fan(); draw(true, 'new'); shout('<b>Caught it!</b><span>This question is worth 150.</span>'); },
+  catch() { clearTimeout(flying); const c = S.game.cur; c.caught = true; c.phase = 'read'; SFX.fan(); draw(true, 'new'); shout('<b>Caught it!</b><span>Double points for this question.</span>'); },
   answer() { S.game.cur.phase = 'answer'; markUsed(); SFX.reveal(); draw(false, 'answer'); },
   choices() { R.choices(Q, S.game, rnd); markUsed(); SFX.deal(); draw(true, 'deal'); },
   charm(b) {
@@ -259,7 +259,7 @@ const ACT = {
     if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
   },
-  rules() { dialog(`<h2>How to play</h2><ol><li>Houses take turns. Break a seal on the map to get a question. Bigger numbers are harder.</li><li>Answer aloud from memory for full points, or ask for four choices and play for half.</li><li>If a house misses, the others can steal for half. Write your guesses down before the answer is revealed.</li><li>With four choices, a wrong pick passes the question to the next house.</li><li>Each house has three pieces of magic: Felix Felicis, Owl Post, and Evanesco. Each works once.</li><li>The Golden Snitch hides under one seal. Catch it and that question is worth 150.</li><li>The Goblet of Fire asks the last question. Risk as many points as you dare.</li></ol><p>Every answer comes from the books, and says which chapter. If the films disagree, the books win. Tap an hourglass to correct a score.</p>${btn('shut', 'Close', 'wax')}`); }
+  rules() { dialog(`<h2>How to play</h2><ol><li>Houses take turns. Break a seal on the map to get a question. Bigger numbers are harder.</li><li>Answer aloud from memory for full points, or ask for four choices and play for half.</li><li>If a house misses, the others can steal for half. Write your guesses down before the answer is revealed.</li><li>With four choices, a wrong pick passes the question to the next house.</li><li>Each house has three pieces of magic: Felix Felicis, Owl Post, and Evanesco. Each works once.</li><li>The Golden Snitch hides under one seal. Catch it and that question is worth double.</li><li>The Goblet of Fire asks the last question. Risk as many points as you dare.</li></ol><p>Every answer comes from the books, and says which chapter. If the films disagree, the books win. Tap an hourglass to correct a score.</p>${btn('shut', 'Close', 'wax')}`); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b); else if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { if (S.game && S.screen !== 'gate') { const el = $('.bar'); if (el) el.outerHTML = bar(); save(); } });

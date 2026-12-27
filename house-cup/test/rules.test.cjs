@@ -25,7 +25,7 @@ for (let n = 0; n < 2000; n++) { // whole games, played at random
   assert.equal(snitches, 1); assert.equal(sum, g.houses.reduce((a, h) => a + g.scores[h], 0));
 }
 const g = R.newGame(Q, { players: [{ h: 'g' }, { h: 's' }], deck: 'one', rooms: 6 }, [], rnd); g.snitch = null; R.open(g, 0, 4); const me = g.cur.house, you = g.houses.find(h => h !== me);
-assert.equal(R.worth(g, me), 50); assert.equal(R.worth(g, you), 25); g.cur.felix = true; assert.equal(R.worth(g, me), 100); assert.equal(R.worth(g, you), 25); R.choices(Q, g, rnd); assert.equal(R.worth(g, me), 50);
+assert.equal(R.worth(g, me), 50); assert.equal(R.worth(g, you), 25); g.cur.felix = true; assert.equal(R.worth(g, me), 100); assert.equal(R.worth(g, you), 25); g.cur.caught = true; assert.equal(R.worth(g, me), 100); g.cur.felix = false; assert.equal(R.worth(g, me), 100); assert.equal(R.worth(g, you), 25); R.choices(Q, g, rnd); assert.equal(R.worth(g, me), 50);
 for (const deck of ['one', 'all']) for (const level in R.LEVELS) { // night after night: nothing repeats until a shelf is empty, and no board holds the same question twice
   const used = []; let games = 0, repeat = 0;
   while (!repeat && games < 60) { const b = R.newGame(Q, { players: [{ h: 'g' }], deck, level, rooms: 6 }, used, rnd).board, ks = b.flatMap(r => r.cells.map(c => R.key(deck, r.id, c.i))); assert.equal(new Set(ks).size, 30); ks.forEach(k => used.includes(k) ? repeat++ : used.push(k)); if (!repeat) games++; }

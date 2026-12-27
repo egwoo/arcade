@@ -34,8 +34,8 @@ const up = g => g.houses[g.turn % g.houses.length];
 const cell = g => g.board[g.cur.r].cells[g.cur.c];
 /* What a right answer is worth to a house, right now. */
 function worth(g, h) {
-  const c = g.cur, full = c.caught ? 150 : cell(g).v, mine = h === c.house;
-  return (mine && !c.choices ? full : full / 2) * (mine && c.felix ? 2 : 1);
+  const c = g.cur, full = cell(g).v, mine = h === c.house;
+  return (mine && !c.choices ? full : full / 2) * (mine && (c.felix || c.caught) ? 2 : 1); // the Snitch and Felix each double, and never stack
 }
 function open(g, r, c) { const s = g.snitch && g.snitch[0] === r && g.snitch[1] === c; g.cur = { r, c, house: up(g), asker: up(g), phase: s ? 'snitch' : 'read', felix: false, caught: false, choices: null, gone: [], tried: [], got: null }; if (s) g.snitch = null; }
 function choices(Q, g, rnd) { const q = question(Q, g); g.cur.choices = shuffle([q[2], ...q[3]], rnd); g.cur.phase = 'choices'; }
