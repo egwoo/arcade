@@ -20,7 +20,7 @@ function start() {
   // give up gracefully: the drawn scenes are still there underneath
   let gone = false; function off() { if (gone) return; gone = true; window.WORLD = null; root.classList.remove('has3d', 'hallside'); cv.remove(); wand.remove(); endTweens(); dispatchEvent(new Event('worldoff')); }
   const LEVELS = [1, .8, .62, .48]; let lvl = 0;
-  function size() { W = innerWidth; H = innerHeight; const px = Math.min(devicePixelRatio || 1, 1.75) * LEVELS[lvl], cap = Math.sqrt((small ? 1.15e6 : 2.3e6) * LEVELS[lvl] / (W * H)); q = Math.min(px, cap); R.setPixelRatio(q); R.setSize(W, H, false); film.size(Math.round(W * q), Math.round(H * q), lvl > 1 ? 0 : 4); cam.aspect = W / H; cam.fov = W > H ? 52 : 74; cam.updateProjectionMatrix(); tanV = Math.tan(cam.fov * Math.PI / 360); const h = H * q / 2 / tanV; sp.mesh.material.uniforms.h.value = pat.u.h.value = hall.weather.h.value = h; const d = Math.min(devicePixelRatio || 1, 2); wand.width = W * d; wand.height = H * d; }
+  function size() { W = innerWidth; H = innerHeight; const px = Math.min(devicePixelRatio || 1, 1.75) * LEVELS[lvl], cap = Math.sqrt((small ? 1.15e6 : 2.3e6) * LEVELS[lvl] / (W * H)); q = Math.min(px, cap); R.setPixelRatio(q); R.setSize(W, H, false); film.size(Math.round(W * q), Math.round(H * q), lvl > 1 && !small ? 0 : 4); cam.aspect = W / H; cam.fov = W > H ? 52 : 74; cam.updateProjectionMatrix(); tanV = Math.tan(cam.fov * Math.PI / 360); const h = H * q / 2 / tanV; sp.mesh.material.uniforms.h.value = pat.u.h.value = hall.weather.h.value = h; const d = Math.min(devicePixelRatio || 1, 2); wand.width = W * d; wand.height = H * d; }
   addEventListener('resize', size); size();
 
   /* ---- placing a 3D thing exactly where the page has a gap for it ---- */
@@ -143,11 +143,15 @@ function start() {
   function wandlight(dt) { if (!trail.length) { if (drew) { g2.clearRect(0, 0, wand.width, wand.height); drew = false; } return; } const d = wand.width / W; g2.setTransform(d, 0, 0, d, 0, 0); g2.clearRect(0, 0, W, H); g2.globalCompositeOperation = 'lighter'; if (trail.length > 160) trail.splice(0, trail.length - 160); for (let i = trail.length - 1; i >= 0; i--) { const p = trail[i]; p.l -= dt * 1.7; if (p.l <= 0) { trail.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; const s = p.s * 4 * p.l; g2.globalAlpha = p.l * .8; g2.drawImage(gold2, p.x - s / 2, p.y - s / 2, s, s); } g2.globalAlpha = 1; drew = true; }
 
   /* ---- every frame ---- */
-  let last = performance.now(), slow = 0, seen = 0, acc = 0, thunder = 5, skipFrame = false;
+  let last = performance.now(), slow = 0, seen = 0, acc = 0, thunder = 5, skipFrame = false, limit = .027, was = -1;
   function frame(now) {
     if (gone) return; requestAnimationFrame(frame); if (document.hidden || held) { last = now; return; }
     const raw = (now - last) / 1000; last = now; const dt = Math.min(.05, raw);
-    if (raw < .3) { seen++; acc += raw; if (seen === 50) { W0.fps = Math.round(50 / acc); if (acc / 50 > .027) slow++; else slow = Math.max(0, slow - 1); if (slow >= 2 && lvl < LEVELS.length - 1) { lvl++; slow = 0; size(); } else if (slow >= 3 && acc / 50 > .055) return off(); seen = acc = 0; } }
+    if (raw < .3) { seen++; acc += raw; if (seen === 50) { W0.fps = Math.round(50 / acc); const av = acc / 50;
+      // A phone saving battery holds every page at 30 frames a second, however little we draw. If one step down changes nothing, take the sharp picture back.
+      if (was >= 0) { if (av > .0315 && av < .036) { lvl = was; limit = .038; size(); } was = -1; slow = 0; }
+      else { if (av > limit) slow++; else slow = Math.max(0, slow - 1); if (slow >= 2 && lvl < LEVELS.length - 1) { if (limit < .03 && av < .036) was = lvl; lvl++; slow = 0; size(); } else if (slow >= 3 && av > .055) return off(); }
+      seen = acc = 0; } }
     advance(dt, true);
   }
   let held = false;
