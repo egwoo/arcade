@@ -230,3 +230,10 @@ dialog{border:0;padding:0;background:none;width:min(94vw,600px);max-height:88dvh
 .tl{position:absolute;left:0;top:0;display:grid;justify-items:center;will-change:transform;animation:fade .5s .7s backwards}.tl b{font:700 46px/1 Almendra,serif;text-shadow:0 3px 0 #000a,0 0 18px #000}.tl span{font-size:20px;text-shadow:0 1px 6px #000,0 0 14px #000}.tl.win b{font-size:76px;color:#ffe49a;text-shadow:0 3px 0 #000a,0 0 34px var(--g)}.tl .pop{animation:pop1 .22s ease-out}@keyframes pop1{40%{transform:scale(1.22) translateY(-5px)}}
 html:not(.tv) .tl b{font-size:32px}html:not(.tv) .tl.win b{font-size:48px}html:not(.tv) .tl span{font-size:14px}
 .has3d .feast .glass{display:none}.has3d.tv .feast .gl b{font-size:52px}.has3d.tv .feast .gl span{font-size:20px}.has3d.tv .feast .glow{width:216px;margin-top:-110px}.tally.last.full h1{opacity:0;transition:opacity .3s;animation:none}.tally.last p{top:5%}
+
+/* a year for every player */
+.who{display:grid;justify-items:start;min-width:0}.who>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.yr{font:italic 17px/1.2 "IM Fell English",serif;color:#5b2a12;min-height:0;padding:3px 22px 3px 0;border:0;border-bottom:1.5px dotted #6d4a26;border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(45deg,#0000 50%,#6d4a26 50%) right 9px top 11px/6px 6px no-repeat,linear-gradient(-45deg,#0000 50%,#6d4a26 50%) right 3px top 11px/6px 6px no-repeat}.yr:focus-visible{outline:3px solid #4aa3d8;outline-offset:2px}
+.tip{font-style:italic;font-size:17px;line-height:1.25;margin-top:10px}.tv .tip{margin-top:6px;font-size:16px}
+.turn small,.letter h2 small{display:block;font:italic 17px/1.2 "IM Fell English",serif;color:#6b3a16}
+.years{display:grid;gap:4px;margin-top:8px}.years label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:21px;padding:6px 0;border-bottom:1px solid #6d4a2655}.years .yr{font-size:20px}

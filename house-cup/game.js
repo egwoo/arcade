@@ -39,6 +39,9 @@ const btn = (act, label, cls = '', more = '') => `<button type="button" class="$
 const names = h => S.setup.players.filter(p => p.h === h).map(p => p.n);
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const answerer = h => { const n = names(h); return n.length ? n[S.game.asked[h] % n.length] : H[h].name; };
+const YEAR = { first: 'First year', fifth: 'Fifth year', seventh: 'Seventh year', prof: 'Professor' };
+const kind = y => (YEAR[y] || '').replace(' ', '-');
+const yearPick = i => { const p = S.setup.players[i], y = p.y || S.setup.level; return `<select class="yr" data-y="${i}" aria-label="${esc(p.n)}’s year">${R.YEARS.map(k => `<option value="${k}" ${k === y ? 'selected' : ''}>${YEAR[k]}</option>`).join('')}</select>`; };
 const tools = extra => `<nav class="tools">${extra || ''}${full() ? btn('full', document.fullscreenElement ? 'Exit full screen' : 'Full screen') : ''}${btn('rules', 'Rules')}${btn('sound', 'Sound')}</nav>`;
 const words = t => t.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
 const sparks = n => `<span class="sparks" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--a:${(360 / n * i + rnd() * 14).toFixed(0)}deg;--r:${(60 + rnd() * 90).toFixed(0)}px;--t:${(rnd() * .15).toFixed(2)}s"></i>`).join('')}</span>`;
@@ -70,7 +73,8 @@ const SCREENS = {
     <header><div class="hatbox">${A.hat}</div><div><h1>The Sorting</h1><p id="verse">I’ve sat on heads of every size <br>and never lost the knack.<br>So call your names, and I’ll advise. <br>(I don’t take houses back.)</p></div></header>
     <section class="parch roll"><h2>Who is playing?</h2>
       <form id="add"><input id="nm" name="nm" maxlength="18" autocomplete="off" enterkeyhint="done" placeholder="A name" aria-label="Player’s name"><button class="wax">Add</button></form>
-      <ul>${P.map((p, i) => `<li><span class="who">${esc(p.n)}</span><span class="pick">${R.ORDER.map(h => btn('house', A.crest(h), p.h === h ? 'on' : '', `data-i="${i}" data-h="${h}" aria-label="${esc(p.n)}: ${H[h].name}" aria-pressed="${p.h === h}"`)).join('')}</span>${btn('drop', '×', 'x', `data-i="${i}" aria-label="Remove ${esc(p.n)}"`)}</li>`).join('') || '<li class="none">Add everyone at the table. Tap a crest if they already know their house, or let the Hat decide.</li>'}</ul>
+      <ul>${P.map((p, i) => `<li><span class="who"><span>${esc(p.n)}</span>${yearPick(i)}</span><span class="pick">${R.ORDER.map(h => btn('house', A.crest(h), p.h === h ? 'on' : '', `data-i="${i}" data-h="${h}" aria-label="${esc(p.n)}: ${H[h].name}" aria-pressed="${p.h === h}"`)).join('')}</span>${btn('drop', '×', 'x', `data-i="${i}" aria-label="Remove ${esc(p.n)}"`)}</li>`).join('') || '<li class="none">Add everyone at the table. Tap a crest if they already know their house, or let the Hat decide.</li>'}</ul>
+      ${P.length > 1 ? '<p class="tip">Does someone always win? Raise the year under their name. They get harder questions for the same points.</p>' : ''}
       ${P.some(p => !p.h) ? `<div class="hatrow">${btn('sort', 'Let the Hat sort ' + (P.some(p => p.h) ? 'the rest' : 'everyone'), 'wax')}<label class="want">into <select id="want">${[2, 3, 4].map(n => `<option ${st.want === n ? 'selected' : ''}>${n}</option>`).join('')}</select> houses</label></div>` : ''}</section>
     <section class="parch terms"><h2>What shall we study?</h2>
       <fieldset><legend>Books</legend>${opt('deck', 'one', 'Book one only', `The new series · ${count('one')} questions`)}${opt('deck', 'all', 'All seven books', `The whole story · ${count('all')} questions`)}</fieldset>
@@ -84,7 +88,7 @@ const SCREENS = {
     const g = S.game, h = R.up(g), done = R.finished(g);
     return `<main class="map">${tools((S.back.length ? btn('undo', 'Turn back time') : '') + btn('gate', 'Leave'))}
     <header><h1>The House Cup Map</h1>
-    ${done ? `<p class="turn">Every room is explored. The Goblet of Fire is waiting.</p>` : `<p class="turn">${A.crest(h)}<span><b>${esc(answerer(h))}</b> chooses a room for ${H[h].name}</span></p>`}</header>
+    ${done ? `<p class="turn">Every room is explored. The Goblet of Fire is waiting.</p>` : `<p class="turn">${A.crest(h)}<span><b>${esc(answerer(h))}</b> chooses a room for ${H[h].name}${R.mixed(g) ? `<small>${kind(R.yearUp(g, h))} questions</small>` : ''}</span></p>`}</header>
     <div class="walk" aria-hidden="true" style="--ink:${h === 'h' ? '#7a5200' : H[h].a}">${Array.from({ length: 16 }, (_, i) => `<i style="--i:${i}">${A.feet}</i>`).join('')}<b>${done ? 'Peeves' : esc(answerer(h))}</b></div>
     <div class="rooms n${g.board.length}">${g.board.map((r, ri) => { const t = Q[g.deck].rooms.find(x => x.id === r.id); return `<section class="room"><h2>${t.name}</h2><p>${t.sub}</p><div class="seals">${r.cells.map((c, ci) => c.by ? `<span class="seal spent" title="${c.by === 'x' ? 'Nobody' : H[c.by].name}">${c.by === 'x' ? '<em>lost</em>' : A.crest(c.by, true)}</span>` : btn('open', c.v, 'seal', `data-r="${ri}" data-c="${ci}" aria-label="${t.name}, ${c.v} points"`)).join('')}</div></section>`; }).join('')}</div>
     <div class="last">${btn('goblet', done ? 'Approach the Goblet' : 'Skip to the Goblet of Fire', done ? 'wax big' : 'plain')}</div></main>${bar()}`;
@@ -103,7 +107,7 @@ const SCREENS = {
     if (c.phase === 'answer') body = `${ans}<h3 class="hadit">Who had it?</h3><div class="award">${[c.house, ...others].map(h => btn('award', `${A.crest(h)}<span>${H[h].name}${h === c.house ? '' : ' steals'}</span><b>+${R.worth(g, h)}</b>`, '', `data-h="${h}"`)).join('')}${btn('award', 'Nobody had it', 'none', 'data-h=""')}</div>`;
     if (c.phase === 'done') body += `${ans}<p class="got">${c.got.h ? `${c.got.p} points to ${H[c.got.h].name}` : 'No points this time'}</p>${btn('next', 'Back to the map', 'wax big')}`;
     return `<main class="hall ask">${candles()}${tools(c.phase === 'read' ? btn('close', 'Put it back') : '')}
-      <article class="letter parch"><header><span>${A.crest(c.house)}</span><h2>${room.name}</h2><b class="val">${v}${c.felix || c.caught ? ' ×2' : ''}</b></header>
+      <article class="letter parch"><header><span>${A.crest(c.house)}</span><h2>${room.name}${c.level && R.mixed(g) ? `<small>${kind(c.level)} question</small>` : ''}</h2><b class="val">${v}${c.felix || c.caught ? ' ×2' : ''}</b></header>
       ${live && S.setup.secs ? `<div class="candle" role="timer" aria-label="Time left"><i><u></u></i><span id="left"></span></div>` : ''}
       <h1 class="q">${words(q[1])}</h1>${body}</article></main>${bar()}`;
   },
@@ -111,7 +115,7 @@ const SCREENS = {
   goblet: () => {
     const g = S.game, f = g.final, [q, a, cite, note] = Q[g.deck].finals[f.i] || Q[g.deck].finals[0];
     let body = '';
-    if (f.phase === 'stake') body = `<h1>The Goblet of Fire</h1><p>One last question, and every house answers it. Write nothing yet: first decide how many of your points to risk.</p><div class="stakes">${g.houses.map(h => `<div>${A.crest(h)}<span>${H[h].name}<small>has ${g.scores[h]}, may risk up to ${R.maxStake(g, h)}</small></span><span class="step">${btn('stake', '−', '', `data-h="${h}" data-d="-10" aria-label="${H[h].name} risks less"`)}<b>${f.stake[h]}</b>${btn('stake', '+', '', `data-h="${h}" data-d="10" aria-label="${H[h].name} risks more"`)}${btn('stake', 'All', '', `data-h="${h}" data-d="all" aria-label="${H[h].name} risks everything"`)}</span></div>`).join('')}</div>${btn('drop-names', 'Drop the names in the Goblet', 'wax big')}`;
+    if (f.phase === 'stake') body = `<h1>The Goblet of Fire</h1><p>One last question, and every house answers it. Write nothing yet: first decide how many of your points to risk.</p><div class="stakes">${g.houses.map(h => `<div>${A.crest(h)}<span>${H[h].name}<small>has ${g.scores[h]}, ${R.aged(g, h) ? 'but the Age Line stops it at' : 'may risk up to'} ${R.maxStake(g, h)}</small></span><span class="step">${btn('stake', '−', '', `data-h="${h}" data-d="-10" aria-label="${H[h].name} risks less"`)}<b>${f.stake[h]}</b>${btn('stake', '+', '', `data-h="${h}" data-d="10" aria-label="${H[h].name} risks more"`)}${btn('stake', 'All', '', `data-h="${h}" data-d="all" aria-label="${H[h].name} risks everything"`)}</span></div>`).join('')}</div>${btn('drop-names', 'Drop the names in the Goblet', 'wax big')}`;
     if (f.phase === 'read') body = `<h1 class="q">${words(q)}</h1><p>It’s one short answer. Each house writes it down, then you all show at once. Spelling doesn’t count.</p>${S.setup.secs ? '<div class="candle" role="timer" aria-label="Time left"><i><u></u></i><span id="left"></span></div>' : ''}${btn('final-answer', 'Reveal the answer', 'wax big')}`;
     if (f.phase === 'mark') body = `<h1 class="q small">${esc(q)}</h1><div class="ans">${reveal(esc(a))}${note ? `<p class="note">${esc(note)}</p>` : ''}<p class="cite">${esc(cite)}</p></div><div class="stakes">${g.houses.map(h => `<div>${A.crest(h)}<span>${H[h].name}<small>risked ${f.stake[h]}</small></span><span class="step mark">${btn('mark', 'Right', f.ok[h] === true ? 'on' : '', `data-h="${h}" data-ok="1" aria-pressed="${f.ok[h] === true}"`)}${btn('mark', 'Wrong', f.ok[h] === false ? 'on' : '', `data-h="${h}" data-ok="" aria-pressed="${f.ok[h] === false}"`)}</span></div>`).join('')}</div>${btn('award-cup', 'Award the House Cup', 'wax big', g.houses.every(h => h in f.ok) ? '' : 'disabled')}`;
     return `<main class="hall fireside">${tools(f.phase === 'stake' ? btn('map', 'Back to the map') : '')}<div class="pair"><div class="gob">${A.goblet}</div><article class="parch letter">${body}</article></div></main>${bar()}`;
@@ -148,7 +152,7 @@ function light(total, lag = 0) {
 
 function draw(relight, fx = '') {
   const y = S.screen === draw.last ? scrollY : 0, focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act;
-  document.body.className = 'on-' + S.screen; app.innerHTML = SCREENS[S.screen](); if (fx) $('main').dataset.fx = fx;
+  document.body.className = 'on-' + S.screen; if (S.game) R.years(S.game, S.setup.players); app.innerHTML = SCREENS[S.screen](); if (fx) $('main').dataset.fx = fx;
   if (y || draw.last !== S.screen) scrollTo(0, y);
   if (focus && draw.last === S.screen) { const n = $(`[data-act="${focus}"]:not(:disabled)`); if (n && focus !== 'answer') n.focus({ preventScroll: true }); }
   if (draw.last !== S.screen || fx === 'new') w3('screen', S.screen, S.screen === 'question' ? S.game.board[S.game.cur.r].id : '');
@@ -249,7 +253,7 @@ const ACT = {
   sort: hatSort,
   begin() { S.game = R.newGame(Q, S.setup, S.used, rnd); S.back = []; SFX.fan(); go('map', false, 'unfold'); shout(`<b>${H[R.up(S.game)].name} goes first</b><span>Break any seal on the map.</span>`, 2000); },
   open: moment(async b => {
-    clearTimeout(shout.t); snap(); const v = b.textContent; R.open(S.game, +b.dataset.r, +b.dataset.c);
+    clearTimeout(shout.t); snap(); const v = b.textContent; R.open(S.game, +b.dataset.r, +b.dataset.c, Q, S.used, rnd);
     if (in3d()) { // the map melts away from the tapped seal, and the seal itself comes up to meet you
       const r = b.getBoundingClientRect(), m = $('main'), o = m.getBoundingClientRect(), f = tv ? HT / innerHeight : 1, n = $('.bar').getBoundingClientRect(), cx = tv ? n.left / 2 : innerWidth / 2, cy = tv ? innerHeight * .48 : n.top * .46, x = (r.left + r.width / 2 - o.left) * f, y = (r.top + r.height / 2 - o.top) * f;
       over.innerHTML = `<i class="melt" style="--x:${(r.left + r.width / 2) * f}px;--y:${(r.top + r.height / 2) * f}px"></i>`; m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); document.body.classList.add('dissolve');
@@ -259,14 +263,14 @@ const ACT = {
     await wait(560); SFX.crack(); await wait(170); go('question', true, 'new'); $('.crack').classList.add('off'); await wait(420); over.innerHTML = '';
   }),
   skip() { clearTimeout(shout.t); over.innerHTML = ''; },
-  close() { S.game = JSON.parse(S.back.pop()); go('map'); },
+  close() { const { r, c } = S.game.cur, x = R.cell(S.game); S.game = JSON.parse(S.back.pop()); Object.assign(S.game.board[r].cells[c], { i: x.i, at: x.at }); go('map'); },
   catch() { clearTimeout(flying); const c = S.game.cur; c.caught = true; c.phase = 'read'; SFX.fan(); w3('caught'); draw(true, 'new'); shout('<b>Caught it!</b><span>Double points for this question.</span>'); },
   answer() { S.game.cur.phase = 'answer'; markUsed(); SFX.reveal(); draw(false, 'answer'); w3('revelio', $('.letter')); },
   choices() { R.choices(Q, S.game, rnd); markUsed(); SFX.deal(); draw(true, 'deal'); },
   charm(b) {
     const g = S.game, c = g.cur, k = b.dataset.k, cl = R.cell(g); g.charms[c.house][k] = 0; SFX.snitch();
     if (k === 'felix') { c.felix = true; w3('felix'); const left = end - Date.now(); draw(false, 'felix'); if (S.setup.secs) { light(S.setup.secs); end = Date.now() + Math.max(0, left); } return; }
-    if (k === 'owl') { markUsed(); cl.i = R.draw(Q, g.deck, g.board[c.r].id, R.tier(g.level, cl.v), S.used, rnd, g.board[c.r].cells.map(x => x.i)); return ACT.owl(); }
+    if (k === 'owl') { markUsed(); const y = c.level || g.level; cl.i = R.draw(Q, g.deck, g.board[c.r].id, R.tier(y, cl.v), S.used, rnd, R.inRoom(g.board[c.r], cl)); if (cl.at) cl.at[y] = cl.i; return ACT.owl(); }
     R.choices(Q, g, rnd); markUsed(); const right = c.choices.indexOf(R.question(Q, g)[2]); c.gone = R.shuffle([0, 1, 2, 3].filter(i => i !== right), rnd).slice(0, 2); SFX.deal(); w3('vanish'); draw(true, 'deal vanish');
   },
   owl: moment(async () => { SFX.owl(); if (in3d()) { SFX.whoosh(1.6); document.body.classList.add('showtime'); w3('owl'); await wait(700); } else over.innerHTML = `<div class="post">${A.owl}</div>`; await wait(850); document.body.classList.remove('showtime'); draw(true, 'new'); await wait(850); over.innerHTML = ''; }),
@@ -285,7 +289,7 @@ const ACT = {
   'award-cup': moment(async () => { const g = S.game; g.houses.forEach(h => g.scores[h] += g.final.ok[h] ? g.final.stake[h] : -g.final.stake[h]); g.final.phase = 'over'; save(); if (in3d()) await reckoning(); go('feast', false, 'feast'); w3('feast', winners(g)); SFX.whoosh(1.2); if (in3d()) { SFX.fan(); return SFX.crowd(5); } const z = Object.fromEntries(g.houses.map(h => [h, 0])); SFX.gems(22); pour(app, z, g.scores, calm ? 1 : 2300, 300); setTimeout(() => { SFX.fan(); SFX.crowd(5); }, calm ? 0 : 2500); }),
   again() { S.game = null; go('sorting'); },
   mischief() { S.game = null; S.back = []; SFX.music(false); SFX.lake(true); SFX.out(); go('gate'); shout('<b>Mischief managed</b>', 1800); },
-  adjust(b) { const h = b.dataset.h; dialog(`<h2>Correct ${H[h].name}’s score</h2><p class="num">${S.game.scores[h]}</p><div class="step">${[-10, -5, 5, 10].map(d => btn('nudge', (d > 0 ? '+' : '−') + Math.abs(d), '', `data-h="${h}" data-d="${d}"`)).join('')}</div>${btn('shut', 'Done', 'wax')}`); },
+  adjust(b) { const h = b.dataset.h; const who = S.setup.players.map((p, i) => p.h === h ? `<label><span>${esc(p.n)}</span>${yearPick(i)}</label>` : '').join(''); dialog(`<h2>Correct ${H[h].name}’s score</h2><p class="num">${S.game.scores[h]}</p><div class="step">${[-10, -5, 5, 10].map(d => btn('nudge', (d > 0 ? '+' : '−') + Math.abs(d), '', `data-h="${h}" data-d="${d}"`)).join('')}</div>${who ? `<h2 class="gap">Too easy? Too hard?</h2><p>Change a player’s year from the next question on.</p><div class="years">${who}</div>` : ''}${btn('shut', 'Done', 'wax')}`); },
   nudge(b) { const h = b.dataset.h; S.game.scores[h] += +b.dataset.d; $('.num', dlg).textContent = S.game.scores[h]; SFX.tap(); save(); },
   shut() { dlg.close(); },
   full() {
@@ -293,7 +297,7 @@ const ACT = {
     if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
   },
-  rules() { dialog(`<h2>How to play</h2><ol><li>Houses take turns. Break a seal on the map to get a question. Bigger numbers are harder.</li><li>Answer aloud from memory for full points, or ask for four choices and play for half.</li><li>If a house misses, the others can steal for half. Write your guesses down before the answer is revealed.</li><li>With four choices, a wrong pick passes the question to the next house.</li><li>Each house has three pieces of magic: Felix Felicis, Owl Post, and Evanesco. Each works once.</li><li>The Golden Snitch hides under one seal. Catch it and that question is worth double.</li><li>The Goblet of Fire asks the last question. Risk as many points as you dare.</li></ol><p>Every answer comes from the books, and says which chapter. If the films disagree, the books win. Tap an hourglass to correct a score.</p>${btn('shut', 'Close', 'wax')}`); }
+  rules() { dialog(`<h2>How to play</h2><ol><li>Houses take turns. Break a seal on the map to get a question. Bigger numbers are harder.</li><li>Answer aloud from memory for full points, or ask for four choices and play for half.</li><li>If a house misses, the others can steal for half. Write your guesses down before the answer is revealed.</li><li>With four choices, a wrong pick passes the question to the next house.</li><li>Each house has three pieces of magic: Felix Felicis, Owl Post, and Evanesco. Each works once.</li><li>The Golden Snitch hides under one seal. Catch it and that question is worth double.</li><li>The Goblet of Fire asks the last question. Risk as many points as you dare.</li><li>Players can have different years. Older years get harder questions for the same points, earn only 5 for stealing from a younger player, and can risk only half their points at the Goblet if they’re ahead.</li></ol><p>Every answer comes from the books, and says which chapter. If the films disagree, the books win. Tap an hourglass to correct a score or change a player’s year.</p>${btn('shut', 'Close', 'wax')}`); }
 };
 document.addEventListener('click', e => { if (document.body.classList.contains('showtime')) { w3('skip'); if (showtime.stop) showtime.stop(); return; } if (document.body.classList.contains('dissolve')) return void w3('skip'); const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b); else if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { if (S.game && S.screen !== 'gate') { const el = $('.bar'); if (el) el.outerHTML = bar(); save(); } });
@@ -306,7 +310,7 @@ document.addEventListener('change', async e => {
   let kept = true; try { await shelf('readwrite', s => s.put(file, 'song')); } catch (x) { kept = false; }
   ACT.sound(); if (!kept) $('#oops').textContent = 'It will play now, but you’ll need to choose it again next time.';
 });
-document.addEventListener('change', e => { const t = e.target; if (t.id === 'song') return; if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' || t.name === 'level' ? t.value : +t.value; save(); });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'song') return; if (t.dataset.y) { const p = S.setup.players[t.dataset.y]; p.y = t.value; if (!dlg.open && t.value === S.setup.level) delete p.y; SFX.tap(); if (dlg.open && S.screen === 'map') draw(); } else if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' || t.name === 'level' ? t.value : +t.value; if (t.name === 'level') document.querySelectorAll('.roll [data-y]').forEach(e => e.value = S.setup.players[e.dataset.y].y || t.value); save(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); });
 document.addEventListener('click', () => { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }, { once: true });
 addEventListener('resize', layout); document.addEventListener('focusout', () => setTimeout(layout, 300));
