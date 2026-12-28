@@ -6,12 +6,12 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* The 3D world is an extra. When a browser can't draw it, every call here does nothing and the drawn scenes stay. */
 const w3 = (f, ...a) => window.WORLD && WORLD[f] ? WORLD[f](...a) : undefined, in3d = () => !!window.WORLD;
 /* Clear the page for a moment so everyone watches the Hall. Tap to skip. */
-async function showtime(f, ...a) { if (!in3d()) return; document.body.classList.add('showtime'); over.innerHTML = ''; await Promise.race([w3(f, ...a), wait(12000), new Promise(r => showtime.stop = r)]); showtime.stop = null; document.body.classList.remove('showtime'); }
+async function showtime(f, ...a) { if (!in3d()) return; document.body.classList.add('showtime'); over.innerHTML = ''; await Promise.race([(async () => w3(f, ...a))().catch(e => console.error(e)), wait(12000), new Promise(r => showtime.stop = r)]); showtime.stop = null; document.body.classList.remove('showtime'); }
 const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 const KEY = 'house-cup-1';
 const base = () => ({ screen: 'gate', setup: { players: [], deck: 'one', level: 'fifth', rooms: 6, secs: 60, want: 2 }, game: null, used: [], sound: true, music: true, song: '', back: [] });
 let S = base();
-try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); S.setup = Object.assign(base().setup, S.setup); } catch (e) {}
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); S.setup = Object.assign(base().setup, S.setup); S.setup.players.forEach(p => p.y = p.y || S.setup.level); } catch (e) {}
 const count = d => Q[d].rooms.reduce((n, r) => n + r.q.length, Q[d].finals.length);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 SFX.set(S.sound); SFX.setMusic(S.music);
@@ -41,7 +41,7 @@ const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and 
 const answerer = h => { const n = names(h); return n.length ? n[S.game.asked[h] % n.length] : H[h].name; };
 const YEAR = { first: 'First year', fifth: 'Fifth year', seventh: 'Seventh year', prof: 'Professor' };
 const kind = y => (YEAR[y] || '').replace(' ', '-');
-const yearPick = i => { const p = S.setup.players[i], y = p.y || S.setup.level; return `<select class="yr" data-y="${i}" aria-label="${esc(p.n)}’s year">${R.YEARS.map(k => `<option value="${k}" ${k === y ? 'selected' : ''}>${YEAR[k]}</option>`).join('')}</select>`; };
+const yearPick = i => { const p = S.setup.players[i], y = p.y; return `<select class="yr" data-y="${i}" aria-label="${esc(p.n)}’s year">${R.YEARS.map(k => `<option value="${k}" ${k === y ? 'selected' : ''}>${YEAR[k]}</option>`).join('')}</select>`; };
 const tools = extra => `<nav class="tools">${extra || ''}${full() ? btn('full', document.fullscreenElement ? 'Exit full screen' : 'Full screen') : ''}${btn('rules', 'Rules')}${btn('sound', 'Sound')}</nav>`;
 const words = t => t.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
 const sparks = n => `<span class="sparks" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--a:${(360 / n * i + rnd() * 14).toFixed(0)}deg;--r:${(60 + rnd() * 90).toFixed(0)}px;--t:${(rnd() * .15).toFixed(2)}s"></i>`).join('')}</span>`;
@@ -74,13 +74,12 @@ const SCREENS = {
     <section class="parch roll"><h2>Who is playing?</h2>
       <form id="add"><input id="nm" name="nm" maxlength="18" autocomplete="off" enterkeyhint="done" placeholder="A name" aria-label="Player’s name"><button class="wax">Add</button></form>
       <ul>${P.map((p, i) => `<li><span class="who"><span>${esc(p.n)}</span>${yearPick(i)}</span><span class="pick">${R.ORDER.map(h => btn('house', A.crest(h), p.h === h ? 'on' : '', `data-i="${i}" data-h="${h}" aria-label="${esc(p.n)}: ${H[h].name}" aria-pressed="${p.h === h}"`)).join('')}</span>${btn('drop', '×', 'x', `data-i="${i}" aria-label="Remove ${esc(p.n)}"`)}</li>`).join('') || '<li class="none">Add everyone at the table. Tap a crest if they already know their house, or let the Hat decide.</li>'}</ul>
-      ${P.length > 1 ? '<p class="tip">Does someone always win? Raise the year under their name. They get harder questions for the same points.</p>' : ''}
+      ${P.length ? '<p class="tip">Choose a year under each name. First years get easy questions and Professors the hardest, all for the same points.</p>' : ''}
       ${P.some(p => !p.h) ? `<div class="hatrow">${btn('sort', 'Let the Hat sort ' + (P.some(p => p.h) ? 'the rest' : 'everyone'), 'wax')}<label class="want">into <select id="want">${[2, 3, 4].map(n => `<option ${st.want === n ? 'selected' : ''}>${n}</option>`).join('')}</select> houses</label></div>` : ''}</section>
     <section class="parch terms"><h2>What shall we study?</h2>
       <fieldset><legend>Books</legend>${opt('deck', 'one', 'Book one only', `The new series · ${count('one')} questions`)}${opt('deck', 'all', 'All seven books', `The whole story · ${count('all')} questions`)}</fieldset>
-      <fieldset><legend>Difficulty</legend>${opt('level', 'first', 'First years', 'Easy all the way')}${opt('level', 'fifth', 'Fifth years', 'Easy, then harder')}${opt('level', 'seventh', 'Seventh years', 'For Potterheads')}</fieldset>
       <fieldset class="len"><legend>Length</legend>${opt('rooms', 3, 'Three rooms', '15 questions')}${opt('rooms', 6, 'Six rooms', '30 questions')}</fieldset>
-      <fieldset><legend>Candle</legend>${opt('secs', 30, '30 seconds')}${opt('secs', 60, '60 seconds')}${opt('secs', 0, 'Never burns out')}</fieldset>
+      <fieldset class="three"><legend>Candle</legend>${opt('secs', 30, '30 seconds')}${opt('secs', 60, '60 seconds')}${opt('secs', 0, 'Never burns out')}</fieldset>
       ${btn('begin', 'Open the map', 'wax big', ready ? '' : 'disabled')}${ready ? '' : `<p class="hint">${P.length ? 'Everyone needs a house first.' : 'Add at least one player first.'}</p>`}</section></main>`;
   },
 
@@ -251,13 +250,13 @@ const ACT = {
   house(b) { S.setup.players[b.dataset.i].h = b.dataset.h; SFX.tap(); draw(); },
   drop(b) { S.setup.players.splice(b.dataset.i, 1); draw(); },
   sort: hatSort,
-  begin() { S.game = R.newGame(Q, S.setup, S.used, rnd); S.back = []; SFX.fan(); go('map', false, 'unfold'); shout(`<b>${H[R.up(S.game)].name} goes first</b><span>Break any seal on the map.</span>`, 2000); },
+  begin() { S.setup.level = R.common(S.setup.players); S.game = R.newGame(Q, S.setup, S.used, rnd); S.back = []; SFX.fan(); go('map', false, 'unfold'); shout(`<b>${H[R.up(S.game)].name} goes first</b><span>Break any seal on the map.</span>`, 2000); },
   open: moment(async b => {
     clearTimeout(shout.t); snap(); const v = b.textContent; R.open(S.game, +b.dataset.r, +b.dataset.c, Q, S.used, rnd);
     if (in3d()) { // the map melts away from the tapped seal, and the seal itself comes up to meet you
       const r = b.getBoundingClientRect(), m = $('main'), o = m.getBoundingClientRect(), f = tv ? HT / innerHeight : 1, n = $('.bar').getBoundingClientRect(), cx = tv ? n.left / 2 : innerWidth / 2, cy = tv ? innerHeight * .48 : n.top * .46, x = (r.left + r.width / 2 - o.left) * f, y = (r.top + r.height / 2 - o.top) * f;
       over.innerHTML = `<i class="melt" style="--x:${(r.left + r.width / 2) * f}px;--y:${(r.top + r.height / 2) * f}px"></i>`; m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); document.body.classList.add('dissolve');
-      await Promise.race([w3('seal', r, v, cx, cy), wait(5000)]); go('question', true, 'new'); $('main').dataset.fx = 'new open'; over.innerHTML = ''; return;
+      await Promise.race([(async () => w3('seal', r, v, cx, cy))().catch(e => console.error(e)), wait(5000)]); go('question', true, 'new'); $('main').dataset.fx = 'new open'; over.innerHTML = ''; return;
     }
     over.innerHTML = `<div class="crack"><b class="seal">${v}</b><b class="seal l">${v}</b><b class="seal r">${v}</b>${sparks(20)}</div>`; SFX.tap();
     await wait(560); SFX.crack(); await wait(170); go('question', true, 'new'); $('.crack').classList.add('off'); await wait(420); over.innerHTML = '';
@@ -297,11 +296,11 @@ const ACT = {
     if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
   },
-  rules() { dialog(`<h2>How to play</h2><ol><li>Houses take turns. Break a seal on the map to get a question. Bigger numbers are harder.</li><li>Answer aloud from memory for full points, or ask for four choices and play for half.</li><li>If a house misses, the others can steal for half. Write your guesses down before the answer is revealed.</li><li>With four choices, a wrong pick passes the question to the next house.</li><li>Each house has three pieces of magic: Felix Felicis, Owl Post, and Evanesco. Each works once.</li><li>The Golden Snitch hides under one seal. Catch it and that question is worth double.</li><li>The Goblet of Fire asks the last question. Risk as many points as you dare.</li><li>Players can have different years. Older years get harder questions for the same points, earn only 5 for stealing from a younger player, and can risk only half their points at the Goblet if they’re ahead.</li></ol><p>Every answer comes from the books, and says which chapter. If the films disagree, the books win. Tap an hourglass to correct a score or change a player’s year.</p>${btn('shut', 'Close', 'wax')}`); }
+  rules() { dialog(`<h2>How to play</h2><ol><li>Houses take turns. Break a seal on the map to get a question. Bigger numbers are harder, and so are higher years.</li><li>Answer aloud from memory for full points, or ask for four choices and play for half.</li><li>If a house misses, the others can steal for half. Write your guesses down before the answer is revealed.</li><li>With four choices, a wrong pick passes the question to the next house.</li><li>Each house has three pieces of magic: Felix Felicis, Owl Post, and Evanesco. Each works once.</li><li>The Golden Snitch hides under one seal. Catch it and that question is worth double.</li><li>The Goblet of Fire asks the last question. Risk as many points as you dare.</li><li>Players can have different years. Older years get harder questions for the same points, earn only 5 for stealing from a younger player, and can risk only half their points at the Goblet if they’re ahead.</li></ol><p>Every answer comes from the books, and says which chapter. If the films disagree, the books win. Tap an hourglass to correct a score or change a player’s year.</p>${btn('shut', 'Close', 'wax')}`); }
 };
 document.addEventListener('click', e => { if (document.body.classList.contains('showtime')) { w3('skip'); if (showtime.stop) showtime.stop(); return; } if (document.body.classList.contains('dissolve')) return void w3('skip'); const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b); else if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { if (S.game && S.screen !== 'gate') { const el = $('.bar'); if (el) el.outerHTML = bar(); save(); } });
-document.addEventListener('submit', e => { if (e.target.id !== 'add') return; e.preventDefault(); const v = $('#nm').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); v.forEach(n => S.setup.players.length < 16 && S.setup.players.push({ n: n.slice(0, 18), h: null })); SFX.tap(); draw(); $('#nm').focus(); });
+document.addEventListener('submit', e => { if (e.target.id !== 'add') return; e.preventDefault(); const v = $('#nm').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); v.forEach(n => S.setup.players.length < 16 && S.setup.players.push({ n: n.slice(0, 18), h: null, y: 'fifth' })); SFX.tap(); draw(); $('#nm').focus(); });
 document.addEventListener('change', async e => {
   if (e.target.id !== 'song' || !e.target.files[0]) return; const file = e.target.files[0], test = new Audio(URL.createObjectURL(file));
   const ok = await new Promise(r => { test.oncanplay = () => r(true); test.onerror = () => r(false); setTimeout(() => r(false), 6000); });
@@ -310,13 +309,15 @@ document.addEventListener('change', async e => {
   let kept = true; try { await shelf('readwrite', s => s.put(file, 'song')); } catch (x) { kept = false; }
   ACT.sound(); if (!kept) $('#oops').textContent = 'It will play now, but you’ll need to choose it again next time.';
 });
-document.addEventListener('change', e => { const t = e.target; if (t.id === 'song') return; if (t.dataset.y) { const p = S.setup.players[t.dataset.y]; p.y = t.value; if (!dlg.open && t.value === S.setup.level) delete p.y; SFX.tap(); if (dlg.open && S.screen === 'map') draw(); } else if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' || t.name === 'level' ? t.value : +t.value; if (t.name === 'level') document.querySelectorAll('.roll [data-y]').forEach(e => e.value = S.setup.players[e.dataset.y].y || t.value); save(); });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'song') return; if (t.dataset.y) { const p = S.setup.players[t.dataset.y]; p.y = t.value; SFX.tap(); if (dlg.open && S.screen === 'map') draw(); } else if (t.id === 'want') S.setup.want = +t.value; else if (t.type === 'radio') S.setup[t.name] = t.name === 'deck' ? t.value : +t.value; save(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); });
 document.addEventListener('click', () => { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }, { once: true });
 addEventListener('resize', layout); document.addEventListener('focusout', () => setTimeout(layout, 300));
 document.addEventListener('fullscreenchange', () => { const b = $('[data-act=full]'); if (b) b.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; layout(); });
 if (document.fonts) document.fonts.ready.then(fit);
-addEventListener('worldoff', () => { if (!busy && !sorting) draw(); });
-addEventListener('world', () => { WORLD.sfx = (n, ...a) => SFX[n] && SFX[n](...a); WORLD.boom = SFX.boom; WORLD.thunder = SFX.thunder; draw.last = ''; if (!busy && !sorting) draw(); });
+/* The 3D came or went: draw the same page again, exactly where everyone left it. */
+function redress() { draw.last = ''; draw.wax = 0; if (busy || sorting) return; const y = scrollY, n = $('#nm'), v = n && n.value, on = n && document.activeElement === n, t = $('.candle') && !$('.candle').classList.contains('out') ? end : 0; draw(); if (t) { light(S.screen === 'goblet' ? Math.max(90, S.setup.secs) : S.setup.secs); end = t; } if (S.screen === 'feast') w3('feast', winners(S.game)); if (v) $('#nm').value = v; if (on) $('#nm').focus({ preventScroll: true }); scrollTo(0, y); }
+addEventListener('worldoff', redress);
+addEventListener('world', () => { WORLD.sfx = (n, ...a) => SFX[n] && SFX[n](...a); WORLD.boom = SFX.boom; WORLD.thunder = SFX.thunder; redress(); });
 S.screen = 'gate'; layout(); draw();
 }

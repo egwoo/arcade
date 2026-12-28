@@ -1,5 +1,5 @@
 /* The director. game.js calls window.WORLD; every call is optional and the game plays without it. */
-import { THREE, T, rnd, clamp, lerp, ease, tween, pause, runTweens, finishTweens, endTweens, Film, Sparks, glowTex } from './core.js';
+import { THREE, T, rnd, clamp, lerp, ease, tween, pause, runTweens, finishTweens, endTweens, liveTweens, Film, Sparks, glowTex } from './core.js';
 import { buildCastle } from './castle.js';
 import { buildHall, MOODS, POSES, ORDER, HW } from './hall.js';
 import { Glasses, GZ } from './glasses.js';
@@ -7,6 +7,7 @@ import { Seal } from './seal.js';
 import { Patronus, Hat, Snitch, Goblet, makeCup, makeOwls } from './beasts.js';
 const root = document.documentElement, { HOUSES, crest } = window.ART, small = Math.min(innerWidth, innerHeight) < 560, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 function start() {
+  liveTweens(); const born = performance.now(), ears = new AbortController(), signal = ears.signal;
   const cv = document.createElement('canvas'); cv.id = 'world'; cv.setAttribute('aria-hidden', 'true');
   let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', alpha: false, failIfMajorPerformanceCaveat: !/soft3d/.test(location.search) }); } catch (e) { return; }
   if (!R.extensions.has('EXT_color_buffer_float') && !R.extensions.has('EXT_color_buffer_half_float')) return R.dispose();
@@ -18,10 +19,10 @@ function start() {
   const shine = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: T, k: { value: 0 }, c: { value: new THREE.Color('#ffd27a') } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float t,k;uniform vec3 c;varying vec2 u;void main(){float r=length(u)*2.,a=atan(u.y,u.x);float s=.5+.5*sin(a*9.+t*.5);s*=.6+.4*sin(a*17.-t*.8);gl_FragColor=vec4(c*k*(s*.55*smoothstep(1.,.1,r)*smoothstep(.0,.25,r)+exp(-r*4.)*.8),1.);}' })); shine.visible = false; cam.add(shine);
   let W = 1, H = 1, q = 1, tanV = 1, where = 'out', roll = 0, shake = 0; const pos = v3(0, 5.6, 17), look = v3(0, 9.4, -40), M = v3(), tmp = v3(), par = { x: 0, y: 0, tx: 0, ty: 0 };
   // give up gracefully: the drawn scenes are still there underneath
-  let gone = false; function off() { if (gone) return; gone = true; window.WORLD = null; root.classList.remove('has3d', 'hallside'); cv.remove(); wand.remove(); endTweens(); dispatchEvent(new Event('worldoff')); }
-  const LEVELS = [1, .8, .62, .48]; let lvl = 0;
-  function size() { W = innerWidth; H = innerHeight; const px = Math.min(devicePixelRatio || 1, 1.75) * LEVELS[lvl], cap = Math.sqrt((small ? 1.15e6 : 2.3e6) * LEVELS[lvl] / (W * H)); q = Math.min(px, cap); R.setPixelRatio(q); R.setSize(W, H, false); film.size(Math.round(W * q), Math.round(H * q), lvl > 1 && !small ? 0 : 4); cam.aspect = W / H; cam.fov = W > H ? 52 : 74; cam.updateProjectionMatrix(); tanV = Math.tan(cam.fov * Math.PI / 360); const h = H * q / 2 / tanV; sp.mesh.material.uniforms.h.value = pat.u.h.value = hall.weather.h.value = h; const d = Math.min(devicePixelRatio || 1, 2); wand.width = W * d; wand.height = H * d; }
-  addEventListener('resize', size); size();
+  let gone = false; function off() { if (gone) return; gone = true; window.WORLD = null; root.classList.remove('has3d', 'hallside'); cv.remove(); wand.remove(); ears.abort(); R.dispose(); endTweens(); dispatchEvent(new Event('worldoff')); }
+  const LEVELS = [1, .8, .62, .48, .36]; let lvl = 0;
+  function size() { W = innerWidth; H = innerHeight; const px = Math.min(devicePixelRatio || 1, 1.75) * LEVELS[lvl], cap = Math.sqrt((small ? 1.15e6 : 2.3e6) * LEVELS[lvl] / (W * H)); q = Math.min(px, cap); R.setPixelRatio(q); R.setSize(W, H, false); film.size(Math.round(W * q), Math.round(H * q), lvl > (small ? 2 : 1) ? 0 : 4); cam.aspect = W / H; cam.fov = W > H ? 52 : 74; cam.updateProjectionMatrix(); tanV = Math.tan(cam.fov * Math.PI / 360); const h = H * q / 2 / tanV; sp.mesh.material.uniforms.h.value = pat.u.h.value = hall.weather.h.value = h; const d = Math.min(devicePixelRatio || 1, 2); wand.width = W * d; wand.height = H * d; }
+  addEventListener('resize', size, { signal }); size();
 
   /* ---- placing a 3D thing exactly where the page has a gap for it ---- */
   function at(obj, el, depth, tall, lift = 0, k = 1) { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.height) return false; const unit = 2 * depth * tanV / H; obj.position.set((r.left + r.width / 2 - W / 2) * unit, -(r.top + r.height / 2 - H / 2) * unit, -depth); obj.scale.setScalar(r.height * unit / tall * k); obj.position.y -= tall / 2 * obj.scale.y - lift * obj.scale.y; return true; }
@@ -87,7 +88,7 @@ function start() {
       gob.g.visible = false; const id = ++act, say = (n, ...x) => W0.sfx && W0.sfx(n, ...x), top = Math.max(1, ...hs.map(x => to[x])), P = W < H, d = Math.max(P ? 17 : 20, (hs.length * (P ? 3.95 : 5.3) + 1.9) / (2 * tanV * cam.aspect) + 2), zero = Object.fromEntries(hs.map(h => [h, 0])); pouring = false; W0.scores(hs, zero, top); pouring = true; glass.beam.visible = false; setMood('restricted', 1.1); hall.lights.warm.forEach(l => tween(.9, k => l.intensity = 340 * (1 - .55 * k)));
       const run = ++camRun, p0 = pos.clone(), l0 = look.clone(), P1 = v3(P ? -.8 : -3, 7, GZ + d * 1.08), P2 = v3(P ? .5 : 2.4, 8.4, GZ + d * (P ? 1 : .94)), L1 = v3(0, P ? 6.4 : 7, GZ); say('rushin'); await tween(1.7, (k, raw) => { if (run !== camRun) return; pos.lerpVectors(p0, P1, k); look.lerpVectors(l0, L1, clamp(k * 1.2)); film.u.rush.value = Math.sin(Math.PI * raw) * .6; }); if (!alive(id)) return;
       const full = 4.6; tween(full + 1, k => { if (run === camRun) pos.lerpVectors(P1, P2, k); }, ease.sine); say('riser', full + .8); hs.forEach(h => { const L = glass.list[h]; L.u.lift.value = .7; glass.pour(h, to[h], full * to[h] / top, (k, live) => tell(h, k, live)); }); await pause(full + .95); if (!alive(id)) return;
-      const win = hs.filter(h => to[h] === top); for (const h of hs) if (!win.includes(h)) { const L = glass.list[h]; tween(.5, k => L.u.lift.value = .7 * (1 - k)); } win.forEach(h => { const e = glass.world(h, 3); e.z += 1.6; const c = HOUSES[h]; sp.burst(e, [c.gem, c.gem, '#fff2cc', c.b], 460, 15, { size: .26, life: 2.4, g: 4 }); glass.list[h].u.lift.value = 1.2; }); const w = win[0], x = glass.list[w].G.position.x; glass.lamp.color.set(HOUSES[w].gem); glass.lamp.position.set(x, 6.8, 3.4); glass.lamp.intensity = 80; if (win.length === 1) { glass.beam.position.x = x; glass.beam.visible = true; tween(.5, k => glass.beam.material.uniforms.k.value = 1.4 * k); } shake = .25; flash(HOUSES[w].gem, .08, .7); say('settle', w); win.forEach(h => cheer(h, 6)); await pause(1.9);
+      const best = Math.max(...hs.map(h => to[h])), win = hs.filter(h => to[h] === best); for (const h of hs) if (!win.includes(h)) { const L = glass.list[h]; tween(.5, k => L.u.lift.value = .7 * (1 - k)); } win.forEach(h => { const e = glass.world(h, 3); e.z += 1.6; const c = HOUSES[h]; sp.burst(e, [c.gem, c.gem, '#fff2cc', c.b], 460, 15, { size: .26, life: 2.4, g: 4 }); glass.list[h].u.lift.value = 1.2; }); const w = win[0], x = glass.list[w].G.position.x; glass.lamp.color.set(HOUSES[w].gem); glass.lamp.position.set(x, 6.8, 3.4); glass.lamp.intensity = 80; if (win.length === 1) { glass.beam.position.x = x; glass.beam.visible = true; tween(.5, k => glass.beam.material.uniforms.k.value = 1.4 * k); } shake = .25; flash(HOUSES[w].gem, .08, .7); say('settle', w); win.forEach(h => cheer(h, 6)); await pause(1.9);
     },
     warmup(vals) { seal.warm(vals); },
     /* a seal bursts and light pours out of it */
@@ -137,8 +138,8 @@ function start() {
 
   /* ---- wandlight follows the finger ---- */
   const trail = [], g2 = wand.getContext('2d'); let mouse = null, drew = false;
-  addEventListener('pointermove', e => { par.tx = e.clientX / W * 2 - 1; par.ty = e.clientY / H * 2 - 1; const n = mouse ? Math.min(5, Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y) / 9) : 1; for (let i = 0; i < n; i++) trail.push({ x: lerp(mouse ? mouse.x : e.clientX, e.clientX, i / n), y: lerp(mouse ? mouse.y : e.clientY, e.clientY, i / n), vx: rnd(-14, 14), vy: rnd(-6, 26), l: 1, s: rnd(2, 7) }); mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
-  addEventListener('pointerdown', e => { mouse = { x: e.clientX, y: e.clientY }; for (let i = 0; i < 16; i++) { const a = rnd(6.28), s = rnd(30, 150); trail.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, s: rnd(3, 8) }); } }, { passive: true });
+  addEventListener('pointermove', e => { par.tx = e.clientX / W * 2 - 1; par.ty = e.clientY / H * 2 - 1; const n = mouse ? Math.min(5, Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y) / 9) : 1; for (let i = 0; i < n; i++) trail.push({ x: lerp(mouse ? mouse.x : e.clientX, e.clientX, i / n), y: lerp(mouse ? mouse.y : e.clientY, e.clientY, i / n), vx: rnd(-14, 14), vy: rnd(-6, 26), l: 1, s: rnd(2, 7) }); mouse = { x: e.clientX, y: e.clientY }; }, { passive: true, signal });
+  addEventListener('pointerdown', e => { mouse = { x: e.clientX, y: e.clientY }; for (let i = 0; i < 16; i++) { const a = rnd(6.28), s = rnd(30, 150); trail.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, s: rnd(3, 8) }); } }, { passive: true, signal });
   const glow2 = glowTex.image, gold2 = document.createElement('canvas'); gold2.width = gold2.height = 64; { const g = gold2.getContext('2d'); g.drawImage(glow2, 0, 0, 64, 64); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffd98a'; g.fillRect(0, 0, 64, 64); }
   function wandlight(dt) { if (!trail.length) { if (drew) { g2.clearRect(0, 0, wand.width, wand.height); drew = false; } return; } const d = wand.width / W; g2.setTransform(d, 0, 0, d, 0, 0); g2.clearRect(0, 0, W, H); g2.globalCompositeOperation = 'lighter'; if (trail.length > 160) trail.splice(0, trail.length - 160); for (let i = trail.length - 1; i >= 0; i--) { const p = trail[i]; p.l -= dt * 1.7; if (p.l <= 0) { trail.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; const s = p.s * 4 * p.l; g2.globalAlpha = p.l * .8; g2.drawImage(gold2, p.x - s / 2, p.y - s / 2, s, s); } g2.globalAlpha = 1; drew = true; }
 
@@ -170,10 +171,17 @@ function start() {
     } else out.tick(t, dt);
     if (show) { film.render(where === 'in' ? hall : out, cam); wandlight(dt); }
   }
-  cv.addEventListener('webglcontextlost', off);
+  cv.addEventListener('webglcontextlost', () => { if (!gone) { off(); revive(performance.now() - born); } });
   // draw both scenes once now, so nothing hitches when the doors open
   try { R.compile(out, cam); R.compile(hall, cam); film.render(hall, cam); pat.show('g', '#fff'); hat.g.visible = snitch.g.visible = gob.g.visible = cup.visible = owls.visible = ring.visible = true; seal.show('10'); glass.arrange(ORDER, 5.3, 1); ORDER.forEach(h => glass.set(h, 0)); glass.beam.visible = true; pat.pose(0); film.render(hall, cam); pat.g.visible = hat.g.visible = snitch.g.visible = gob.g.visible = cup.visible = owls.visible = ring.visible = seal.g.visible = glass.beam.visible = false; } catch (e) { console.error(e); cv.remove(); window.WORLD = null; return; }
   if (/debug3d/.test(location.search)) window.W3 = { hold(v) { held = v; }, async step(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { advance(1 / 60, i === n - 1); await 0; await 0; await 0; await 0; } }, cup, snitch, glass, seal, THREE, hall, out, cam, pos, look, pat, sp, film, hat, gob, T, R, setMood, moveTo };
   root.classList.add('has3d'); W0.gate(); requestAnimationFrame(frame); dispatchEvent(new Event('world'));
+}
+/* Phones take the graphics away when you visit another app. Build the world again once the page is back in view; give up if it keeps dying young. */
+let young = 0;
+function revive(age) {
+  young = age < 15000 ? young + 1 : 0; if (young > 2) return;
+  const go = () => { if (document.hidden) return; removeEventListener('pageshow', go); document.removeEventListener('visibilitychange', go); setTimeout(() => { if (!window.WORLD) try { start(); } catch (e) { console.error(e); } }, 500); };
+  if (document.hidden) { document.addEventListener('visibilitychange', go); addEventListener('pageshow', go); } else go();
 }
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.ART) try { start(); } catch (e) { console.error(e); window.WORLD = null; root.classList.remove('has3d'); const c = document.getElementById('world'); if (c) c.remove(); }

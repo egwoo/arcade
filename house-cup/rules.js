@@ -33,6 +33,8 @@ function newGame(Q, setup, used, rnd) {
 /* Handicaps. Every player has a year. The year of whoever is answering decides how hard the question is; the points stay what the seal says. */
 const YEARS = Object.keys(LEVELS), rank = l => { const n = YEARS.indexOf(l); return n < 0 ? 2 : n; };
 function years(g, players) { g.years = Object.fromEntries(g.houses.map(h => [h, players.filter(p => p.h === h).map(p => p.y || g.level)])); }
+/* The year most players share: the board is laid out for it. */
+const common = players => YEARS.map(y => [y, players.filter(p => p.y === y).length]).sort((a, b) => b[1] - a[1])[0][0];
 const yearsOf = (g, h) => { const y = g.years && g.years[h]; return y && y.length ? y : [g.level]; };
 const yearUp = (g, h) => { const y = yearsOf(g, h); return y[g.asked[h] % y.length]; };
 const eldest = (g, h) => Math.max(...yearsOf(g, h).map(rank));
@@ -71,6 +73,6 @@ const finished = g => g.board.every(r => r.cells.every(c => c.by));
 /* The Age Line: a leading house with an older player than some other house may risk only half of what it has. */
 const aged = (g, h) => g.scores[h] > 100 && g.houses.every(x => g.scores[x] <= g.scores[h]) && g.houses.some(x => eldest(g, x) < eldest(g, h));
 const maxStake = (g, h) => aged(g, h) ? Math.floor(g.scores[h] / 20) * 10 : Math.max(50, g.scores[h]);
-const RULES = { YEARS, rank, years, yearUp, eldest, mixed, inRoom, aged, ORDER, shuffle, pick, key, LEVELS, tier, draw, sortOne, newGame, up, cell, worth, open, choices, question, guess, award, next, finished, maxStake };
+const RULES = { YEARS, common, rank, years, yearUp, eldest, mixed, inRoom, aged, ORDER, shuffle, pick, key, LEVELS, tier, draw, sortOne, newGame, up, cell, worth, open, choices, question, guess, award, next, finished, maxStake };
 if (typeof module !== 'undefined') module.exports = RULES; else root.RULES = RULES;
 })(this);

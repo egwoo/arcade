@@ -26,6 +26,7 @@ for (let n = 0; n < 2000; n++) { // whole games, played at random
 }
 const g = R.newGame(Q, { players: [{ h: 'g' }, { h: 's' }], deck: 'one', rooms: 6 }, [], rnd); g.snitch = null; R.open(g, 0, 4); const me = g.cur.house, you = g.houses.find(h => h !== me);
 assert.equal(R.worth(g, me), 50); assert.equal(R.worth(g, you), 25); g.cur.felix = true; assert.equal(R.worth(g, me), 100); assert.equal(R.worth(g, you), 25); g.cur.caught = true; assert.equal(R.worth(g, me), 100); g.cur.felix = false; assert.equal(R.worth(g, me), 100); assert.equal(R.worth(g, you), 25); R.choices(Q, g, rnd); assert.equal(R.worth(g, me), 50);
+assert.equal(R.common([{ y: 'prof' }, { y: 'seventh' }, { y: 'seventh' }]), 'seventh');
 { // handicaps: harder questions for the same points, small steals from the young, and the Age Line
   for (const deck of ['one', 'all']) for (let n = 0; n < 400; n++) {
     const players = [{ h: 'g', y: 'prof' }, { h: 'g', y: 'first' }, { h: 's' }, { h: 'r', y: 'first' }], g = R.newGame(Q, { players, deck, rooms: 6, level: 'fifth' }, [], rnd), used = [], seen = new Set(); R.years(g, players); assert(R.mixed(g)); g.snitch = null;

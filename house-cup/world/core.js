@@ -19,6 +19,7 @@ export function tween(dur, fn, e = ease.io, delay = 0) {
 export const pause = s => tween(s, () => {});
 export function runTweens(dt) { for (const w of [...live]) { w.t += dt; if (w.t < 0) continue; const k = clamp(w.t / w.dur); w.fn(w.e(k), k); if (k >= 1) { live.delete(w); w.done(); } } }
 export function endTweens() { dead = true; finishTweens(); }
+export const liveTweens = () => { dead = false; };
 export function finishTweens() { for (const w of [...live]) { live.delete(w); w.fn(w.e(1), 1); w.done(); } }
 
 /* ---- textures drawn in code ---- */
