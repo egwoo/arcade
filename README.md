@@ -4,6 +4,7 @@ Play solo or share one phone. For two-player games, lay the phone flat on the ta
 
 Play: https://egwoo.github.io/arcade/
 
+- **Party game:** [Star Hop!](https://egwoo.github.io/arcade/star-hop/) — an unofficial Mario-themed forehead guessing game for two or more. Pick Mario Mix, Kart Race or Act It Out, then tilt down for a correct guess and up to pass. Stars double points, 1-ups add time and ice freezes the clock. Works offline after the first load.
 - **Family night:** [The House Cup](https://egwoo.github.io/arcade/house-cup/) — unofficial Harry Potter trivia from the books, for up to 16 people in up to four houses around one screen. Play book one or all seven; every answer cites its chapter.
 - **Stuck in line:** [Line Leader](https://egwoo.github.io/arcade/line-leader/) — an unofficial theme park game show for 2 to 6 people around one phone, with trivia, clues, speed sorting, acting and pins to collect for six Orlando parks. Works with no signal.
 - **Family day out:** [Spotted!](https://egwoo.github.io/arcade/spotted/) — an unofficial scavenger hunt for a day at EPCOT, with people watching, hidden details and dares. One phone keeps score for the family, even with no signal.

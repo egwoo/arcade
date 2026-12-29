@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#77d9ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Star Hop! • Mario Guessing Game</title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="../panic-picnic/fonts/titan.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="rules.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+ <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+ <div class="ground"></div>
+ <div class="float left"><svg><use href="art.svg#coin"/></svg><svg><use href="art.svg#block"/></svg></div>
+ <div class="float right"><svg><use href="art.svg#coin"/></svg><svg><use href="art.svg#coin"/></svg><svg><use href="art.svg#coin"/></svg></div>
+ <svg class="flower f1"><use href="art.svg#flower"/></svg><svg class="flower f2"><use href="art.svg#flower"/></svg><svg class="flower f3"><use href="art.svg#flower"/></svg>
+</div>
+<nav>
+ <a class="tool" href="../"><svg viewBox="0 0 24 24"><path d="M14 5L7 12L14 19M8 12H21"/></svg>Arcade</a>
+ <button class="tool" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path class="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="off" d="M16 9L22 15M16 15L22 9"/></svg></button>
+ <button class="tool" id="help" aria-label="How to play">?</button>
+</nav>
+<main id="home">
+ <h1 aria-label="Star Hop!">
+  <svg viewBox="0 0 540 204" aria-hidden="true">
+   <defs>
+    <linearGradient id="lemon" x2="0" y2="1"><stop offset=".46" stop-color="#ffeb61"/><stop offset=".47" stop-color="#ffcf32"/><stop offset="1" stop-color="#ff9c30"/></linearGradient>
+    <linearGradient id="berry" x2="0" y2="1"><stop offset=".46" stop-color="#ff7e86"/><stop offset=".47" stop-color="#ff5368"/><stop offset="1" stop-color="#ec395d"/></linearGradient>
+    <g id="logo" transform="rotate(-6 195 106)" stroke-linejoin="round">
+     <text x="33" y="89" font-size="110">STAR</text>
+     <text x="67" y="187" font-size="110">HOP!</text>
+    </g>
+   </defs>
+   <g class="type">
+    <use href="#logo" stroke="#4387bc" stroke-width="28" transform="translate(0 6)"/>
+    <use href="#logo" stroke="#fff" stroke-width="28"/>
+    <use href="#logo" stroke="#25365e" stroke-width="17" transform="translate(0 3)"/>
+    <use href="#logo" stroke="#25365e" stroke-width="14"/>
+    <g transform="rotate(-6 195 106)">
+     <text x="33" y="89" font-size="110" fill="url(#lemon)">STAR</text>
+     <text x="67" y="187" font-size="110" fill="url(#berry)">HOP!</text>
+    </g>
+   </g>
+   <image href="icon.svg" x="341" y="1" width="196" height="196" class="bunny"/>
+   <path fill="#fff" d="M22 122L28 141L44 146L28 152L22 171L16 152L0 146L16 141ZM520 137L524 149L537 154L524 159L520 172L515 159L503 154L515 149Z"/>
+  </svg>
+ </h1>
+ <div class="panel setup">
+  <h2><i></i>Choose a deck<i></i></h2>
+  <div class="decks" role="group" aria-label="Deck">
+   <button data-deck="mix" aria-pressed="true"><svg><use href="art.svg#mix"/></svg>Mario Mix</button>
+   <button data-deck="race" aria-pressed="false"><svg><use href="art.svg#race"/></svg>Kart Race</button>
+   <button data-deck="act" aria-pressed="false"><svg><use href="art.svg#act"/></svg>Act It Out</button>
+  </div>
+  <div class="timing"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 10V14L15 16M10 2H14M12 2V6M18 8L20 6"/></svg>Round time</span>
+   <div class="times" role="group" aria-label="Round time">
+    <button data-time="45" aria-pressed="false">45s</button><button data-time="60" aria-pressed="true">60s</button><button data-time="90" aria-pressed="false">90s</button>
+   </div>
+  </div>
+  <button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>Play!</button>
+ </div>
+ <button id="how">How to play</button>
+</main>
+<main id="ready" hidden>
+ <div class="panel instructions">
+  <img src="icon.svg" width="98" height="98" alt="">
+  <h2>Phone to forehead!</h2>
+  <p>Turn it sideways, screen facing your friends.</p>
+  <p class="hint"></p>
+  <div class="gestures" hidden><b>↓ Tilt down to score</b><b>↑ Tilt up to pass</b></div>
+  <p id="sensor"></p>
+  <button class="primary" id="go">Start countdown</button>
+  <button class="back">Change deck</button>
+ </div>
+</main>
+<main id="play" hidden>
+ <header>
+  <button class="tool" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" style="stroke-width:5"/></svg></button>
+  <div class="clock"><span id="clock"></span><small id="ice"></small></div>
+  <div class="points"><svg><use href="art.svg#spark"/></svg><span id="score"></span></div>
+ </header>
+ <section class="panel card">
+  <div class="track"><div></div></div>
+  <div id="power"></div>
+  <div id="word" aria-live="polite"></div>
+  <div id="guide"></div>
+ </section>
+ <footer>
+  <button id="pass">↑ Pass</button>
+  <button id="yes">↓ Got it!</button>
+ </footer>
+ <div id="flash" hidden><svg><use href="art.svg#spark"/></svg><span></span></div>
+</main>
+<main id="countdown" hidden><div class="countlabel">Screen facing out!</div><strong></strong><div id="counttip"></div></main>
+<main id="results" hidden>
+ <div class="panel results">
+  <div id="finish"></div>
+  <h2><svg><use href="art.svg#spark"/></svg><span id="total"></span></h2>
+  <p id="stats"></p>
+  <div id="history"></div>
+  <button class="primary" id="again">Next player</button>
+  <button class="back">Change deck</button>
+ </div>
+</main>
+<dialog id="rules" class="panel">
+ <h2 tabindex="-1" autofocus>How to play</h2>
+ <p>One guesser holds the phone sideways against their forehead. Everyone else gives clues without saying the word. For <b>Act It Out</b>, use gestures only!</p>
+ <p><b>Tip the screen toward the floor</b> for a correct guess or <b>toward the sky</b> to pass. Return upright between cards. Friends can also tap the buttons or use ↓ and ↑.</p>
+ <p>Each correct guess earns a point. Get a bonus card right to activate its power.</p>
+ <div class="powers"><b>★ Star</b> 2 points<b>1-UP</b> Add 6 seconds<b>❄ Ice</b> Freeze time for 5 seconds</div>
+ <p>Pass the phone and try to beat the high score!</p>
+ <button class="primary" id="ok">Got it!</button>
+</dialog>
+<dialog class="panel" id="paused">
+ <h2>Paused</h2>
+ <p>Keep the screen facing your friends.</p>
+ <button class="primary" id="resume">Resume</button>
+ <button id="end" class="back">End round</button>
+</dialog>
+</body>
+</html>
