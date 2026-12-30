@@ -20,6 +20,14 @@ struct WandlightApp: App {
                         if ProcessInfo.processInfo.arguments.contains("-setup") {
                             game.setup = true
                         }
+                        if ProcessInfo.processInfo.arguments.contains("-testPreview") {
+                            game.setup = true
+                            game.mode = .depth
+                            var processor = Processor()
+                            let frame = SampleWand.frame(.lumos, step: 0)
+                            game.receive(processor.observe(frame, preview: true))
+                            game.status = "Simulator test image"
+                        }
                     #endif
                 }
         }

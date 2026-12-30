@@ -21,6 +21,18 @@ jobs:
         working-directory: wandlight
     steps:
       - uses: actions/checkout@v4
+      - name: Launch an iPhone simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          candidates = [(runtime,d) for runtime,models in devices.items() if "iOS-" in runtime
+                        for d in models if d["name"].startswith("iPhone")]
+          runtime,phone = min(candidates, key=lambda pair: ("iOS-18-" not in pair[0], "Pro" in pair[1]["name"]))
+          print(runtime, phone["name"], file=sys.stderr)
+          print(phone["udid"])')
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
       - name: Test the tracker and all six gestures
         run: |
           xcodebuild -version
@@ -30,19 +42,22 @@ jobs:
         run: |
           xcodebuild -quiet -project Wandlight.xcodeproj -scheme Wandlight -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO build
-      - name: Launch an iPhone simulator
-        run: |
-          udid=$(xcrun simctl list devices available --json | python3 -c '
-          import json,sys
-          devices = json.load(sys.stdin)["devices"]
-          print(next(d["udid"] for runtime,models in reversed(list(devices.items())) if "iOS-" in runtime
-                     for d in models if d["name"].startswith("iPhone")))')
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-      - name: Build and install the simulator app
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/Wandlight.app" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          /usr/bin/ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/Wandlight-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wandlight-unsigned
+          path: Wandlight-unsigned.ipa
+          retention-days: 5
+          if-no-files-found: error
+      - name: Build the simulator app
         run: |
           xcodebuild -quiet -project Wandlight.xcodeproj -scheme Wandlight -configuration Debug \
             -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/sim" build
+      - name: Install the simulator app
+        run: |
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$RUNNER_TEMP/sim/Build/Products/Debug-iphonesimulator/Wandlight.app"
       - name: Verify a simulated cast through the app
@@ -65,6 +80,9 @@ jobs:
           xcrun simctl launch --terminate-running-process "$UDID" "$app" -setup
           sleep 4
           xcrun simctl io "$UDID" screenshot "$out/Setup.png"
+          xcrun simctl launch --terminate-running-process "$UDID" "$app" -testPreview
+          sleep 4
+          xcrun simctl io "$UDID" screenshot "$out/Simulated-preview.png"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

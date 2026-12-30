@@ -41,8 +41,10 @@ struct WandTracker {
     // point if it is distinctly nearer than BOTH flanks, at the same image row.
     private func foreground(_ z: [Float], _ i: Int) -> Bool {
         let mid = z[i]
-        let left = z[i - 10]
-        let right = z[i + 10]
+        // One missing flank pixel should not erase the entire shaft. Keep a
+        // real center measurement and try the next pixel inward on either side.
+        let left = z[i - 10].isFinite ? z[i - 10] : z[i - 9]
+        let right = z[i + 10].isFinite ? z[i + 10] : z[i + 9]
         return mid >= 0.12 && mid <= 2.2 && left.isFinite && right.isFinite
             && left > mid + 0.065 && right > mid + 0.065
     }
@@ -72,6 +74,9 @@ struct WandTracker {
                     }
                 }
                 if peak != 0 && response == 0 {
+                    // Bridge a single invalid center pixel for shape detection.
+                    // The range check below still requires measured samples.
+                    if let z = depth, i + 1 < end, !z[i].isFinite, foreground(z, i + 1) { continue }
                     if i - start <= 15 { rows[(start + i - 1) / 2] = Int16(peak) }
                     peak = 0
                 }
@@ -116,6 +121,7 @@ struct WandTracker {
                 if gaps > 2 { break }
                 continue
             }
+            gaps = 0
             count += 1
             strength += min(140, abs(Int(rows[j])))
             if d >= 10 { slope += Double(j - i) / Double(d) }
@@ -127,6 +133,18 @@ struct WandTracker {
             }
         }
         guard count >= 11 else { return nil }
+        // The first slope estimate can be off on a broken ridge. Project the
+        // fitted shaft backwards to reject a gap halfway down the wand.
+        var preceding = 0
+        for d in 1...8 {
+            let col = x - Int((Double(d) * slope).rounded())
+            guard col >= 14, col < w - 14 else { break }
+            let center = (y - d) * w + col
+            if (-4...4).contains(where: { rows[center + $0] != 0 }) {
+                preceding += 1
+                if preceding >= 2 { return nil }
+            }
+        }
         var range: Float?
         if distances.count >= 4 {
             distances.sort()

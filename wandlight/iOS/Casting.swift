@@ -126,9 +126,13 @@ struct AirStroke {
             still = time
             phase = .waiting
         case .waiting:
-            if distance > 4.5 {
+            if distance > 5.5 {
                 anchor = tip
                 still = time
+            } else {
+                // Keep the starting point centered through tip jitter while arming.
+                anchor.x += (tip.x - anchor.x) * 0.15
+                anchor.y += (tip.y - anchor.y) * 0.15
             }
             if time - still >= 0.35 { phase = .ready }
         case .ready:

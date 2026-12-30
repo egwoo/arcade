@@ -35,6 +35,60 @@ for spell in Spell.allCases {
     check(hits >= 60 && confirmed >= 60, spell.name + " tip")
     check(results.count == 1 && results[0] == spell, spell.name + " recognition")
 }
+// Reproduce the effects of sparse measurements, jitter and dropped maps.
+// A fixed seed makes regressions repeatable on the Mac and the hosted runner.
+var seed: UInt32 = 117
+enum Scene: String, CaseIterable { case crossing, plain, intermittent, videoOnly }
+for scene in Scene.allCases {
+    var hits = 0
+    var casts = 0
+    for spell in Spell.allCases {
+        var tracker = WandTracker()
+        var stroke = AirStroke()
+        var results = [Spell?]()
+        for step in 0..<SampleWand.steps {
+            var frame = SampleWand.frame(spell, step: step, backgroundStripe: scene == .crossing)
+            if scene == .videoOnly || (scene == .intermittent && step % 3 == 0) {
+                frame.meters = nil
+            } else if var z = frame.meters {
+                for i in z.indices {
+                    seed = seed &* 1_664_525 &+ 1_013_904_223
+                    if seed >> 24 < 42 {
+                        z[i] = .nan
+                    } else {
+                        z[i] += Float((i * 17 + step) % 23 - 11) * 0.001
+                    }
+                }
+                frame.meters = z
+            }
+            let reading = tracker.measure(frame)
+            if let p = reading.tip, p.distance(to: SampleWand.point(spell, step: step)) < 4 { hits += 1 }
+            if frame.meters == nil {
+                check(!reading.depthPresent && reading.meters == nil, "no stale range after drop")
+            }
+            if let path = stroke.advance(reading.tip, time: frame.time) {
+                results.append(GestureMatch.spell(path))
+            }
+        }
+        if results.count == 1 && results[0] == spell {
+            casts += 1
+        } else {
+            check(false, scene.rawValue + " " + spell.name)
+        }
+    }
+    print(scene.rawValue, "accurate positions", hits, "casts", casts)
+    check(hits >= 375, scene.rawValue + " position stability")
+}
+var window = SignalWindow()
+let solid = Reading(tip: .zero, meters: 0.48, depthPresent: true)
+let outline = Reading(tip: .zero, meters: nil, depthPresent: false)
+for _ in 0..<30 {
+    window.push(solid)
+    window.push(outline)
+}
+check(window.coverage == 100 && window.support == 50 && window.depthPresent, "coverage versus depth support")
+for _ in 0..<60 { window.push(outline) }
+check(window.coverage == 100 && window.support == 0 && !window.depthPresent, "expire stale depth status")
 let faint = SampleWand.frame(.lumos, step: 1, contrast: 5, backgroundStripe: false)
 var tracker = WandTracker()
 check(tracker.measure(faint, useDepth: false).tip == nil, "low contrast invisible without depth")
