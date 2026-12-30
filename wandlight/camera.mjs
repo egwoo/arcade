@@ -1,4 +1,5 @@
 import {TipTracker,colorSample,AirStroke} from './tracking.mjs';
+import {SilhouetteTracker} from './silhouette.mjs';
 
 const $=id=>document.getElementById(id);
 const stopStream=stream=>stream?.getTracks().forEach(t=>t.stop());
@@ -11,28 +12,62 @@ export function wandCamera({onFrame,onStroke,onStop}) {
   const stroke=new AirStroke();
   const width=480;
   let height=360,stream=null,session=0,tracker=null,target=null,lastFrame=-1,raf;
-  let playing=false,frames=0,box=null,wasReady=false;
-  const light=()=>method.value==='light';
-
-  function showState(found) {
-    const message=found?'Following tip':light()?'Looking for a bright tip':target?'Looking for the band':'Tap your colored band';
+  let playing=false,frames=0,box=null,wasReady=false,origin=null,previous=null;
+  const bare=()=>method.value==='bare';
+  const color=()=>method.value==='color';
+  const modes={
+    bare:{
+      intro:'Prop up your phone or laptop. Hold the wand upright in front of a plain, contrasting wall. Keep the tip above your hand.',
+      help:'Move the tip sideways against a plain wall. Tap the tip if the ring follows something else. If it slips, try Colored band.',
+      label:'Sensitivity', range:[10,80,60], search:'Looking for an upright wand'
+    },
+    color:{
+      intro:'Slip a bright pink or green paper band near the tip. Pick a color that stands out in the room. Tilt the wand so the band shows.',
+      help:'Slip a bright pink or green paper band near the tip. Tap the band in the preview and check that the ring follows it.',
+      label:'Color range', range:[6,45,20], search:'Looking for the band'
+    },
+    light:{
+      intro:'Use an infrared webcam with IR lighting for the reflective tip, or a visible light-up tip in a dim room. Face ID cannot supply an IR feed here.',
+      help:'Dim other lights. Adjust the threshold until only your glowing or reflective tip is marked.',
+      label:'Brightness threshold', range:[120,255,235], search:'Looking for a bright tip'
+    }
+  };
+  function clearCheck() {
+    frames=0;origin=null;previous=null;wasReady=false;
+    accept.disabled=true;
+  }
+  function showState(tip) {
+    if (tip) {
+      if (!previous || Math.hypot(tip[0]-previous[0],tip[1]-previous[1])>36) {
+        origin=tip;
+        frames=0;
+      }
+      previous=tip;
+      frames++;
+      // A stationary edge can resemble a wand. Require visible motion in setup.
+      if (frames>=4 && (!bare() || Math.hypot(tip[0]-origin[0],tip[1]-origin[1])>=18)) wasReady=true;
+    } else previous=null;
+    const message=tip ? (wasReady?'Following tip':'Move the tip a little')
+      : color() && !target ? 'Tap your colored band' : modes[method.value].search;
     if (lock.textContent!==message) lock.textContent=message;
-    lock.classList.toggle('good',found);
-    if (found) frames++; else frames=0;
-    if (frames>=4) wasReady=true;
+    lock.classList.toggle('good',!!tip && wasReady);
     accept.disabled=!wasReady;
   }
   function resetTarget() {
-    stroke.reset(); tracker?.reset();target=null;frames=0;wasReady=false;
+    stroke.reset();tracker=null;target=null;clearCheck();
     reticle.hidden=true;
-    $('targetHelp').textContent=light()?'Dim other lights. Adjust the threshold until only your glowing or reflective tip is marked.':'Tap the colored band in the picture. Move your wand to check the ring follows it.';
-    $('tuneLabel').textContent=light()?'Brightness threshold':'Color range';
-    $('swatch').hidden=light();$('swatch').style.background='transparent';
-    tune.min=light()?120:6;tune.max=light()?255:45;tune.value=light()?235:20;
-    showState(false);
+    const mode=modes[method.value];
+    $('cameraHow').textContent=mode.intro;
+    $('paperBand').toggleAttribute('hidden',!color());
+    $('targetHelp').textContent=mode.help;
+    $('tuneLabel').textContent=mode.label;
+    $('swatch').hidden=!color();$('swatch').style.background='transparent';
+    [tune.min,tune.max,tune.value]=mode.range;
+    showState(null);
   }
+  resetTarget();
   method.onchange=()=>{error.textContent='';resetTarget();};
-  tune.oninput=()=>{tracker?.reset();frames=0;wasReady=false;};
+  tune.oninput=()=>{tracker?.reset();clearCheck();};
   mirror.onchange=()=>video.classList.toggle('mirrored',mirror.checked);
   function measure() {
     const rect=video.getBoundingClientRect();
@@ -47,7 +82,7 @@ export function wandCamera({onFrame,onStroke,onStop}) {
     const mx=Math.floor((event.clientX-rect.left-box.x)/box.scale);
     const x=mirror.checked?width-1-mx:mx, y=Math.floor((event.clientY-rect.top-box.y)/box.scale);
     if (x<0 || y<0 || x>=width || y>=height) return;
-    if (!light()) {
+    if (color()) {
       const data=ctx.getImageData(0,0,width,height).data;
       const next=colorSample(data,width,height,x,y);
       if (!next) {
@@ -58,7 +93,7 @@ export function wandCamera({onFrame,onStroke,onStop}) {
       target=next;
       $('swatch').style.background=next.color;
     }
-    frames=0;wasReady=false;error.textContent='';
+    clearCheck();error.textContent='';
     tracker.reset([x,y]);
   });
 
@@ -70,14 +105,18 @@ export function wandCamera({onFrame,onStroke,onStop}) {
     const nextHeight=Math.round(width*video.videoHeight/video.videoWidth);
     if (!tracker || height!==nextHeight) {
       height=nextHeight;buffer.width=width;buffer.height=height;
-      tracker=new TipTracker(width,height);
+      tracker=bare()?new SilhouetteTracker(width,height):new TipTracker(width,height);
       stroke.reset();measure();
     }
     ctx.drawImage(video,0,0,width,height);
-    const tip=(target||light())?tracker.find(ctx.getImageData(0,0,width,height).data,target,+tune.value):null;
+    let tip=null;
+    if (!color() || target) {
+      const image=ctx.getImageData(0,0,width,height).data;
+      tip=bare() ? tracker.find(image,100-tune.value) : tracker.find(image,target,+tune.value);
+    }
     if (tip && mirror.checked) tip[0]=width-1-tip[0];
     if (panel.open) {
-      showState(!!tip);
+      showState(tip);
       reticle.hidden=!tip;
       if (tip) {
         reticle.style.left=(box.x+(tip[0]+.5)*box.scale)+'px';
@@ -106,7 +145,7 @@ export function wandCamera({onFrame,onStroke,onStop}) {
     stroke.reset();
     $('setup').classList.remove('active');
     $('setup').querySelector('span').textContent='Set up wand';
-    $('intro').hidden=false;$('calibration').hidden=true;
+    $('intro').hidden=false;$('calibration').hidden=true;$('deviceField').hidden=true;
     enable.disabled=false;enable.textContent='Turn on camera';
     onStop(reason);
   }
@@ -134,7 +173,7 @@ export function wandCamera({onFrame,onStroke,onStop}) {
       };
       const settings=track.getSettings();
       mirror.checked=settings.facingMode!=='environment';mirror.onchange();
-      $('intro').hidden=true;$('calibration').hidden=false;
+      $('intro').hidden=true;$('calibration').hidden=false;$('deviceField').hidden=false;
       lock.textContent='Starting camera…';
       video.srcObject=next;
       await video.play();

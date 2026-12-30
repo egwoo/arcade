@@ -1,6 +1,6 @@
 import {spells,recognize,bounds} from './spells.mjs';
 import {emblems,makeMagic} from './magic.mjs';
-import {wandCamera} from './camera.mjs';
+import {wandCamera} from './camera.mjs?v=2';
 import {kanoWand} from './kano.mjs';
 import {unlock,sound,toggle} from './effects.mjs';
 
@@ -166,6 +166,11 @@ stage.onlostpointercapture=stage.onpointercancel=e=>{
 };
 
 $('setup').onclick=()=>{select(selected);if (kano.active) kano.open();else camera.open();};
+if (new URLSearchParams(location.search).get('wand')==='universal') {
+  $('setupTitle').textContent='Universal wand';
+  $('openKano').closest('.alternative').hidden=true;
+  camera.open();
+}
 $('setupPanel').addEventListener('close',()=>{phase='search';prompt();});
 $('helpButton').onclick=()=>{select(selected);help.showModal();};
 help.addEventListener('close',()=>camera.reset());

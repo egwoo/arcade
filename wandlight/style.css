@@ -132,6 +132,19 @@ select{display:block;width:100%;min-height:36px;border-radius:8px;padding:0 8px;
  dialog{max-height:96dvh}
 }
 
-.alternative{border-top:1px solid #eac5834d;margin-top:20px;padding-top:6px}
-#openKano{width:100%;color:#ffdea0}
+#arrangement{display:flex;gap:19px;align-items:center;margin:18px 0}
+#arrangement svg{width:26%;height:auto}
+#cameraHow{margin:0}
+#intro>.privacy{margin:12px 0 0}
+.alternative{display:flex;align-items:center;gap:14px;border-top:1px solid #eac5834d;margin-top:18px;padding-top:16px}
+#openKano{color:#ffdea0;white-space:nowrap;font-size:16px}
+#lock{max-width:calc(100% - 16px)}
+@media(max-width:500px){
+  #arrangement{gap:12px}
+  #setupTitle{font-size:34px}
+  #method,#device{font-size:15px;padding:0 3px}
+  .alternative{gap:10px}
+  #openKano{padding:0 11px}
+  #targetHelp{font-size:16px}
+}
 #kanoPanel .actions{justify-content:center;margin-top:14px}

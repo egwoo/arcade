@@ -8,8 +8,8 @@
   <title>Wandlight · The Spellbook</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="observatory.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.mjs"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="app.mjs?v=2"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -56,7 +56,8 @@
     <div class="eyebrow">Wandlight</div>
     <h2 id="helpTitle">How to cast</h2>
     <p>Pick a spell below to see its motion. Follow the moving spark in one stroke. You can cast any spell at any time, even when a different guide is showing.</p>
-    <h3>With a camera</h3>
+    <h3>With a Universal wand</h3>
+    <p>Try <b>Bare wand</b> against a plain wall with the tip above your hand. If the outline blends in, try <b>Colored band</b>. A camera with infrared illumination can also follow the reflective tip.</p>
     <p>Choose <b>Set up wand</b> and let the camera find your tip. Hold still until the spark lights up, draw the shape in the air, then pause for half a second. Keep the tip in view.</p>
     <h3>With a Kano Coding Kit wand</h3>
     <p>Choose <b>Pair Kano wand</b> in setup. Follow the three prompts, then hold the wand button, trace and release. Tap the button to recenter.</p>
@@ -68,26 +69,44 @@
   </dialog>
   <dialog id="setupPanel" aria-labelledby="setupTitle">
     <button type="button" class="round close" aria-label="Close setup"><svg><use href="#close"/></svg></button>
-    <div class="eyebrow">Motion tracking</div>
+    <div class="eyebrow">Camera tracking</div>
     <h2 id="setupTitle">Set up your wand</h2>
+    <div class="fields">
+      <label>Track<select id="method">
+        <option value="bare">Bare wand (beta)</option>
+        <option value="color">Colored band</option>
+        <option value="light">Bright or IR tip</option>
+      </select></label>
+      <label id="deviceField" hidden>Camera<select id="device"><option>Default camera</option></select></label>
+    </div>
     <div id="intro">
-      <p><b>Standard camera</b> &nbsp; Slip a bright pink or green paper band around the last inch of the wand. Use a color that stands out in the room. Point the tip slightly sideways so the band shows.</p>
-      <p><b>Reflective tip</b> &nbsp; For a bare Universal interactive wand, use an IR camera with infrared illumination. A small glowing tip also works in a dim room.</p>
-      <p class="privacy">Video stays on this device. No recording or microphone. Closing setup stops the camera unless you start casting.</p>
+      <div id="arrangement">
+        <svg viewBox="0 0 108 124" aria-hidden="true">
+          <rect x="1" y="1" width="106" height="122" rx="10" fill="#0a1b2b" stroke="#dbb46a50"/>
+          <path d="M11 24V12h12m62 0h12v12m0 76v12H85m-62 0H11v-12" stroke="#e9c78b99"/>
+          <path stroke="#8ae8d7" d="M19 38q35-26 70 0m-8 0h8l-2-8M27 38h-8l2-8"/>
+          <g transform="rotate(22 54 36)">
+            <path d="m52 86 1-49q1-3 2 0l1 49Z" fill="#bd7943" stroke="#fad9a1"/>
+            <path d="M50 86h8l-2 4 2 17-4 4-4-4 2-17Z" fill="#72452c" stroke="#ffdaa0"/>
+            <path d="m52 94 4-2m-4 8 4-2m-4 8 5-2" stroke="#efb968"/>
+            <path id="paperBand" d="M51.5 40h5v10h-5z" fill="#ff739f" stroke="#ff739f" hidden/>
+          </g>
+          <circle cx="54" cy="36" r="11" stroke="#85ffdf"/>
+          <path d="M80 68q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6ZM23 51v8m-4-4h8" stroke="#ffe2ab"/>
+        </svg>
+        <p id="cameraHow"></p>
+      </div>
       <button class="primary" id="enableCamera">Turn on camera</button>
+      <p class="privacy">Video stays on this device. No recording or microphone. Closing setup stops the camera unless you start casting.</p>
       <div class="alternative">
-        <p><b>Kano Coding Kit (beta)</b> &nbsp; Try direct Bluetooth tracking with the wand button and motion sensor.</p>
         <button id="openKano">Pair Kano wand</button>
+        <span class="privacy">Bluetooth for the Kano Coding Kit only.</span>
       </div>
     </div>
     <div id="calibration" hidden>
-      <div class="fields">
-        <label>Track<select id="method"><option value="color">Colored band</option><option value="light">Bright or IR tip</option></select></label>
-        <label>Camera<select id="device"><option>Default camera</option></select></label>
-      </div>
       <p id="targetHelp"></p>
       <div id="preview">
-        <video muted autoplay playsinline id="video"></video>
+        <video muted playsinline id="video"></video>
         <div id="reticle" hidden></div>
         <span id="lock" role="status"></span>
       </div>
@@ -95,7 +114,7 @@
         <label><span><i id="swatch"></i><span id="tuneLabel">Color range</span></span><input type="range" id="tune" min="6" max="45" value="20"></label>
         <label class="checkbox"><input type="checkbox" id="mirror" checked> Mirror image</label>
       </div>
-      <p class="privacy">Check that the ring follows only your wand. Hold still, draw, then pause to cast.</p>
+      <p class="privacy">Hold still until the spark turns green. Draw the shape, then pause for half a second.</p>
       <div class="actions"><button id="disconnect">Camera off</button><button class="primary" id="accept" disabled>Start casting</button></div>
     </div>
     <p role="alert" id="error"></p>
