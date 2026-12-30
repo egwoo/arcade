@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061322">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Wandlight · The Spellbook</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="observatory.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="wand" viewBox="0 0 48 48"><path d="M6 40 31 15 9 43Z" fill="currentColor"/><path d="m12 34 3 3M35 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Zm-19 8q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Zm18 16q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z"/><circle cx="24" cy="39" r="1"/><circle cx="8" cy="25" r="1"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3Z"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="m3 9 4 0 5-4v14l-5-4H3Zm12.5 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6.5 3c-2 1.5-2.5 1.5-2.5 4m0 4v.2" stroke-width="2.1"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 4v14q7 0 10 2 3-2 10-2V4q-6 0-10 2v14"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <div class="scene"></div>
+  <canvas id="magic" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand"><svg><use href="#wand"/></svg>Wandlight</div>
+    <div class="tools">
+      <button id="setup"><svg><use href="#camera"/></svg><span>Set up wand</span></button>
+      <button class="round" id="volume" aria-label="Mute sound" title="Mute sound"><svg><use href="#sound"/></svg></button>
+      <button class="round" id="fullscreen" aria-label="Full screen" title="Full screen"><svg><use href="#expand"/></svg></button>
+      <button class="round" id="helpButton" aria-label="How to play" title="How to play"><svg><use href="#help"/></svg></button>
+    </div>
+  </header>
+  <main id="stage" aria-label="Spellcasting area">
+    <div class="title">
+      <div class="eyebrow rule" id="charm"></div>
+      <h1 id="spell"></h1>
+    </div>
+    <div id="dial" aria-hidden="true"></div>
+    <div class="instructions">
+      <p id="instruction"></p>
+      <p id="detail"></p>
+    </div>
+  </main>
+  <footer>
+    <div class="rule eyebrow"><svg><use href="#book"/></svg> Spellbook <span id="count"></span></div>
+    <nav id="bookmarks" aria-label="Show a spell’s gesture"></nav>
+  </footer>
+  <div class="sr" id="announce" role="status"></div>
+  <dialog id="helpPanel" aria-labelledby="helpTitle">
+    <button type="button" class="round close" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <div class="eyebrow">Wandlight</div>
+    <h2 id="helpTitle">How to cast</h2>
+    <p>Pick a spell below to see its motion. Follow the moving spark in one stroke. You can cast any spell at any time, even when a different guide is showing.</p>
+    <h3>With a camera</h3>
+    <p>Choose <b>Set up wand</b> and let the camera find your tip. Hold still until the spark lights up, draw the shape in the air, then pause for half a second. Keep the tip in view.</p>
+    <h3>With a Kano Coding Kit wand</h3>
+    <p>Choose <b>Pair Kano wand</b> in setup. Follow the three prompts, then hold the wand button, trace and release. Tap the button to recenter.</p>
+    <h3>With a finger or mouse</h3>
+    <p>Drag anywhere over the scene, then release. The shape matters more than the size. Use the number keys 1–6 to switch guides.</p>
+    <p>Earn a star for each different spell. Collect all six for a finale.</p>
+    <button class="primary close">Back to casting</button>
+    <small>An unofficial fan game with original gestures and effects.</small>
+  </dialog>
+  <dialog id="setupPanel" aria-labelledby="setupTitle">
+    <button type="button" class="round close" aria-label="Close setup"><svg><use href="#close"/></svg></button>
+    <div class="eyebrow">Motion tracking</div>
+    <h2 id="setupTitle">Set up your wand</h2>
+    <div id="intro">
+      <p><b>Standard camera</b> &nbsp; Slip a bright pink or green paper band around the last inch of the wand. Use a color that stands out in the room. Point the tip slightly sideways so the band shows.</p>
+      <p><b>Reflective tip</b> &nbsp; For a bare Universal interactive wand, use an IR camera with infrared illumination. A small glowing tip also works in a dim room.</p>
+      <p class="privacy">Video stays on this device. No recording or microphone. Closing setup stops the camera unless you start casting.</p>
+      <button class="primary" id="enableCamera">Turn on camera</button>
+      <div class="alternative">
+        <p><b>Kano Coding Kit (beta)</b> &nbsp; Try direct Bluetooth tracking with the wand button and motion sensor.</p>
+        <button id="openKano">Pair Kano wand</button>
+      </div>
+    </div>
+    <div id="calibration" hidden>
+      <div class="fields">
+        <label>Track<select id="method"><option value="color">Colored band</option><option value="light">Bright or IR tip</option></select></label>
+        <label>Camera<select id="device"><option>Default camera</option></select></label>
+      </div>
+      <p id="targetHelp"></p>
+      <div id="preview">
+        <video muted autoplay playsinline id="video"></video>
+        <div id="reticle" hidden></div>
+        <span id="lock" role="status"></span>
+      </div>
+      <div class="fields settings">
+        <label><span><i id="swatch"></i><span id="tuneLabel">Color range</span></span><input type="range" id="tune" min="6" max="45" value="20"></label>
+        <label class="checkbox"><input type="checkbox" id="mirror" checked> Mirror image</label>
+      </div>
+      <p class="privacy">Check that the ring follows only your wand. Hold still, draw, then pause to cast.</p>
+      <div class="actions"><button id="disconnect">Camera off</button><button class="primary" id="accept" disabled>Start casting</button></div>
+    </div>
+    <p role="alert" id="error"></p>
+  </dialog>
+  <dialog id="kanoPanel" aria-labelledby="kanoTitle">
+    <div class="eyebrow">Bluetooth</div>
+    <h2 id="kanoTitle">Kano Coding Kit</h2>
+    <div role="status">
+      <h3 id="pairStatus"></h3>
+      <p id="pairHint"></p>
+    </div>
+    <button class="primary" id="resumeKano" hidden>Start casting</button>
+    <div class="actions">
+      <button id="disconnectKano">Disconnect</button>
+      <button id="calibrateAgain" hidden>Recalibrate</button>
+    </div>
+  </dialog>
+  <noscript>Please enable JavaScript to play Wandlight.</noscript>
+</body>
+</html>
