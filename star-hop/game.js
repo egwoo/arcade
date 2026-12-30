@@ -13,7 +13,22 @@ function load(key, fallback) {
 function save(key, value) {
   try { localStorage.setItem('hop-'+key, JSON.stringify(value)); } catch {}
 }
+const picture = $('.panorama');
+const root = document.documentElement;
+function paint(id) {
+  if (picture.dataset.scene === id) return;
+  const [sky,,ground,ink,accent] = postcards.themes[id];
+  for (const [name,value] of Object.entries({sky,ground,ink,accent})) {
+    root.style.setProperty('--'+name,value);
+  }
+  $('meta[name="theme-color"]').content = sky;
+  picture.dataset.scene = id;
+  picture.innerHTML = postcards.render(id);
+}
 function show(id) {
+  paint(id === 'play' ? round.source : deck);
+  const frame = id === 'home' ? $('.hero') : $('#'+id+' .vista');
+  frame.prepend(picture);
   state = id;
   for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id;
   $('nav').hidden = id !== 'home';
@@ -56,6 +71,9 @@ function pick(button) {
 }
 function selectDeck(id) {
   deck = id;
+  paint(deck);
+  $('.caption span').textContent = decks[id].name;
+  $('.caption use').setAttribute('href','art.svg#'+id);
   pick($('[data-deck="'+id+'"]'));
   save('deck',id);
 }
@@ -65,6 +83,7 @@ function selectGroup(group, id = groups[group][0]) {
   for (const key of groups[group]) {
     const button = document.createElement('button');
     button.dataset.deck = key;
+    button.style.setProperty('--tint',postcards.themes[key][0]);
     button.innerHTML = '<svg aria-hidden="true"><use href="art.svg#'+key+'"/></svg>'+
       '<span>'+decks[key].name+'<small>'+decks[key].cards.length+' cards</small></span>';
     button.onclick = () => selectDeck(key);
@@ -187,8 +206,12 @@ function fit() {
 }
 new ResizeObserver(fit).observe($('#word'));
 document.fonts.ready.then(fit);
+function bonusName(id,power) {
+  return postcards.themes[id][{star:5,life:6,ice:7}[power]];
+}
 function draw() {
   const {word,power,score} = round;
+  paint(round.source);
   const bonus = powers[power];
   const history = seen[deck];
   if (history.includes(word)) history.splice(history.indexOf(word),1);
@@ -197,7 +220,7 @@ function draw() {
   $('#score').textContent = score;
   $('#word').textContent = word;
   $('.card').dataset.power = power;
-  $('#power').textContent = bonus ? bonus.name + '  •  ' + bonus.effect : decks[round.source].name;
+  $('#power').textContent = bonus ? bonusName(round.source,power) + '  •  ' + bonus.effect : decks[round.source].name;
   const icon = $('.points svg').cloneNode(true);
   icon.querySelector('use').setAttribute('href','art.svg#'+(power || round.source));
   $('#power').prepend(icon);
@@ -241,9 +264,10 @@ function answer(correct) {
   if (!round.word) return finish();
   const flash = $('#flash');
   flash.className = correct ? entry.power : 'skip';
-  $('#flash use').setAttribute('href','art.svg#'+(entry.power || 'spark'));
+  flash.style.setProperty('--reward',postcards.themes[entry.source][4]);
+  $('#flash use').setAttribute('href','art.svg#'+(entry.power || entry.source));
   $('#flash span').textContent = !correct ? 'Pass' : entry.power ?
-    powers[entry.power].name+' • '+powers[entry.power].effect : 'Got it!  +1';
+    bonusName(entry.source,entry.power)+' • '+powers[entry.power].effect : 'Got it!  +1';
   flash.hidden = false;
   draw();
   updateClock();
@@ -300,9 +324,18 @@ function finish() {
   if (!answers.length) list.textContent = 'No guesses this time. Try again!';
   for (const a of answers) {
     const row = document.createElement('div');
-    row.textContent = a.word;
+    const label = document.createElement('span');
+    label.textContent = a.word;
+    if (deck === 'parks') {
+      const stamp = $('.points svg').cloneNode(true);
+      stamp.setAttribute('aria-label',decks[a.source].name);
+      stamp.setAttribute('role','img');
+      stamp.querySelector('use').setAttribute('href','art.svg#'+a.source);
+      label.prepend(stamp);
+    }
+    row.append(label);
     const tag = document.createElement('b');
-    tag.textContent = a.correct ? (powers[a.power]?.name || '')+' +'+a.points : 'Pass';
+    tag.textContent = a.correct ? (a.power ? bonusName(a.source,a.power) : '')+' +'+a.points : 'Pass';
     if (!a.correct) tag.className = 'skip';
     row.append(tag);
     list.append(row);

@@ -146,7 +146,7 @@ class Round {
     if (power && this.power === 'life') this.time += power.seconds * 1000;
     if (power && this.power === 'ice') this.freeze += power.seconds * 1000;
     this.score += points;
-    const entry = {word:this.word, power:this.power, correct, points};
+    const entry = {word:this.word, source:this.source, power:this.power, correct, points};
     this.answers.push(entry);
     this.draw();
     return entry;

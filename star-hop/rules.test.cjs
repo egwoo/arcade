@@ -97,3 +97,29 @@ test('All Parks shows six different parks per batch while all have fresh clues',
   }
   assert.deepEqual(new Set(decks.parks.cards),new Set(parks.flatMap(id=>decks[id].cards)));
 });
+
+test('every deck has its own complete postcard and three themed bonus labels', () => {
+  const {themes,render} = require('./postcards');
+  assert.deepEqual(Object.keys(themes).sort(),Object.keys(decks).sort());
+  const art = new Set();
+  for (const id of Object.keys(decks)) {
+    const svg = render(id);
+    assert.doesNotMatch(svg,/undefined|NaN|Infinity/);
+    assert.equal(themes[id].length,8);
+    assert.ok(themes[id].every(Boolean));
+    art.add(svg);
+  }
+  assert.equal(art.size,Object.keys(decks).length);
+});
+
+test('All Parks keeps the source of each guess for the bonus and recap', () => {
+  const r = new Round('parks',60);
+  for (let n=0;n<12;n++) {
+    const {source,word,power} = r;
+    const entry = r.answer(n%3!==0);
+    assert.equal(entry.source,source);
+    assert.equal(entry.word,word);
+    assert.equal(entry.power,power);
+    assert.ok(decks[source].cards.includes(entry.word));
+  }
+});
