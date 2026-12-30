@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#77d9ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Star Hop! • Mario Guessing Game</title>
+<title>Star Hop! • Orlando Guessing Game</title>
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -54,11 +54,8 @@
  </h1>
  <div class="panel setup">
   <h2><i></i>Choose a deck<i></i></h2>
-  <div class="decks" role="group" aria-label="Deck">
-   <button data-deck="mix" aria-pressed="true"><svg><use href="art.svg#mix"/></svg>Mario Mix</button>
-   <button data-deck="race" aria-pressed="false"><svg><use href="art.svg#race"/></svg>Kart Race</button>
-   <button data-deck="act" aria-pressed="false"><svg><use href="art.svg#act"/></svg>Act It Out</button>
-  </div>
+  <div class="groups" role="group" aria-label="Deck category"></div>
+  <div class="decks" role="group" aria-label="Deck"></div>
   <div class="timing"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 10V14L15 16M10 2H14M12 2V6M18 8L20 6"/></svg>Round time</span>
    <div class="times" role="group" aria-label="Round time">
     <button data-time="45" aria-pressed="false">45s</button><button data-time="60" aria-pressed="true">60s</button><button data-time="90" aria-pressed="false">90s</button>
@@ -111,7 +108,7 @@
 </main>
 <dialog id="rules" class="panel">
  <h2 tabindex="-1" autofocus>How to play</h2>
- <p>One guesser holds the phone sideways against their forehead. Everyone else gives clues without saying the word. For <b>Act It Out</b>, use gestures only!</p>
+ <p>One guesser holds the phone sideways against their forehead. Everyone else gives clues without saying the word. For <b>Charades</b> decks, use gestures only!</p>
  <p><b>Tip the screen toward the floor</b> for a correct guess or <b>toward the sky</b> to pass. Return upright between cards. Friends can also tap the buttons or use ↓ and ↑.</p>
  <p>Each correct guess earns a point. Get a bonus card right to activate its power.</p>
  <div class="powers"><b>★ Star</b> 2 points<b>1-UP</b> Add 6 seconds<b>❄ Ice</b> Freeze time for 5 seconds</div>

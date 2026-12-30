@@ -1,14 +1,24 @@
-const cacheName = 'star-hop-v1';
+const cacheName = 'star-hop-v2';
 const assets = ['./','index.html','style.css','rules.js','game.js','icon.png','icon.svg','art.svg',
   'landscape.svg','manifest.webmanifest',...['titan','fredoka','lilita'].map(f=>'../panic-picnic/fonts/'+f+'.woff2')];
 self.addEventListener('install',event => event.waitUntil(
-  caches.open(cacheName).then(cache=>cache.addAll(assets)).then(()=>self.skipWaiting())
+  caches.open(cacheName).then(cache=>cache.addAll(assets.map(path => new Request(path, {cache:'reload'})))).then(()=>self.skipWaiting())
 ));
 self.addEventListener('activate', event => event.waitUntil((async()=>{
-  for (const key of await caches.keys()) {
+  const keys = await caches.keys();
+  for (const key of keys) {
     if (key.startsWith('star-hop-') && key !== cacheName) await caches.delete(key);
   }
   await self.clients.claim();
+  // The first release serves the old menu even for a new query string.
+  // Refresh only windows that explicitly opened the trip upgrade link.
+  if (keys.includes('star-hop-v1')) {
+    const upgrade = new URL('./?trip=2',self.location).href;
+    for (const client of await self.clients.matchAll({type:'window'})) {
+      // Navigation can depend on this activation finishing.
+      if (client.url === upgrade) client.navigate(self.registration.scope).catch(()=>{});
+    }
+  }
 })()));
 const urls = new Set(assets.map(path=>new URL(path,self.location).href));
 self.addEventListener('fetch',event=>{

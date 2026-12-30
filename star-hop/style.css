@@ -31,16 +31,22 @@ nav a{margin-right:auto;padding:0 14px 0 9px}
 [aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
 main{min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #home{padding-top:max(66px,calc(env(safe-area-inset-top) + 56px));padding-bottom:max(40px,env(safe-area-inset-bottom))}
-h1{width:min(92vw,65dvh,530px);margin:0 0 clamp(14px,3dvh,28px)}
+h1{width:min(85vw,44dvh,420px);margin:0 0 clamp(14px,3dvh,28px)}
 .type{font-family:Titan;letter-spacing:-4px}
 .bunny{animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 5px #3273ac4d)}
 .panel{background:var(--cream);border:4px solid var(--ink);border-radius:32px;color:inherit;box-shadow:inset 0 -7px #ffdfa6,0 6px var(--ink),0 13px #28568738;width:min(100%,490px);padding:24px}
 h2{font:clamp(24px,5.8vw,30px)/1.15 Titan;margin:0;display:flex;justify-content:center;align-items:center;gap:13px}
 h2 i{background:#ffc13a;width:10px;height:17px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.decks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 24px}
-.decks button{position:relative;border:3px solid #bccce0;border-radius:19px;background:#edf8ff;box-shadow:0 4px #bccce0;padding:8px 0 12px;font-size:clamp(16px,4.8vw,22px)}
-.decks button:last-child{background:#f5edff}
-.decks button svg{width:100%;height:clamp(62px,10dvh,85px);margin:0 auto 4px}
+.groups{display:grid;grid-template-columns:1fr .9fr 1.25fr .75fr;background:#e2ecf5;border-radius:22px;margin:14px 0;padding:4px}
+.groups button{font-size:clamp(15px,4.3vw,20px);border-radius:20px;min-height:36px}
+.groups [aria-pressed=true]{color:white;background:var(--blue);box-shadow:0 2px #244581}
+.decks{display:grid;grid-template-columns:repeat(2,1fr);gap:13px 10px;margin:18px 0 20px}
+.decks button{position:relative;display:flex;align-items:center;gap:5px;text-align:left;border:3px solid #b9cfe0;border-radius:18px;background:#e6f6ff;box-shadow:0 3px #b9cfe0;padding:7px 5px;min-height:88px;font-size:clamp(16px,4.6vw,21px);line-height:1.02}
+.decks button:nth-child(2){background:#ddf8eb;border-color:#9bcfbc;box-shadow:0 3px #9bcfbc}
+.decks button:nth-child(3){background:#ffe6e8;border-color:#e6b3ba;box-shadow:0 3px #e6b3ba}
+.decks button:nth-child(4){background:#f1e9ff;border-color:#c9bcea;box-shadow:0 3px #c9bcea}
+.decks button svg{width:34%;height:64px;flex:none}
+.decks small{display:block;margin-top:5px;font:clamp(13px,3.7vw,16px) Lilita;color:#536283}
 .decks button[aria-pressed=true]{background:#fff1a6;border-color:#ed9329;box-shadow:0 4px #d57a23,inset 0 0 0 3px #fffbc8}
 .decks button[aria-pressed=true]:after{content:"✓";position:absolute;right:-6px;top:-9px;background:var(--ink);color:white;border:2px solid white;font:bold 17px/25px system-ui;width:25px;border-radius:50%}
 .timing,.timing span,.times{display:flex;align-items:center}
@@ -97,17 +103,24 @@ footer button{font-size:clamp(21px,6.2dvh,34px);padding:clamp(6px,1.8dvh,16px)}
 @media(max-width:650px){
  .float{display:none}.c1{left:-16%;top:30%}.c4{display:none}
  .ground{width:120%;height:calc(var(--floor) * 3.6)}.flower{width:36px;height:50px;bottom:calc(var(--floor) * .7)}.f2{left:9%}
- .setup{padding:20px 14px 24px}.decks{gap:7px}.timing svg{width:20px}.decks button svg{max-height:18vw}
+ .setup{padding:20px 14px 24px}.decks{gap:12px 8px}.decks button{min-height:80px;padding:6px 3px;gap:3px}.timing svg{width:20px}.decks button svg{max-height:15vw}
 }
-@media(max-width:360px){.setup{padding-inline:9px}.timing svg{display:none}.times button{width:41px}.decks button{font-size:15px}.panel:not(.setup){padding-inline:12px}}
-@media(max-height:720px){
+@media(max-width:360px){.setup{padding-inline:9px}.timing svg{display:none}.times button{width:41px}.decks button{font-size:15px}.decks button svg{width:29%}.panel:not(.setup){padding-inline:12px}}
+@media(max-height:775px){
+ h1{width:min(38dvh,74vw);margin-bottom:14px}
+ .groups{margin:9px 0}.groups button{min-height:32px}
+ .decks button{min-height:69px;font-size:16px;padding-block:4px}
+ .decks button svg{height:51px}
+
  #home{padding-bottom:14px}.setup{padding-block:14px 20px}.decks{margin:13px 0 17px}.timing{padding:10px 0 13px}
  #start{padding:7px 0 10px;font-size:29px}#how{margin-top:8px}
 }
 @media(orientation:landscape) and (max-height:550px){
  #home{flex-direction:row;gap:2%;padding-top:59px}
  h1{width:35%;margin:0}.setup{width:60%;max-width:420px;padding:8px 14px 16px}
- .setup h2{font-size:19px}.decks{margin:10px 0 14px;gap:6px}.decks button{font-size:16px;padding:1px 0 4px}.decks button svg{height:12dvh;margin:0}
+ .setup h2,.decks small{display:none}.groups{margin:0 0 9px}.groups button{min-height:30px;font-size:16px}
+ .decks{margin:0 0 10px;gap:8px}.decks button{min-height:43px;font-size:16px;padding:1px 4px}.decks button svg{height:36px;width:38px}
+ .decks button[aria-pressed=true]:after{font-size:12px;width:18px;line-height:18px}
  .timing{padding:6px 0 8px;font-size:17px}.times button{height:30px;width:46px}
  #start{font-size:22px;padding:6px 0 9px}#how,.instructions img,.float{display:none}
  .instructions{width:min(100%,660px);padding:12px 24px 2px}.instructions p{margin:6px 0}.instructions h2{font-size:22px}
@@ -120,7 +133,7 @@ h1 svg{overflow:visible}
 #how{background:#fffdf2ed;border-radius:32px;padding:8px 16px}
 @media(min-width:700px) and (min-height:551px){
  #home{padding-top:34px;padding-bottom:22px}
- h1{width:min(60dvh,530px)}
+ h1{width:min(43dvh,455px)}
 }
 #rules h2:focus{outline:none}
 #power{display:flex;align-items:center;gap:5px}
@@ -140,3 +153,17 @@ h1 svg{overflow:visible}
  #guide{font-size:clamp(15px,4.3vw,22px)}
 }
 @media(max-height:480px){#results{padding-block:12px}.results{max-height:calc(100dvh - 32px)}}
+
+@media(max-width:360px) and (max-height:620px){
+ #home{padding-bottom:4px}.setup h2{display:none}.setup{padding-top:3px}
+ h1{width:31dvh}.decks button{min-height:60px;font-size:15px}.decks small{font-size:12px;margin-top:2px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ #home{padding-top:4px;padding-bottom:6px}.setup{margin-top:40px;padding:6px 9px 12px}
+ nav{top:6px}nav .tool{height:35px;min-width:35px;font-size:16px}
+ .groups button{min-height:26px}.timing{padding:4px 0 6px}.groups{margin-bottom:7px}.decks button{min-height:38px;font-size:14px}.decks button svg{height:32px;width:32px}
+}
+
+@media(min-height:776px) and (max-height:820px){
+ .setup{padding-block:16px 22px}.timing{padding-block:12px 16px}
+}

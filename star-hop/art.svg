@@ -52,4 +52,109 @@
  </g>
  <circle cx="30" cy="30" r="6" stroke="#2268c2" stroke-width="3" fill="white"/>
 </symbol>
+<symbol id="parks" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" transform="rotate(-10 45 45)">
+  <path fill="#70e6b7" d="M6 25L29 14L58 25L81 14V68L58 80L29 68L6 79Z"/>
+  <path fill="#c9f984" d="M29 14L58 25V80L29 68Z"/>
+  <path fill="none" d="M14 61Q25 38 39 54T69 54" stroke-dasharray="6 5"/>
+  <path fill="#ff6274" d="M55 53Q17 9 55 6Q92 9 55 53Z"/>
+  <circle cx="55" cy="22" r="7" fill="white"/>
+ </g>
+</symbol>
+<symbol id="vacation" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" transform="rotate(9 45 45)">
+ <rect x="32" y="6" width="27" height="26" rx="6" fill="#fff"/><rect x="7" y="21" width="76" height="55" rx="12" fill="#ffaf45"/>
+ <path d="M22 21V76M68 21V76M21 77V84M68 77V84"/>
+ <rect x="49" y="24" width="14" height="24" rx="4" fill="#fc738d" transform="rotate(-23 56 35)"/>
+ <circle cx="38" cy="53" r="11" fill="#41cefb"/><path stroke="#fff" d="M31 56L37 51L46 53"/>
+ </g>
+</symbol>
+<symbol id="food" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" transform="rotate(-12 45 45)">
+ <path fill="#ffb356" d="M19 36H71L46 85Z"/>
+ <path d="M32 48L50 67M55 49L39 66" fill="none" stroke="#b16835" stroke-width="3"/>
+ <path fill="#ff7894" d="M19 28Q19 7 43 7Q68 7 70 28Q86 38 72 47Q64 53 56 43Q46 55 35 44Q25 54 16 47Q6 40 19 28Z"/>
+ <path d="M30 24L35 20M49 17L51 22M57 33L61 29M37 36L41 37" stroke="#fff5bd" stroke-linecap="round"/>
+ </g>
+</symbol>
+<symbol id="mime" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M38 32L77 18Q92 67 64 74Q46 75 38 32Z" fill="#6bccff"/>
+ <path d="M54 41L57 43M70 37L68 41M61 59Q65 52 73 55" fill="none"/>
+ <path d="M9 12Q36 26 53 19Q47 65 25 61Q3 55 9 12Z" fill="#ffc648"/>
+ <path d="M16 29L19 30M37 33L40 33M18 40Q24 53 35 44" fill="none"/>
+ </g>
+</symbol>
+<symbol id="epcot" viewBox="0 0 90 90">
+ <path d="M31 56L23 82H34L43 61M59 56L67 82H56L47 61" fill="#9393e3" stroke="#273858" stroke-width="4"/>
+ <circle cx="45" cy="38" r="33" fill="#e1f8ff"/>
+ <path fill="#9dc6f9" d="M12 39L22 18H37L28 39H45L38 57H22ZM37 18L45 5L54 18ZM45 39L54 18L63 39ZM63 39L70 18L78 39L69 57H53Z"/>
+ <path fill="#838add" d="M22 57H38L45 39L53 57H69Q45 83 22 57M63 39H78L69 57Z"/>
+ <path fill="none" stroke="#273858" stroke-width="4" d="M45 5A33 33 0 1 0 45.1 5Z"/>
+ <path fill="#ffd853" stroke="#273858" stroke-width="3" d="M71 3L75 13L85 17L75 21L71 31L67 21L57 17L67 13Z"/>
+</symbol>
+<symbol id="kingdom" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round">
+ <path fill="#ff627c" d="M45 29V5L65 11L45 17"/>
+ <path fill="#ffa4c9" d="M28 78V39H62V78Z"/>
+ <path fill="#fffaf2" d="M11 78V49H30V58H60V49H79V78Z"/>
+ <path fill="#669afa" d="M26 41L45 15L64 41ZM6 49L20 26L34 49ZM56 49L70 26L84 49Z"/>
+ <path fill="#ffce53" d="M38 79V69A7 7 0 0 1 52 69V79Z"/>
+ </g>
+</symbol>
+<symbol id="hollywood" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" transform="rotate(-9 45 45)">
+ <path fill="#fff" d="M18 36H71L63 82H26Z"/>
+ <path d="M30 38L34 81M44 38V81M59 38L54 81" stroke-width="8" stroke="#ff576d"/>
+ <path fill="#fff5b6" d="M11 39Q3 29 15 23Q11 9 27 12Q36 0 46 13Q59 0 66 16Q81 13 78 26Q89 32 78 42Q70 48 58 40Q50 48 40 40Q31 49 21 39Q14 43 11 39Z"/>
+ <path d="M25 31Q25 22 34 23M50 24Q55 18 62 24" fill="none" stroke="#f2ae31" stroke-linecap="round"/>
+ <path d="M18 44L25 82H64L71 45" fill="none"/>
+ </g>
+</symbol>
+<symbol id="galaxy" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" transform="rotate(39 45 45)">
+ <path fill="#ff6870" d="M31 42Q14 44 14 71L35 60M59 42Q76 44 76 71L55 60"/>
+ <path fill="#fff" d="M45 3Q21 27 33 62H57Q69 27 45 3Z"/>
+ <path fill="#ff6573" d="M45 3Q35 13 34 22H56Q54 12 45 3Z"/>
+ <circle fill="#4cd6fa" cx="45" cy="38" r="8"/>
+ <path fill="#ffcb44" d="M36 65Q36 76 45 86Q54 76 54 65Z"/>
+ </g>
+</symbol>
+<symbol id="epic" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4">
+ <circle cx="44" cy="43" r="27" fill="#9595ff"/>
+ <path fill="#ffbe3c" d="M16 46C-23 78 71 67 84 29Q86 20 69 21L72 27C95 28 -1 74 16 54Z"/>
+ <path fill="#ffdf59" stroke-linejoin="round" d="M28 4L32 15L43 19L32 23L28 34L24 23L13 19L24 15ZM68 56L72 66L82 70L72 74L68 84L64 74L54 70L64 66Z"/>
+ </g>
+</symbol>
+<symbol id="islands" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round">
+ <path d="M37 70Q46 43 36 23L43 20Q59 40 52 70Z" fill="#cf8557"/>
+ <path fill="#61d884" d="M38 19Q14 -6 7 27Q16 17 28 24Q4 27 12 49Q18 37 34 35Q21 44 35 57L42 31Q59 36 65 48Q75 27 53 24Q67 17 81 25Q72 3 51 13Q50 0 38 19Z"/>
+ <path d="M7 77Q39 49 83 77Z" fill="#ffd568"/>
+ </g>
+</symbol>
+<symbol id="studios" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" transform="rotate(-8 45 45)">
+ <path d="M57 51L82 36V73L57 60Z" fill="#ffc84c"/>
+ <rect x="8" y="36" width="53" height="39" rx="9" fill="#ff7486"/>
+ <circle cx="22" cy="23" r="15" fill="#83cbff"/><circle cx="53" cy="23" r="15" fill="#83cbff"/>
+ <path d="M22 19V27M53 19V27M19 50H35" stroke-width="7" stroke-linecap="round"/>
+ </g>
+</symbol>
+<symbol id="magic" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round" transform="rotate(7 45 45)">
+ <path fill="#8e74ed" d="M6 73Q8 65 23 58Q28 5 76 8Q57 19 63 57Q80 61 83 71Q42 85 6 73Z"/>
+ <path fill="#ffc54c" d="M23 58L25 47Q41 53 62 45L64 57Q49 66 23 58Z"/>
+ <path fill="#ffdb4f" stroke-width="3" d="M19 6L23 17L34 21L23 25L19 36L15 25L4 21L15 17Z"/>
+ </g>
+</symbol>
+<symbol id="movie" viewBox="0 0 90 90">
+ <g stroke="#273858" stroke-width="4" stroke-linejoin="round">
+ <path fill="#707eab" d="M36 60Q67 79 85 57V72Q63 87 31 77Z"/>
+ <circle cx="36" cy="43" r="32" fill="#b9c5ed"/>
+ <g fill="#38477a"><circle cx="36" cy="24" r="6"/><circle cx="36" cy="62" r="6"/><circle cx="17" cy="43" r="6"/><circle cx="55" cy="43" r="6"/></g>
+ <circle cx="36" cy="43" r="5" fill="#ffcf52"/>
+ </g>
+</symbol>
 </svg>

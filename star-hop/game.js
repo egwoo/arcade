@@ -1,10 +1,10 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
-let deck = 'mix', seconds = 60, round, state, last, frame, lockUntil;
+let deck = 'parks', seconds = 60, round, state, last, frame, lockUntil;
 let audio, sound = true, listening = false, motion = false;
 let lastTick, countdown, wakeLock;
 const tilt = new Tilt();
-const seen = {mix:[], race:[], act:[]};
+const seen = Object.fromEntries(Object.keys(decks).map(id => [id, []]));
 
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem('hop-'+key)) ?? fallback; }
@@ -51,15 +51,50 @@ $('#sound').onclick = () => {
 };
 $('#help').onclick = $('#how').onclick = () => { $('#rules').showModal(); $('#rules').scrollTop = 0; };
 $('#ok').onclick = () => $('#rules').close();
-for (const choice of document.querySelectorAll('[data-time],[data-deck]')) {
+function pick(button) {
+  for (const other of button.parentNode.children) other.setAttribute('aria-pressed',other === button);
+}
+function selectDeck(id) {
+  deck = id;
+  pick($('[data-deck="'+id+'"]'));
+  save('deck',id);
+}
+function selectGroup(group, id = groups[group][0]) {
+  pick($('[data-group="'+group+'"]'));
+  $('.decks').replaceChildren();
+  for (const key of groups[group]) {
+    const button = document.createElement('button');
+    button.dataset.deck = key;
+    button.innerHTML = '<svg aria-hidden="true"><use href="art.svg#'+key+'"/></svg>'+
+      '<span>'+decks[key].name+'<small>'+decks[key].cards.length+' cards</small></span>';
+    button.onclick = () => selectDeck(key);
+    $('.decks').append(button);
+  }
+  selectDeck(id);
+}
+for (const group of Object.keys(groups)) {
+  const button = document.createElement('button');
+  button.dataset.group = group;
+  button.textContent = group;
+  button.onclick = () => selectGroup(group);
+  $('.groups').append(button);
+}
+const saved = load('deck','parks');
+const savedGroup = Object.keys(groups).find(name => groups[name].includes(saved));
+if (savedGroup) selectGroup(savedGroup,saved);
+else selectGroup('Our Trip');
+for (const choice of document.querySelectorAll('[data-time]')) {
   choice.onclick = () => {
-    for (const other of choice.parentNode.children) other.setAttribute('aria-pressed',other === choice);
-    if (choice.dataset.time) seconds = Number(choice.dataset.time);
-    else deck = choice.dataset.deck;
-    unlock();
-    fx(380,620,.08);
+    seconds = Number(choice.dataset.time);
+    pick(choice);
   };
 }
+$('.setup').addEventListener('click',e => {
+  if (e.target.closest('[data-deck],[data-group],[data-time]')) {
+    unlock();
+    fx(380,620,.08);
+  }
+});
 
 function sensorHint() {
   $('.gestures').hidden = !motion;
@@ -93,7 +128,7 @@ function ready() {
   unlock();
   listen();
   fx(480,900,.16);
-  $('#ready .hint').textContent = decks[deck].hint;
+  $('#ready .hint').textContent = decks[deck].name+' • '+decks[deck].hint;
   sensorHint();
   show('ready');
 }
@@ -162,14 +197,13 @@ function draw() {
   $('#score').textContent = score;
   $('#word').textContent = word;
   $('.card').dataset.power = power;
-  $('#power').textContent = bonus ? bonus.name + '  •  ' + bonus.effect : decks[deck].name;
-  if (bonus) {
-    const icon = $('.points svg').cloneNode(true);
-    icon.querySelector('use').setAttribute('href','art.svg#'+power);
-    $('#power').prepend(icon);
-  }
+  $('#power').textContent = bonus ? bonus.name + '  •  ' + bonus.effect : decks[round.source].name;
+  const icon = $('.points svg').cloneNode(true);
+  icon.querySelector('use').setAttribute('href','art.svg#'+(power || round.source));
+  $('#power').prepend(icon);
   $('#power').className = power;
-  $('#guide').textContent = deck === 'act' ? 'Act it out • No talking!' : 'Give clues without saying the answer';
+  $('#guide').textContent = decks[deck].mime ? 'Act it out • No talking!' :
+    bonus ? decks[round.source].name : 'Give clues without saying the answer';
   fit();
 }
 function updateClock() {

@@ -68,3 +68,32 @@ test('tilts must return upright to rearm, with either phone edge on top', () => 
     assert.equal(t.read(180,20*sign,1050),'yes');
   }
 });
+
+test('the picker offers all decks exactly once and every prompt is playable', () => {
+  const {groups, parks} = require('./rules');
+  assert.deepEqual(Object.values(groups).flat().sort(),Object.keys(decks).sort());
+  assert.equal(parks.length,6);
+  assert.deepEqual(Object.keys(decks).filter(id=>decks[id].mime),['mime','act']);
+  for (const {cards} of Object.values(decks)) {
+    assert.ok(cards.length >= 70);
+    assert.ok(cards.every(text=>text && text.trim()===text));
+    assert.equal(new Set(cards.map(text=>text.toLowerCase())).size,cards.length);
+  }
+});
+
+test('All Parks shows six different parks per batch while all have fresh clues', () => {
+  const {parks} = require('./rules');
+  const previous = decks.parks.cards.slice(0,15);
+  const r = new Round('parks',60,previous);
+  for (let i=0;i<45;i++) {
+    const batch = new Set();
+    for (let j=0;j<6;j++) {
+      assert.ok(!previous.includes(r.word));
+      assert.ok(decks[r.source].cards.includes(r.word));
+      batch.add(r.source);
+      r.answer(true);
+    }
+    assert.deepEqual(batch,new Set(parks));
+  }
+  assert.deepEqual(new Set(decks.parks.cards),new Set(parks.flatMap(id=>decks[id].cards)));
+});
