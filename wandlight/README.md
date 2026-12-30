@@ -2,6 +2,10 @@
 
 [Open Wandlight](https://egwoo.github.io/arcade/wandlight/) on the screen you want to cast at. Pick a guide and follow its moving spark in one stroke. The motion determines the spell. Cast all six to earn the finale.
 
+## iPhone experiment
+
+[Build the native iPhone app](iOS/README.md) to compare mirrored front-camera video with video plus TrueDepth on the same frames. The native project includes a synthetic wand replay. Physical sensor performance is unverified. The web game below works directly in a browser.
+
 ## Choose an input
 
 - **[Universal wand and a regular front camera](https://egwoo.github.io/arcade/wandlight/?wand=universal)** — Choose **Bare wand (beta) → Turn on camera**. Prop up your phone so it stays still. Hold the tip up against a plain, contrasting wall in good light, with a length of the shaft visible above your hand. Move it a little from side to side. Check that the green ring follows the tip, then select **Start casting**. If it follows something else, tap the tip in the preview. Increase sensitivity if a faint wand disappears. Decrease it if the camera picks up the background. Try a colored band if the wand is hard to distinguish. This mode uses the visible outline, so you need to keep the tip higher than your hand and avoid pointing straight into the camera.

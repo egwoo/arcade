@@ -1,0 +1,373 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0521D614CF2C3326B5FEEB52 /* observatory.webp in Resources */ = {isa = PBXBuildFile; fileRef = 2440FFEB53561050EF869FAB /* observatory.webp */; };
+		5E504F4E74951B33B57DA6A8 /* Casting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD936662BD827B43143632F /* Casting.swift */; };
+		64D0601A182DE8ECC39FCAAB /* MagicCircle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6C2939B6AFDCB7F0658C4E /* MagicCircle.swift */; };
+		74FCF2CE8CDEC5828D4D67BA /* Tracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8FDD8CD68550B522D8FC76D /* Tracker.swift */; };
+		8501CCDC4D324C99DFCCEA9B /* Wandlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D412A742830649A2A601F13 /* Wandlight.swift */; };
+		970AE6B5CCDE8E8404D54780 /* CameraSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 789CC75A6E6FEDF95D9CF286 /* CameraSetup.swift */; };
+		A3AAE904358A89C554E338B7 /* FrontCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E2E3540E1857F9C11AF1087 /* FrontCamera.swift */; };
+		A5EFCACADD5DC7108E4ECD12 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A18807922B416FDE499D71E1 /* Foundation.framework */; };
+		B6C515B1ED9D6EF591AFA980 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9CA588919ECF4C94C8502DF5 /* Assets.xcassets */; };
+		F6B2ADC98070179A1473618A /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E373CB2EF98E762A461E716 /* Game.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2440FFEB53561050EF869FAB /* observatory.webp */ = {isa = PBXFileReference; includeInIndex = 1; path = observatory.webp; sourceTree = "<group>"; };
+		4E2E3540E1857F9C11AF1087 /* FrontCamera.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FrontCamera.swift; sourceTree = "<group>"; };
+		4FD936662BD827B43143632F /* Casting.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Casting.swift; sourceTree = "<group>"; };
+		5E6C2939B6AFDCB7F0658C4E /* MagicCircle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MagicCircle.swift; sourceTree = "<group>"; };
+		6E373CB2EF98E762A461E716 /* Game.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Game.swift; sourceTree = "<group>"; };
+		789CC75A6E6FEDF95D9CF286 /* CameraSetup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraSetup.swift; sourceTree = "<group>"; };
+		8D412A742830649A2A601F13 /* Wandlight.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Wandlight.swift; sourceTree = "<group>"; };
+		9CA588919ECF4C94C8502DF5 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A18807922B416FDE499D71E1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		A8FDD8CD68550B522D8FC76D /* Tracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Tracker.swift; sourceTree = "<group>"; };
+		CC8DB8C318902CF85D8B535B /* Wandlight.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Wandlight.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		91D44A077978EC0F8EC66BF9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5EFCACADD5DC7108E4ECD12 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2614BDBFD8E87505DE881178 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				896CCF3D7EC6F124CD2946E2 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		7BF285A883CD1DE8D2E52E90 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				789CC75A6E6FEDF95D9CF286 /* CameraSetup.swift */,
+				4FD936662BD827B43143632F /* Casting.swift */,
+				4E2E3540E1857F9C11AF1087 /* FrontCamera.swift */,
+				6E373CB2EF98E762A461E716 /* Game.swift */,
+				5E6C2939B6AFDCB7F0658C4E /* MagicCircle.swift */,
+				A8FDD8CD68550B522D8FC76D /* Tracker.swift */,
+				8D412A742830649A2A601F13 /* Wandlight.swift */,
+				9CA588919ECF4C94C8502DF5 /* Assets.xcassets */,
+			);
+			name = iOS;
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		896CCF3D7EC6F124CD2946E2 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				A18807922B416FDE499D71E1 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		8BA8CD17C91365D5BF9FA659 = {
+			isa = PBXGroup;
+			children = (
+				972970D89724C4B86BF3A551 /* Products */,
+				2614BDBFD8E87505DE881178 /* Frameworks */,
+				7BF285A883CD1DE8D2E52E90 /* iOS */,
+				2440FFEB53561050EF869FAB /* observatory.webp */,
+			);
+			sourceTree = "<group>";
+		};
+		972970D89724C4B86BF3A551 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CC8DB8C318902CF85D8B535B /* Wandlight.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7EEE5EBE79682D47D6CB6664 /* Wandlight */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 178062F68E58C27AEE230A34 /* Build configuration list for PBXNativeTarget "Wandlight" */;
+			buildPhases = (
+				C39AF4BFDCB1A9788B31B101 /* Sources */,
+				91D44A077978EC0F8EC66BF9 /* Frameworks */,
+				85E49FB09ECEB6B92981B879 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Wandlight;
+			productName = Wandlight;
+			productReference = CC8DB8C318902CF85D8B535B /* Wandlight.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		59A1137669D16DB6B7C4038E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = DBF173A54895643AE90AA0A2 /* Build configuration list for PBXProject "Wandlight" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 8BA8CD17C91365D5BF9FA659;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 972970D89724C4B86BF3A551 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7EEE5EBE79682D47D6CB6664 /* Wandlight */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		85E49FB09ECEB6B92981B879 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0521D614CF2C3326B5FEEB52 /* observatory.webp in Resources */,
+				B6C515B1ED9D6EF591AFA980 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C39AF4BFDCB1A9788B31B101 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				970AE6B5CCDE8E8404D54780 /* CameraSetup.swift in Sources */,
+				5E504F4E74951B33B57DA6A8 /* Casting.swift in Sources */,
+				A3AAE904358A89C554E338B7 /* FrontCamera.swift in Sources */,
+				F6B2ADC98070179A1473618A /* Game.swift in Sources */,
+				64D0601A182DE8ECC39FCAAB /* MagicCircle.swift in Sources */,
+				74FCF2CE8CDEC5828D4D67BA /* Tracker.swift in Sources */,
+				8501CCDC4D324C99DFCCEA9B /* Wandlight.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2C54DB0E948885BC5AA8B517 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		54CD52E9450A010F75191A95 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Wandlight uses the front camera to track your wand tip and recognize spells. Frames stay on this device.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.egwoo.wandlight;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		9AAD15974D84595EEB35AB4A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		DC30A6AAD6DFDFDA421C0B1F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Wandlight uses the front camera to track your wand tip and recognize spells. Frames stay on this device.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.egwoo.wandlight;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		178062F68E58C27AEE230A34 /* Build configuration list for PBXNativeTarget "Wandlight" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				54CD52E9450A010F75191A95 /* Release */,
+				DC30A6AAD6DFDFDA421C0B1F /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DBF173A54895643AE90AA0A2 /* Build configuration list for PBXProject "Wandlight" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2C54DB0E948885BC5AA8B517 /* Debug */,
+				9AAD15974D84595EEB35AB4A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 59A1137669D16DB6B7C4038E /* Project object */;
+}

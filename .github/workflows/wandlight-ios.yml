@@ -1,0 +1,74 @@
+name: Wandlight iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - wandlight/iOS/**
+      - wandlight/Wandlight.xcodeproj/**
+      - wandlight/observatory.webp
+      - .github/workflows/wandlight-ios.yml
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: wandlight
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the tracker and all six gestures
+        run: |
+          xcodebuild -version
+          swiftc -O iOS/Tracker.swift iOS/Casting.swift iOS/Tests/main.swift -o "$RUNNER_TEMP/tracking-tests"
+          "$RUNNER_TEMP/tracking-tests"
+      - name: Build for iPhone without signing
+        run: |
+          xcodebuild -quiet -project Wandlight.xcodeproj -scheme Wandlight -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO build
+      - name: Launch an iPhone simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime,models in reversed(list(devices.items())) if "iOS-" in runtime
+                     for d in models if d["name"].startswith("iPhone")))')
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+      - name: Build and install the simulator app
+        run: |
+          xcodebuild -quiet -project Wandlight.xcodeproj -scheme Wandlight -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/sim" build
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/sim/Build/Products/Debug-iphonesimulator/Wandlight.app"
+      - name: Verify a simulated cast through the app
+        run: |
+          out="$GITHUB_WORKSPACE/screens"
+          mkdir -p "$out"
+          app=dev.egwoo.wandlight
+          xcrun simctl launch "$UDID" "$app" -replay
+          data=$(xcrun simctl get_app_container "$UDID" "$app" data)
+          proof="$data/Documents/simulation.txt"
+          for i in {1..60}; do
+            if test -f "$proof"; then break; fi
+            sleep 0.5
+          done
+          xcrun simctl io "$UDID" screenshot "$out/Cast.png"
+          cat "$proof"
+          grep -q '^Lumos 100$' "$proof"
+          sleep 3
+          xcrun simctl io "$UDID" screenshot "$out/Observatory.png"
+          xcrun simctl launch --terminate-running-process "$UDID" "$app" -setup
+          sleep 4
+          xcrun simctl io "$UDID" screenshot "$out/Setup.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Wandlight-simulator
+          path: screens/*.png
+          retention-days: 5
+          if-no-files-found: ignore
