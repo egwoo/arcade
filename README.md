@@ -1,4 +1,4 @@
-# 🕹️ Two-Player Arcade
+# 🕹️ Arcade
 
 Play solo or share one phone. For two-player games, lay the phone flat on the table with a player at each end.
 

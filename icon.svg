@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
-<radialGradient id="bg" cx=".55" cy=".33" r=".85"><stop offset="0" stop-color="#8f5cff"/><stop offset=".5" stop-color="#5a34d6"/><stop offset="1" stop-color="#251263"/></radialGradient>
+<radialGradient id="bg" cx=".55" cy=".33" r=".85"><stop offset="0" stop-color="#5fd3f2"/><stop offset=".5" stop-color="#1fa3d1"/><stop offset="1" stop-color="#0b5f8c"/></radialGradient>
 <radialGradient id="ray" gradientUnits="userSpaceOnUse" cx="560" cy="360" r="800"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></radialGradient>
 <radialGradient id="ball" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#ff8a7d"/><stop offset=".38" stop-color="#ff3b52"/><stop offset=".8" stop-color="#d9153f"/><stop offset="1" stop-color="#9d0b3b"/></radialGradient>
-<linearGradient id="stick" x1="0" x2="1"><stop offset="0" stop-color="#8e88b8"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#7a73a8"/></linearGradient>
+<linearGradient id="stick" x1="0" x2="1"><stop offset="0" stop-color="#8b97a8"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#74829a"/></linearGradient>
 <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc02e"/><stop offset="1" stop-color="#ffdd55"/></linearGradient>
 <linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7941d"/><stop offset="1" stop-color="#d96a0c"/></linearGradient>
 <clipPath id="c"><rect width="1024" height="1024" rx="226"/></clipPath>
@@ -11,14 +11,14 @@
 <g clip-path="url(#c)">
 <rect width="1024" height="1024" fill="url(#bg)"/>
 <path d="M560 360L1847 541L1757 868ZM560 360L1584 1160L1342 1398ZM560 360L1047 1565L718 1650ZM560 360L379 1647L52 1557ZM560 360L-240 1384L-478 1142ZM560 360L-645 847L-730 518ZM560 360L-727 179L-637 -148ZM560 360L-464 -440L-222 -678ZM560 360L73 -845L402 -930ZM560 360L741 -927L1068 -837ZM560 360L1360 -664L1598 -422ZM560 360L1765 -127L1850 202Z" fill="url(#ray)"/>
-<ellipse cx="512" cy="890" rx="420" ry="62" fill="#150a40" opacity=".55"/>
+<ellipse cx="512" cy="890" rx="420" ry="62" fill="#083a58" opacity=".55"/>
 <path d="M112 722v64q0 104 104 104h592q104 0 104-104v-64z" fill="url(#side)"/>
 <path d="M232 586h560q52 0 72 48l44 84q24 88-84 88H200q-108 0-84-88l44-84q20-48 72-48z" fill="url(#top)"/>
 <path d="M250 598h524" fill="none" stroke="#fff3b8" stroke-width="10" stroke-linecap="round" opacity=".8"/>
 <ellipse cx="512" cy="706" rx="158" ry="74" fill="#b85f06" opacity=".5"/>
-<ellipse cx="512" cy="688" rx="146" ry="68" fill="#1d1050"/>
-<ellipse cx="512" cy="674" rx="112" ry="48" fill="#3c2790"/>
-<g transform="rotate(9 512 690)"><path d="M474 400h76v282a38 17 0 0 1-76 0z" fill="url(#stick)"/><path d="M474 470h76v64q-38 22-76 0z" fill="#1d1050" opacity=".3"/>
+<ellipse cx="512" cy="688" rx="146" ry="68" fill="#17203a"/>
+<ellipse cx="512" cy="674" rx="112" ry="48" fill="#34405f"/>
+<g transform="rotate(9 512 690)"><path d="M474 400h76v282a38 17 0 0 1-76 0z" fill="url(#stick)"/><path d="M474 470h76v64q-38 22-76 0z" fill="#17203a" opacity=".3"/>
 <circle cx="512" cy="330" r="204" fill="url(#ball)"/>
 <ellipse cx="432" cy="236" rx="72" ry="44" transform="rotate(-38 432 236)" fill="#fff" opacity=".92"/><circle cx="369" cy="318" r="17" fill="#fff" opacity=".8"/>
 <path d="M352 420a184 184 0 0 0 330-22a196 196 0 0 1-330 22z" fill="#ff9db0" opacity=".45"/></g>

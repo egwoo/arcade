@@ -1,42 +1,107 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#141033">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="Arcade">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<title>Two-Player Arcade</title>
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<title>Arcade</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#3a2a8a,#141033 60%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px 40px}
-h1{text-align:center;font-size:30px;margin:8px 0 4px;letter-spacing:1px}p.sub{text-align:center;color:#b9a7ff;margin:0 0 22px;font-weight:700}
-h2{font-size:14px;letter-spacing:2px;color:#b9a7ff;margin:22px 4px 10px}
-a.g{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5b3fd1,#3b2596);border:2px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;margin:10px 0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-a.g:active{transform:scale(.98)}.e{font-size:36px;width:48px;text-align:center}.n{font-weight:900;font-size:19px}.d{color:#d9d2ff;font-size:14px;margin-top:2px}
-.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:2px;background:#29e6ff;color:#141033}.tag.v{background:#ff9a2e}
-.tip{color:#9c90d6;font-size:13px;text-align:center;margin-top:26px;line-height:1.5}
+@font-face{font-family:Titan;src:url(panic-picnic/fonts/titan.woff2);font-display:swap}
+@font-face{font-family:Lilita;src:url(panic-picnic/fonts/lilita.woff2);font-display:swap}
+@font-face{font-family:Fredoka;src:url(panic-picnic/fonts/fredoka.woff2);font-weight:300 700;font-display:swap}
+@font-face{font-family:Bowlby;src:url(line-leader/fonts/bowlby400.woff2);font-display:swap}
+@font-face{font-family:Cinzel;src:url(wandlight/fonts/cinzel-latin-600-normal.woff2);font-display:swap}
+/* These two hold only the letters in "The House Cup" and "Dead Level". */
+@font-face{font-family:Almendra;src:url(posters/almendra.ttf);font-display:swap}
+@font-face{font-family:Dela;src:url(posters/dela.ttf);font-display:swap}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#111;color-scheme:light;font:500 15px/1.3 Fredoka,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+h1{font:400 58px/.95 Titan,system-ui,sans-serif;letter-spacing:-.02em;margin:0;padding:calc(18px + env(safe-area-inset-top)) 16px 8px}
+nav{position:sticky;top:env(safe-area-inset-top);z-index:3;background:#fff;display:flex;gap:6px;padding:8px 14px 12px}body::before{content:'';position:fixed;z-index:3;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#fff}
+button{font:600 15px Fredoka,system-ui,sans-serif;border:0;background:#ececec;color:#111;border-radius:99px;height:44px;padding:0 clamp(11px,3.8vw,18px);cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:#111;color:#fff}
+:focus-visible{outline:4px solid #0a6cff;outline-offset:2px}main a:focus-visible{outline-offset:-6px;outline-color:#fff;box-shadow:inset 0 0 0 9px #111}
+main{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-flow:dense;padding-bottom:env(safe-area-inset-bottom)}
+main a{position:relative;aspect-ratio:3/4;overflow:hidden;text-decoration:none}main a.wide{grid-column:span 2;aspect-ratio:39/28}main a[hidden]{display:none}
+img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;transition:transform .2s}a:active img{transform:scale(1.04)}
+h2{position:absolute;left:14px;right:8px;top:14px;margin:0;font:400 29px/.98 Lilita,system-ui,sans-serif;text-wrap:balance}.wide h2{font-size:40px;right:30%}
+main span{position:absolute;right:10px;bottom:10px;background:#fff;color:#111;border-radius:99px;padding:5px 11px;font-weight:600;font-size:14px}
+a[aria-busy] .d{all:unset;position:absolute;left:10px;bottom:10px;background:#111;color:#fff;border-radius:99px;padding:5px 11px;font-weight:600;font-size:14px}
+#star{background:#35b5db;color:#ffdb62}#star img{object-position:50% 100%}#star h2{font-family:Titan,Lilita,sans-serif}
+#wand{background:#061524;color:#f3dfae}#wand img{object-position:50% 45%}#wand h2{font-family:Cinzel,Lilita,sans-serif}
+#house{background:#2f3560;color:#fff0c9}#house img{object-position:45% 80%}#house h2{font-family:Almendra,Lilita,sans-serif}
+#line{background:#f07a2c;color:#fff3d6}#line img{object-position:50% 100%}#line h2{font-family:Bowlby,Lilita,sans-serif}
+#spotted{background:#12806d;color:#ffd23d}
+#panic{background:#5fd0f2;color:#ffd23d}#panic img{object-position:50% 0}#panic h2{font-family:Titan,Lilita,sans-serif}
+#ricochet{background:#ffd65c;color:#fff}#ricochet img{object-position:50% 40%}
+#sumo{background:#1787d8;color:#fff}#sumo img{object-position:50% 60%}
+#monster{background:#ff4f7b;color:#fff}#monster img{object-position:50% 62%}
+#buddy{background:#19b37d;color:#fff}#buddy img{object-position:50% 80%}
+#copilots{background:#0f47a3;color:#fff}#copilots img{object-position:50% 60%}
+#core{background:#ac1a3d;color:#fff}#core img{object-position:50% 52%}
+#belly{background:#e2c3b8;color:#fff}#belly img{object-position:50% 100%}
+#dead{background:#1c343c;color:#fbe7b5}#dead img{object-position:40% 40%}#dead h2{font-family:Dela,Lilita,sans-serif}
+#drift{background:#5a93d3;color:#fff}#drift img{object-position:50% 100%}
+:is(#star,#spotted,#ricochet,#sumo,#monster,#buddy,#copilots,#core,#belly,#dead,#drift) h2{-webkit-text-stroke:7px #17203a;paint-order:stroke fill}
+#star h2{font-size:min(46px,11.6vw);right:0}#wand h2{font-size:min(25px,6.3vw)}#house h2{font-size:32px}#line h2,#dead h2{font-size:min(25px,6.2vw)}
+#sumo img,#buddy img,#copilots img{height:84%}#ricochet img{height:78%;object-position:50% 0}
+#panic{aspect-ratio:39/42}#monster{aspect-ratio:39/43}#monster h2{font-size:33px;right:0;max-width:4.4em}#monster img{object-position:50% 50%}#line h2{max-width:5em}#dead.wide img{object-position:40% 62%}
+#line{background:linear-gradient(#f07a2c 60%,#3f0f1c 0)}#line img{bottom:40px;height:calc(100% - 40px)}
+#buddy{background:linear-gradient(#19b37d 60%,#7be0a8 0)}#buddy img{bottom:36px;height:80%}
+@media(min-width:760px){
+h1{font-size:84px;padding-inline:28px}nav{padding-inline:26px}
+main{grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(260px,31vw,520px)}
+main a,main a.wide,#panic,#monster{aspect-ratio:auto}main a.wide4{grid-column:span 2}
+#star h2,.wide h2{font-size:clamp(40px,4.4vw,64px)}#wand h2,#line h2,#dead h2{font-size:clamp(22px,2.4vw,34px)}
+#panic{grid-row:span 2;grid-column:3/span 2}
+#belly:is(.wide,.wide4) img{object-position:50% 60%}#dead:is(.wide,.wide4) img{object-position:40% 78%}
+}
+@media(prefers-reduced-motion:reduce){img{transition:none}}
 </style></head><body>
-<h1>🕹️ Two-Player Arcade</h1>
-<p class="sub">Play solo or share one phone with a friend</p>
-<h2>FAMILY NIGHT <span class="tag v">1 TO 16 PLAYERS</span></h2>
-<a class="g" href="star-hop/?trip=3"><div class="e"><img src="star-hop/icon.svg" alt="" width="48" height="48" style="display:block"></div><div><div class="n">Park Hopper!</div><div class="d">Guess your way around six Orlando parks. Hold the phone to your forehead and tilt to score.</div></div></a>
-<a class="g" href="wandlight/"><div class="e"><img src="wandlight/icon.svg" alt="" width="48" height="48" style="display:block"></div><div><div class="n">Wandlight</div><div class="d">Cast six Harry Potter spells with a wand, a finger or a mouse. Collect all six stars.</div></div></a>
-<a class="g" href="house-cup/"><div class="e"><img src="house-cup/icon.svg" alt="" width="48" height="48" style="display:block"></div><div><div class="n">The House Cup</div><div class="d">Harry Potter book trivia. Get sorted, break the seals, catch the Snitch.</div></div></a>
-<a class="g" href="line-leader/"><div class="e"><img src="line-leader/icon.svg" alt="" width="48" height="48" style="display:block"></div><div><div class="n">Line Leader</div><div class="d">A family game show for theme park lines. Six parks, one phone.</div></div></a>
-<a class="g" href="spotted/"><div class="e"><img src="spotted/icon.svg" alt="" width="48" height="48" style="display:block"></div><div><div class="n">Spotted!</div><div class="d">An all-day family scavenger hunt for a day at EPCOT.</div></div></a>
-<h2>MICROGAMES <span class="tag">1 OR 2 PLAYERS</span></h2>
-<a class="g" href="panic-picnic/"><div class="e"><img src="panic-picnic/art/frank.png" alt="" width="48" height="48" style="display:block;border-radius:12px"></div><div><div class="n">Panic Picnic!</div><div class="d">100 tiny games. Surf the strangest TV channels in town.</div></div></a>
-<h2>VERSUS <span class="tag v">🤖 VS CPU TOO</span></h2>
-<a class="g" href="ricochet-rumble.html"><div class="e">💥</div><div><div class="n">Ricochet Rumble</div><div class="d">Tank duel with bank shots and block-smashers</div></div></a>
-<a class="g" href="sumo-bumpers.html"><div class="e">🥊</div><div><div class="n">Sumo Bumpers</div><div class="d">Bump your rival off the shrinking ice</div></div></a>
-<a class="g" href="monster-feeding-frenzy.html"><div class="e">👅</div><div><div class="n">Monster Feeding Frenzy</div><div class="d">Out-eat the other monster, dodge the yuck</div></div></a>
-<h2>CO-OP</h2>
-<a class="g" href="buddy-doors.html"><div class="e">🚪</div><div><div class="n">Buddy Doors</div><div class="d">Hold switches for each other to escape the maze</div></div></a>
-<a class="g" href="co-pilots.html"><div class="e">🚀</div><div><div class="n">Co-Pilots</div><div class="d">One flies, one shoots — beat the boss together</div></div></a>
-<a class="g" href="core-keepers.html"><div class="e">🛡️</div><div><div class="n">Core Keepers</div><div class="d">Guard your side of the core back to back</div></div></a>
-<h2>TILT <span class="tag">1 PLAYER</span></h2>
-<a class="g" href="belly-slide/"><div class="e">🐧</div><div><div class="n">Belly Slide</div><div class="d">Lean your phone to race a penguin off cliffs and through ice tunnels</div></div></a>
-<a class="g" href="dead-level/"><div class="e"><img src="dead-level/icon.svg" alt="" width="48" height="48" style="display:block"></div><div><div class="n">Dead Level</div><div class="d">Hold the phone flat and tip it to roll the marble</div></div></a>
-<a class="g" href="drift/"><div class="e" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 48 48" style="display:block"><rect width="48" height="48" rx="12" fill="#f5f3eb"/><g transform="rotate(-32 24 24)"><ellipse cx="24" cy="24" rx="19" ry="11" stroke="#142e41" stroke-width="3.5" fill="none"/><circle cx="25" cy="18" r="8" fill="#ff6135" stroke="#f5f3eb" stroke-width="2"/></g></svg></div><div><div class="n">Drift</div><div class="d">Roll up ramps, slide on ice and launch across five sky courses.</div></div></a>
-<p class="tip">Tip: use “Add to Home Screen” to play full-screen.</p>
+<h1>Arcade</h1>
+<nav aria-label="Who's playing?"><button type="button" data-k="" aria-pressed="true">All</button><button type="button" data-k="solo" aria-pressed="false">Just me</button><button type="button" data-k="two" aria-pressed="false">Two of us</button><button type="button" data-k="group" aria-pressed="false">Family</button></nav>
+<main>
+<a id="star" data-for="group" class="wide" href="star-hop/?trip=3"><img alt="" src="posters/star.webp"><h2>Park Hopper!</h2><p class="sr d">Guess your way around six Orlando parks. Hold the phone to your forehead and tilt to score.</p><span>2 or more</span></a>
+<a id="wand" data-for="solo" href="wandlight/"><img alt="" src="posters/wand.webp"><h2>Wandlight</h2><p class="sr d">Cast six Harry Potter spells with a wand, a finger or a mouse.</p><span>1 player</span></a>
+<a id="house" data-for="group" href="house-cup/"><img alt="" src="posters/house.webp"><h2>The House Cup</h2><p class="sr d">Harry Potter book trivia. Get sorted, break the seals, catch the Snitch.</p><span>1 to 16</span></a>
+<a id="line" data-for="group" href="line-leader/"><img alt="" src="posters/line.webp"><h2>Line Leader</h2><p class="sr d">A family game show for theme park lines. Six parks, one phone.</p><span>2 to 6</span></a>
+<a id="spotted" data-for="group" href="spotted/"><img alt="" src="posters/spotted.svg"><h2>Spotted!</h2><p class="sr d">An all-day family scavenger hunt for a day at EPCOT.</p><span>Whole family</span></a>
+<a id="panic" data-for="solo two" class="wide" href="panic-picnic/"><img alt="" src="posters/panic.webp" loading="lazy"><h2 class="sr">Panic Picnic!</h2><p class="sr d">100 tiny games. Surf the strangest TV channels in town.</p><span>1 or 2</span></a>
+<a id="ricochet" data-for="solo two" href="ricochet-rumble.html"><img alt="" src="posters/ricochet.svg" loading="lazy"><h2>Ricochet Rumble</h2><p class="sr d">Tank duel with bank shots and block-smashers. Play a friend or the computer.</p><span>1 or 2</span></a>
+<a id="sumo" data-for="solo two" href="sumo-bumpers.html"><img alt="" src="posters/sumo.svg" loading="lazy"><h2>Sumo Bumpers</h2><p class="sr d">Bump your rival off the shrinking ice. Play a friend or the computer.</p><span>1 or 2</span></a>
+<a id="monster" data-for="solo two" class="wide" href="monster-feeding-frenzy.html"><img alt="" src="posters/monster.svg" loading="lazy"><h2>Monster Feeding Frenzy</h2><p class="sr d">Out-eat the other monster, dodge the yuck. Play a friend or the computer.</p><span>1 or 2</span></a>
+<a id="buddy" data-for="two" href="buddy-doors.html"><img alt="" src="posters/buddy.svg" loading="lazy"><h2>Buddy Doors</h2><p class="sr d">Hold switches for each other to escape the maze.</p><span>2 players</span></a>
+<a id="copilots" data-for="two" href="co-pilots.html"><img alt="" src="posters/copilots.svg" loading="lazy"><h2>Co-Pilots</h2><p class="sr d">One flies, one shoots. Beat the boss together.</p><span>2 players</span></a>
+<a id="core" data-for="two" class="wide" href="core-keepers.html"><img alt="" src="posters/core.svg" loading="lazy"><h2>Core Keepers</h2><p class="sr d">Guard your side of the core back to back.</p><span>2 players</span></a>
+<a id="belly" data-for="solo" href="belly-slide/"><img alt="" src="posters/belly.webp" loading="lazy"><h2>Belly Slide</h2><p class="sr d">Lean your phone to race a penguin off cliffs and through ice tunnels.</p><span>1 player</span></a>
+<a id="dead" data-for="solo" href="dead-level/"><img alt="" src="posters/dead.webp" loading="lazy"><h2>Dead Level</h2><p class="sr d">Hold the phone flat and tip it to roll the marble.</p><span>1 player</span></a>
+<a id="drift" data-for="solo" class="wide" href="drift/"><img alt="" src="posters/drift.webp" loading="lazy"><h2>Drift</h2><p class="sr d">Roll up ramps, slide on ice and launch across five sky courses.</p><span>1 player</span></a>
+</main>
+<script>
+// Keep this in a block: launch.js swaps Panic Picnic into this same document.
+{
+const nav=document.querySelector('nav'),cards=[...document.querySelectorAll('main a')],wide=new Set(cards.filter(c=>c.matches('.wide')));
+const show=kind=>{
+  const on=cards.filter(c=>!(c.hidden=!c.dataset.for.includes(kind)));
+  for(const c of cards){c.classList.toggle('wide',wide.has(c));c.classList.remove('wide4')}
+  // Widen a few posters so the wall never has a hole: 2 columns on a phone, 4 on a computer.
+  const narrow=on.filter(c=>!wide.has(c)),cells=on.length*2-narrow.length;
+  if(cells%2)narrow.at(-1).classList.add('wide');
+  const extra=(4-(cells+(on.some(c=>c.id==='panic')?2:0))%4)%4; // Panic Picnic is two rows tall on a computer
+  if(extra)for(const c of narrow.slice(-extra))c.classList.add('wide4');
+  for(const b of nav.children)b.setAttribute('aria-pressed',b.dataset.k===kind);
+};
+nav.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  show(b.dataset.k);
+  const top=nav.previousElementSibling.offsetHeight;if(scrollY>top)scrollTo(0,top);
+  try{sessionStorage.setItem('arcade-for',b.dataset.k)}catch{}
+});
+let kind='';try{kind=sessionStorage.getItem('arcade-for')||''}catch{}
+show(kind);
+}
+</script>
 <script src="panic-picnic/launch.js?v=1"></script>
 </body></html>
