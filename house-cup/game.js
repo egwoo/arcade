@@ -70,12 +70,12 @@ const SCREENS = {
     const P = S.setup.players, st = S.setup, ready = P.length && P.every(p => p.h);
     const opt = (k, v, t, d) => `<label><input type="radio" name="${k}" value="${v}" ${String(st[k]) === String(v) ? 'checked' : ''}><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></label>`;
     return `<main class="hall sorting mid">${candles()}${tools(btn('gate', 'Back'))}
-    <header><div class="hatbox">${A.hat}</div><div><h1>The Sorting</h1><p id="verse">I’ve sat on heads of every size <br>and never lost the knack.<br>So call your names, and I’ll advise. <br>(I don’t take houses back.)</p></div></header>
-    <section class="parch roll"><h2>Who is playing?</h2>
+    <header><div class="hatbox">${A.hat}</div><div><h1>The Sorting</h1><p id="verse">I’ve sat on heads of every size <br>and never lost the knack.<br>So call your names, and I’ll advise. <br>(Regrets? Then come right back.)</p></div></header>
+    <section class="parch roll"><div class="who-top"><h2>Who is playing?</h2>${P.some(p => p.h) ? btn('unsort', 'Clear houses', 'plain') : ''}</div>
       <form id="add"><input id="nm" name="nm" maxlength="18" autocomplete="off" enterkeyhint="done" placeholder="A name" aria-label="Player’s name"><button class="wax">Add</button></form>
-      <ul>${P.map((p, i) => `<li><span class="who"><span>${esc(p.n)}</span>${yearPick(i)}</span><span class="pick">${R.ORDER.map(h => btn('house', A.crest(h), p.h === h ? 'on' : '', `data-i="${i}" data-h="${h}" aria-label="${esc(p.n)}: ${H[h].name}" aria-pressed="${p.h === h}"`)).join('')}</span>${btn('drop', '×', 'x', `data-i="${i}" aria-label="Remove ${esc(p.n)}"`)}</li>`).join('') || '<li class="none">Add everyone at the table. Tap a crest if they already know their house, or let the Hat decide.</li>'}</ul>
-      ${P.length ? '<p class="tip">Choose a year under each name. First years get easy questions and Professors the hardest, all for the same points.</p>' : ''}
-      ${P.some(p => !p.h) ? `<div class="hatrow">${btn('sort', 'Let the Hat sort ' + (P.some(p => p.h) ? 'the rest' : 'everyone'), 'wax')}<label class="want">into <select id="want">${[2, 3, 4].map(n => `<option ${st.want === n ? 'selected' : ''}>${n}</option>`).join('')}</select> houses</label></div>` : ''}</section>
+      <ul>${P.map((p, i) => `<li><span class="who"><span>${esc(p.n)}</span>${yearPick(i)}</span><span class="pick">${R.ORDER.map(h => btn('house', A.crest(h), p.h === h ? 'on' : '', `data-i="${i}" data-h="${h}" aria-label="${esc(p.n)}: ${H[h].name}${p.h === h ? ', tap to remove' : ''}" aria-pressed="${p.h === h}"`)).join('')}</span>${btn('drop', '×', 'x', `data-i="${i}" aria-label="Remove ${esc(p.n)}"`)}</li>`).join('') || '<li class="none">Add everyone at the table. Tap a crest if they already know their house, or let the Hat decide.</li>'}</ul>
+      ${P.length ? `<p class="tip">${P.some(p => p.h) ? 'Tap a crest to switch houses, or tap it off to be sorted again. ' : ''}Higher years get harder questions for the same points.</p>` : ''}
+      ${P.length ? `<div class="hatrow">${P.every(p => p.h) ? btn('resort', 'Sort everyone again', 'line') : btn('sort', 'Let the Hat sort ' + (P.some(p => p.h) ? 'the rest' : 'everyone'), 'wax')}<label class="want">into <select id="want">${[2, 3, 4].map(n => `<option ${st.want === n ? 'selected' : ''}>${n}</option>`).join('')}</select> houses</label></div>` : ''}</section>
     <section class="parch terms"><h2>What shall we study?</h2>
       <fieldset><legend>Books</legend>${opt('deck', 'one', 'Book one only', `The new series · ${count('one')} questions`)}${opt('deck', 'all', 'All seven books', `The whole story · ${count('all')} questions`)}</fieldset>
       <fieldset class="len"><legend>Length</legend>${opt('rooms', 3, 'Three rooms', '15 questions')}${opt('rooms', 6, 'Six rooms', '30 questions')}</fieldset>
@@ -150,9 +150,9 @@ function light(total, lag = 0) {
 }
 
 function draw(relight, fx = '') {
-  const y = S.screen === draw.last ? scrollY : 0, focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act;
+  const same = S.screen === draw.last, y = same ? scrollY : 0, down = same && $('.roll ul') ? $('.roll ul').scrollTop : 0, focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act;
   document.body.className = 'on-' + S.screen; if (S.game) R.years(S.game, S.setup.players); app.innerHTML = SCREENS[S.screen](); if (fx) $('main').dataset.fx = fx;
-  if (y || draw.last !== S.screen) scrollTo(0, y);
+  if (y || draw.last !== S.screen) scrollTo(0, y); if (down) $('.roll ul').scrollTop = down;
   if (focus && draw.last === S.screen) { const n = $(`[data-act="${focus}"]:not(:disabled)`); if (n && focus !== 'answer') n.focus({ preventScroll: true }); }
   if (draw.last !== S.screen || fx === 'new') w3('screen', S.screen, S.screen === 'question' ? S.game.board[S.game.cur.r].id : '');
   if (S.game) w3('scores', S.game.houses, S.game.scores, Math.max(...Object.values(S.game.scores)));
@@ -228,7 +228,7 @@ async function hatSort() {
     if (P[i].h) continue; const h = R.sortOne(P, i, S.setup.want, rnd); w3('hatIn');
     over.innerHTML = `<div class="hatshow"><div class="big talk">${A.hat}</div><p class="nm">${esc(P[i].n)}</p><p class="mu">${R.pick(MUSE[h], rnd)}</p></div>`; SFX.hat(); if (in3d()) { await wait(700); w3('hatTalk', 1.7); } await wait(2100);
     if (!sorting) return;
-    P[i].h = h; save(); over.innerHTML = `<div class="hatshow named" style="--a:${H[h].a};--t:${h === 'h' ? '#241c17' : '#fff'}"><div class="big">${A.crest(h)}</div><p class="nm">${esc(P[i].n)}</p><p class="ho">${H[h].name}!</p></div>`; SFX.sort(); SFX.crowd(1.6); w3('house', h); await wait(in3d() ? 2100 : 1500);
+    P[i].h = h; delete P[i].was; save(); over.innerHTML = `<div class="hatshow named" style="--a:${H[h].a};--t:${h === 'h' ? '#241c17' : '#fff'}"><div class="big">${A.crest(h)}</div><p class="nm">${esc(P[i].n)}</p><p class="ho">${H[h].name}!</p></div>`; SFX.sort(); SFX.crowd(1.6); w3('house', h); await wait(in3d() ? 2100 : 1500);
   }
   over.innerHTML = ''; sorting = false; w3('hatOut'); draw();
 }
@@ -247,7 +247,12 @@ const ACT = {
   },
   toggle(b) { const k = b.dataset.k; S[k] = !S[k]; if (k === 'sound') SFX.set(S.sound); else SFX.setMusic(S.music); save(); ACT.sound(); $(`[data-act=toggle][data-k=${k}]`, dlg).focus(); },
   waltz() { S.song = ''; SFX.own(null); shelf('readwrite', s => s.delete('song')).catch(() => {}); save(); ACT.sound(); },
-  house(b) { S.setup.players[b.dataset.i].h = b.dataset.h; SFX.tap(); draw(); },
+  house(b) { // a tap on their own crest takes it off, and the Hat will then look for somewhere new
+    const p = S.setup.players[b.dataset.i], h = b.dataset.h; if (p.h === h) { p.h = null; p.was = h; } else { p.h = h; delete p.was; }
+    SFX.tap(); draw(); $(`[data-act=house][data-i="${b.dataset.i}"][data-h=${h}]`).focus({ preventScroll: true });
+  },
+  unsort() { S.setup.players.forEach(p => { p.h = null; delete p.was; }); SFX.tap(); draw(); },
+  resort() { ACT.unsort(); return hatSort(); },
   drop(b) { S.setup.players.splice(b.dataset.i, 1); draw(); },
   sort: hatSort,
   begin() { S.setup.level = R.common(S.setup.players); S.game = R.newGame(Q, S.setup, S.used, rnd); S.back = []; SFX.fan(); go('map', false, 'unfold'); shout(`<b>${H[R.up(S.game)].name} goes first</b><span>Break any seal on the map.</span>`, 2000); },

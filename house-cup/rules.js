@@ -14,10 +14,12 @@ function draw(Q, deck, room, value, used, rnd, not = []) {
   const fresh = all.filter(i => age(i) < 0);
   return fresh.length ? pick(fresh, rnd) : all.reduce((a, b) => age(b) < age(a) ? b : a);
 }
-/* The Hat: keeps teams even across the wanted number of houses, using houses already chosen first. */
+/* The Hat: keeps teams even across the wanted number of houses, using houses already chosen first.
+   Someone who has just left a house (p.was) isn't sent straight back to it. */
 function sortOne(players, i, want, rnd) {
   const n = {}; ORDER.forEach(h => n[h] = 0); players.forEach((p, j) => { if (j !== i && p.h) n[p.h]++; });
   let open = ORDER.filter(h => n[h]); if (open.length < want) { const empty = ORDER.filter(h => !n[h]); open = open.length && open.length >= want ? open : empty; }
+  const was = players[i].was; if (was) { const other = open.filter(h => h !== was), used = ORDER.filter(h => n[h] && h !== was); open = other.length && (open.length >= want || !n[other[0]]) ? other : used.length ? used : open; }
   const least = Math.min(...open.map(h => n[h])); return pick(open.filter(h => n[h] === least), rnd);
 }
 function newGame(Q, setup, used, rnd) {

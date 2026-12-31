@@ -15,6 +15,10 @@ for (let n = 0; n < 2000; n++) { // whole games, played at random
   const players = Array.from({ length: 1 + Math.floor(rnd() * 8) }, (_, i) => ({ n: 'P' + i, h: null })), want = 2 + Math.floor(rnd() * 3);
   players.forEach((p, i) => p.h = R.sortOne(players, i, want, rnd));
   assert.equal(new Set(players.map(p => p.h)).size, Math.min(want, players.length));
+  { // take one player's crest off: the Hat finds them another house, and nobody else moves
+    const again = players.map(p => ({ ...p })), i = Math.floor(rnd() * again.length), was = again[i].h; again[i].h = null; again[i].was = was; const h = R.sortOne(again, i, want, rnd);
+    assert(R.ORDER.includes(h)); if (want > 1) assert.notEqual(h, was);
+  }
   const g = R.newGame(Q, { players, deck: n % 2 ? 'one' : 'all', rooms: n % 3 ? 6 : 3, level: ['first', 'fifth', 'seventh', undefined][n % 4] }, [], rnd); let snitches = 0, sum = 0;
   while (!R.finished(g)) {
     const open = []; g.board.forEach((r, i) => r.cells.forEach((c, j) => c.by || open.push([i, j]))); const before = R.up(g);
