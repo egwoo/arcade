@@ -92,3 +92,5 @@ dialog{border:0;padding:0;width:100%;max-width:560px;margin:auto auto 0;border-r
 table{width:100%;border-collapse:collapse;margin:0 0 18px;font-variant-numeric:tabular-nums}td,th{padding:11px 4px;border-bottom:2px solid var(--edge);text-align:right;font-weight:600;font-size:17px}th{font-weight:800}th:first-child,td:first-child{text-align:left}td.w{font-weight:800;color:#0e6b39}
 @media (max-height:700px){.q{font-size:24px}.op{min-height:52px;margin-bottom:8px}.op i{width:38px;height:38px;line-height:38px}#stage{height:48dvh;min-height:290px}.play #stage{height:170px;min-height:170px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.burst,.bolt{opacity:1!important}.mono{transform:translateX(120px)}}
+
+.ib.arcade{width:auto;border-radius:23px;padding:0 14px;text-decoration:none;font-size:17px;font-weight:800}

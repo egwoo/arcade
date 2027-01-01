@@ -239,3 +239,9 @@ html:not(.tv) .tl b{font-size:32px}html:not(.tv) .tl.win b{font-size:48px}html:n
 .turn small,.letter h2 small{display:block;font:italic 17px/1.2 "IM Fell English",serif;color:#6b3a16}
 .years{display:grid;gap:4px;margin-top:8px}.years label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:21px;padding:6px 0;border-bottom:1px solid #6d4a2655}.years .yr{font-size:20px}
 html:not(.tv) .three{grid-template-columns:repeat(3,1fr)}html:not(.tv) .three span{padding:7px 6px;text-align:center}
+
+.arcade{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:24px;background:#0b1424db;color:#f7ecd0;text-decoration:none;border:1px solid #e9c46a99}
+.gate .arcade{position:relative;align-self:flex-start}
+.gate .title{margin-top:10px}
+.tv .gate .arcade{position:absolute;top:12px;right:calc(16px + env(safe-area-inset-right)/var(--s));font-size:24px;min-height:60px}
+.wide .gate .title{margin-top:34px}

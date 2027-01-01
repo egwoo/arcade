@@ -93,6 +93,8 @@ footer button{font-size:clamp(21px,6.2dvh,34px);padding:clamp(6px,1.8dvh,16px)}
 #history{overflow:auto;min-height:50px;margin-bottom:15px;border-block:2px dashed #dfdcd1}
 #history div{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;text-align:left}
 #history b{color:#087454;text-align:right;flex:none;max-width:46%}
+#history .last-card{align-items:center;padding-inline:8px;border-radius:10px;background:color-mix(in srgb,var(--sky) 15%,white)}
+#history .last-card b{color:var(--accent)}
 #history span{display:flex;gap:6px;align-items:center;overflow-wrap:anywhere}
 #history span svg{flex:none;width:25px;height:25px}#history .skip{color:#b93856}
 @media(max-width:650px){
@@ -252,3 +254,6 @@ footer button{font-size:clamp(21px,6.2dvh,34px);padding:clamp(6px,1.8dvh,16px)}
 @media(orientation:landscape) and (min-height:700px){
  #play .panorama{top:-6.6dvh;width:55dvh;height:28.88dvh}
 }
+
+a.back{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:360px){.back{padding-inline:9px}}

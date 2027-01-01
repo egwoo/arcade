@@ -41,8 +41,11 @@ dialog::backdrop{background:#0b2d2ccc}
 .f input{flex:1;min-width:0;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-size:18px}
 ol{list-style:none;margin:0 0 14px;padding:0}ol li{display:flex;justify-content:space-between;padding:11px 14px;border-radius:12px;background:var(--c);color:#fff;font-weight:800;font-size:19px;margin:7px 0}
 ul{margin:0 0 14px;padding-left:20px;color:var(--soft)}
+.arcade{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:15px;font-weight:700;text-decoration:none}
+@media(max-width:445px){.bar h1{font-size:19px;text-align:center;line-height:1.1}.bar h1 span{display:block;font-size:12px;letter-spacing:.16em}}
+@media(max-width:365px){.bar{padding-inline:8px}.bar h1{font-size:18px}.bar button{padding-left:8px}}
 </style></head><body>
-<header><div class="bar"><h1>Spotted! EPCOT</h1><div><button id="bset">Names</button><button id="bres">Results</button></div></div><div class="scores" id="scores"></div><nav id="nav" aria-label="Hunt sections"></nav></header>
+<header><div class="bar"><a class="arcade" href="../">‹ Arcade</a><h1>Spotted! <span>EPCOT</span></h1><div><button id="bset">Names</button><button id="bres">Results</button></div></div><div class="scores" id="scores"></div><nav id="nav" aria-label="Hunt sections"></nav></header>
 <main><p class="intro" id="intro"></p><div id="list"></div></main>
 <div class="foot"><button class="big" id="race">Race! Give us one to find</button></div>
 <dialog id="dlg"><div class="in" id="in"></div></dialog>

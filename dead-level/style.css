@@ -97,3 +97,6 @@ button:focus-visible { outline: 3px solid var(--wall); outline-offset: 3px; }
 .seg button[aria-pressed="true"] { background: var(--floor); color: var(--ink); }
 .col { display: grid; gap: 10px; }
 @media (max-height: 640px) { #home h1 { font-size: 48px; } #home h1 br { display: none; } }
+
+.arcade{display:inline-flex;min-height:44px;align-items:center;justify-content:center;color:inherit;font-weight:700;text-underline-offset:4px}
+#level{overflow-y:auto;justify-content:safe center}

@@ -123,3 +123,30 @@ test('All Parks keeps the source of each guess for the bonus and recap', () => {
     assert.ok(decks[source].cards.includes(entry.word));
   }
 });
+
+test('a timed-out bonus is shown first with its park and does not count as an answer', () => {
+  const r = new Round('parks',45);
+  r.answer(true);
+  const {word,source} = r;
+  assert.ok(r.power);
+  r.revealed = true;
+  r.tick(45000);
+  assert.deepEqual(r.recap,[{word,source,unanswered:true},r.answers[0]]);
+  assert.equal(r.score,1);
+  assert.equal(r.answers.length,1);
+  assert.equal(r.recap.length,2);
+});
+
+test('only visible cards appear, including when the player never guessed', () => {
+  const r = new Round('food',45);
+  assert.deepEqual(r.recap,[]);
+  r.revealed = true;
+  assert.equal(r.recap[0].word,r.word);
+  assert.equal(r.answers.length,0);
+  const passed = r.answer(false);
+  assert.deepEqual(r.recap,[passed]);
+  r.bag = [];
+  r.revealed = true;
+  const correct = r.answer(true);
+  assert.deepEqual(r.recap,[passed,correct]);
+});

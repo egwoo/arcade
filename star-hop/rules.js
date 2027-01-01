@@ -125,6 +125,8 @@ class Round {
     this.draw();
   }
   draw() {
+    // A drawn card may still be behind the countdown or previous answer.
+    this.revealed = false;
     this.word = this.bag.pop();
     this.source = this.deck === 'parks' ? origins.get(this.word) : this.deck;
     this.power = '';
@@ -133,6 +135,10 @@ class Round {
       if (!this.bonuses.length) this.bonuses = shuffle(Object.keys(powers));
       this.power = this.bonuses.pop();
     }
+  }
+  get recap() {
+    if (!this.revealed || !this.word) return this.answers;
+    return [{word:this.word, source:this.source, unanswered:true}, ...this.answers];
   }
   tick(ms) {
     const frozen = Math.min(this.freeze, ms);

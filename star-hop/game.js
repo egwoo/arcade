@@ -182,6 +182,7 @@ function count(resume = false) {
       lastTick = null;
       if (!resume) draw();
       else fit();
+      round.revealed = true;
       updateClock();
       frame = requestAnimationFrame(loop);
     }
@@ -247,7 +248,10 @@ function advance(now) {
 function loop() {
   const now = performance.now();
   if (state !== 'play' || !advance(now)) return;
-  if (now >= lockUntil) $('#flash').hidden = true;
+  if (now >= lockUntil && !round.revealed) {
+    $('#flash').hidden = true;
+    round.revealed = true;
+  }
   updateClock();
   frame = requestAnimationFrame(loop);
 }
@@ -309,7 +313,7 @@ window.addEventListener('keydown', e => {
 function finish() {
   stop();
   fx(900,260,.5);
-  const {answers,score} = round;
+  const {answers,score,recap} = round;
   const key = deck+seconds;
   const old = load(key,0);
   const best = Math.max(old,score);
@@ -321,8 +325,8 @@ function finish() {
   $('#stats').textContent = got+' correct  •  '+(answers.length-got)+' passed  •  Best '+best+' ('+decks[deck].name+', '+seconds+'s)';
   const list = $('#history');
   list.replaceChildren();
-  if (!answers.length) list.textContent = 'No guesses this time. Try again!';
-  for (const a of answers) {
+  if (!recap.length) list.textContent = 'No guesses this time. Try again!';
+  for (const a of recap) {
     const row = document.createElement('div');
     const label = document.createElement('span');
     label.textContent = a.word;
@@ -335,8 +339,15 @@ function finish() {
     }
     row.append(label);
     const tag = document.createElement('b');
-    tag.textContent = a.correct ? (a.power ? bonusName(a.source,a.power) : '')+' +'+a.points : 'Pass';
-    if (!a.correct) tag.className = 'skip';
+    if (a.unanswered) {
+      row.className = 'last-card';
+      tag.textContent = 'Last card';
+    } else if (a.correct) {
+      tag.textContent = (a.power ? bonusName(a.source,a.power)+' ' : '')+'+'+a.points;
+    } else {
+      tag.textContent = 'Pass';
+      tag.className = 'skip';
+    }
     row.append(tag);
     list.append(row);
   }

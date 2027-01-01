@@ -469,7 +469,6 @@ requestAnimationFrame(loop);
 }
 </script>
 <!-- PAUSE -->
-<script>try{if(window.self===window.top)document.documentElement.classList.add('arc')}catch(e){}</script>
 <style>
 #pz{position:fixed;z-index:50;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,16,51,.55);color:#fff;font:900 15px system-ui,-apple-system,sans-serif;letter-spacing:-1px;display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
 #pzo{position:fixed;inset:0;z-index:60;background:rgba(12,8,36,.78);display:none;flex-direction:column;align-items:center;justify-content:space-around;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -480,12 +479,18 @@ requestAnimationFrame(loop);
 .pzs{font-weight:700;font-size:15px;opacity:.75}
 .pzb{font:800 20px system-ui,-apple-system,sans-serif;min-width:200px;padding:14px 30px;border-radius:999px;border:3px solid #fff;background:#fff;color:#1b1036;touch-action:none}
 .pzb.alt{background:transparent;color:#fff}
-.pzx{display:none}html.arc .pzx{display:block}
+@media(max-height:710px){
+  .pzh{gap:6px}.pzb{min-height:44px;padding:7px 18px;font-size:17px}.pzt{font-size:24px}
+}
+@media(max-height:470px){
+  .pzh{flex-direction:row;flex-wrap:wrap;justify-content:center}.pzs{display:none}.pzt{width:100%;text-align:center}
+  .pzb{min-width:0;padding:6px 11px;font-size:16px}
+}
 </style>
 <button id="pz" aria-label="Pause">❚❚</button>
 <div id="pzo" role="dialog" aria-label="Paused">
-  <div class="pzh top"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button><button class="pzb alt pzx" data-a="x">🏠 Exit to menu</button></div>
-  <div class="pzh"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button><button class="pzb alt pzx" data-a="x">🏠 Exit to menu</button></div>
+  <div class="pzh top"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button><button class="pzb alt" data-a="x">‹ Back to Arcade</button></div>
+  <div class="pzh"><div class="pzt">⏸ PAUSED</div><div class="pzs">Either player can resume</div><button class="pzb" data-a="r">▶ Resume</button><button class="pzb alt" data-a="q">↺ Restart</button><button class="pzb alt" data-a="x">‹ Back to Arcade</button></div>
 </div>
 <script>
 {
@@ -493,7 +498,7 @@ requestAnimationFrame(loop);
   const raf = window.requestAnimationFrame.bind(window), btn = document.getElementById('pz'), ov = document.getElementById('pzo');
   let paused = false, held = [];
   window.requestAnimationFrame = cb => { if (paused) { held.push(cb); return 0; } return raf(cb); };
-  btn.style['left'] = '6px';
+  btn.style['left'] = 'max(6px, env(safe-area-inset-left))';
   function pause() { if (paused) return; paused = true; ov.classList.add('on'); btn.style.display = 'none'; }
   function resume() { if (!paused) return; paused = false; ov.classList.remove('on'); btn.style.display = 'flex'; const cbs = held; held = []; cbs.forEach(cb => raf(cb)); }
   btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pause(); });

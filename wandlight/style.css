@@ -148,3 +148,9 @@ select{display:block;width:100%;min-height:36px;border-radius:8px;padding:0 8px;
   #targetHelp{font-size:16px}
 }
 #kanoPanel .actions{justify-content:center;margin-top:14px}
+
+header .arcade{display:inline-flex;align-items:center;min-height:44px;pointer-events:auto;color:#fae7b8;text-decoration:none;font-size:18px;margin-right:1em}
+.brand{margin-right:auto}
+@media(max-width:760px){header .arcade{font-size:17px;margin-right:10px}.brand{font-size:17px;letter-spacing:0}}
+@media(max-width:460px){.brand svg{display:none}.brand{font-size:15px}}
+@media(max-width:382px){.brand{display:none}}
