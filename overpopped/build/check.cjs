@@ -1,0 +1,12 @@
+const d=__dirname+'/../';const {MOVIES}=require(d+'movies.js');const fs=require('fs');
+const {DAILY,PRACTICE}=new Function(fs.readFileSync(d+'puzzles.js','utf8')+';return {DAILY,PRACTICE}')();
+const money=m=>m>=1000?(m/1000).toFixed(2)+'B':m+'M';
+[...DAILY,...PRACTICE].forEach((p,i)=>{const n=i<DAILY.length?i+1:'P'+(i-DAILY.length+1),f=t=>MOVIES.filter(m=>m.title===t),a=f(p.inn),b=f(p.out),bad=[];
+ if(!a.length)bad.push('inn×'+a.length+' '+p.inn);if(!b.length)bad.push('out×'+b.length+' '+p.out);
+ if(a[0]&&!p.test(a[0]))bad.push('inn FAILS');if(b[0]&&p.test(b[0]))bad.push('out PASSES');
+ if(a[0]&&p.maybe&&p.maybe(a[0]))bad.push('inn maybe');if(b[0]&&p.maybe&&p.maybe(b[0]))bad.push('out maybe');
+ const all=MOVIES.filter(p.test),top=all.filter(m=>!a[0]||m!==a[0]).sort((x,y)=>y.gross-x.gross);
+ const five=top.slice(0,5).reduce((s,m)=>s+m.gross,0);
+ console.log(n,p.say,'| limit',money(p.limit),'seed',a[0]?money(a[0].gross):'?','| fit',all.length,'| top5',money(five),'median',money((top[top.length>>1]||{gross:0}).gross),bad.length?'  <<< '+bad.join('; '):'');
+ if(process.argv[2])console.log('    YES',all.slice(0,+process.argv[2]).map(m=>m.title).join(', '),'\n    MAYBE',p.maybe?MOVIES.filter(p.maybe).slice(0,18).map(m=>m.title).join(', '):'');
+});

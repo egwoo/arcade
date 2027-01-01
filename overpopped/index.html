@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Overpopped</title>
+<meta name="description" content="A daily movie puzzle. Name movies, fill the bucket with their box office, and stop before it overflows.">
+<meta property="og:title" content="Overpopped"><meta property="og:description" content="Name movies. Fill the bucket. Don’t spill. A new puzzle every day.">
+<meta name="theme-color" content="#0e5a60"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Overpopped">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head><body>
+<div id="app" data-screen="home">
+  <header>
+    <a id="arcade" href="../" aria-label="Back to Arcade">Arcade</a>
+    <b id="day"></b>
+    <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  </header>
+
+  <section id="sign" aria-live="polite">
+    <h1>Overpopped</h1>
+    <div id="hud"><div><small>Room left</small><strong id="room"></strong></div><div class="r"><small id="cap"></small><span id="bulbs" role="img"></span></div></div>
+  </section>
+
+  <div id="scene"><div id="world">
+    <svg viewBox="0 0 390 330" width="390" height="330" aria-hidden="true">
+      <!-- wall, floor and counter run well past the edges so wide screens are covered -->
+      <rect x="-1500" y="-900" width="3400" height="1240" fill="#1d8f93"/>
+      <g fill="#1a8387"><rect x="-1500" y="-900" width="3400" height="0"/><path id="panels"/></g>
+      <rect x="-1500" y="226" width="3400" height="90" fill="#136a70"/><rect x="-1500" y="220" width="3400" height="7" fill="#f2c14b"/>
+      <!-- popcorn machine -->
+      <g>
+        <rect x="30" y="-900" width="196" height="922" fill="#c41f34"/><rect x="30" y="-900" width="26" height="922" fill="#dd3349"/><rect x="202" y="-900" width="24" height="922" fill="#9d1628"/>
+        <rect x="20" y="18" width="216" height="17" rx="5" fill="#f2c14b"/><rect x="20" y="29" width="216" height="6" rx="3" fill="#c98f22"/>
+        <path d="M88 35h80l-14 25h-52z" fill="#d9dee2"/><path d="M146 35h22l-14 25h-12z" fill="#a7b0b8"/><rect x="98" y="57" width="60" height="6" rx="3" fill="#7d8790"/>
+      </g>
+      <!-- usher -->
+      <g id="usher">
+        <path d="M262 312c0-58 22-82 64-82s66 24 66 82z" fill="#c41f34"/><path d="M352 236c26 8 40 32 40 76h-34z" fill="#9d1628"/>
+        <path d="M311 232l16 26 16-26z" fill="#fff6e2"/><path d="M327 247l-15-8v16zM327 247l15-8v16z" fill="#1c1a24"/><circle cx="327" cy="247" r="3.6" fill="#1c1a24"/>
+        <g fill="#f2c14b"><circle cx="327" cy="270" r="4"/><circle cx="327" cy="287" r="4"/><path d="M268 252c8-12 20-18 30-20l3 8c-12 2-22 8-28 17zM386 252c-8-12-20-18-30-20l-3 8c12 2 22 8 28 17z"/></g>
+        <g id="head">
+          <rect x="314" y="212" width="26" height="24" rx="10" fill="#8e5531"/>
+          <ellipse cx="327" cy="186" rx="34" ry="37" fill="#a9683e"/><path d="M336 150c18 6 27 20 25 42-2 18-14 31-34 31 20-10 24-42 9-73z" fill="#95582f"/>
+          <circle cx="292" cy="190" r="7.5" fill="#a9683e"/><circle cx="362" cy="190" r="7.5" fill="#95582f"/>
+          <path d="M293 178c0-22 12-32 34-32s34 10 34 32c-6-10-14-15-34-15s-28 5-34 15z" fill="#231a1d"/>
+          <path d="M300 126h54l3 31c-18 7-42 7-60 0z" fill="#c41f34"/><path d="M340 126h14l3 31c-5 2-9 3-14 4z" fill="#9d1628"/><ellipse cx="327" cy="126" rx="27" ry="6.5" fill="#e3455a"/><path d="M297 148c18 7 42 7 60 0l1 9c-18 8-44 8-62 0z" fill="#f2c14b"/>
+          <g class="eyes"><ellipse cx="314" cy="183" rx="6.6" ry="7.6" fill="#fff"/><ellipse cx="340" cy="183" rx="6.6" ry="7.6" fill="#fff"/><g class="pup"><circle cx="314" cy="184" r="3.7" fill="#1c1a24"/><circle cx="340" cy="184" r="3.7" fill="#1c1a24"/></g></g>
+          <g class="brow" fill="none" stroke="#231a1d" stroke-width="4" stroke-linecap="round"><path class="bl" d="M306 171q8-5 15-1"/><path class="br" d="M333 170q8-4 15 1"/></g>
+          <path d="M327 186q7 9 1 12" fill="none" stroke="#7d4826" stroke-width="3" stroke-linecap="round"/>
+          <path class="m0" d="M317 212h20" stroke="#5b2a1c" stroke-width="3" stroke-linecap="round"/>
+          <path class="m1" d="M314 208q13 14 26 0z" fill="#fff" stroke="#5b2a1c" stroke-width="2"/>
+          <ellipse class="m2" cx="327" cy="214" rx="6.5" ry="8" fill="#5b2a1c"/>
+          <path class="tash" d="M327 201c-7-5-17-2-22 6 8 2 16 2 22-2 6 4 14 4 22 2-5-8-15-11-22-6z" fill="#231a1d"/>
+        </g>
+      </g>
+      <!-- counter -->
+      <rect x="-1500" y="299" width="3400" height="9" fill="#fff6e2"/><rect x="-1500" y="308" width="3400" height="900" fill="#7a1222"/><rect x="-1500" y="308" width="3400" height="5" fill="#570a16"/>
+      <g id="hand"><path d="M262 300c-2-10 4-16 14-16s20 4 20 16z" fill="#fff"/><path d="M266 290q8-5 14-2" stroke="#d6cfc4" stroke-width="2" fill="none"/></g>
+    </svg>
+    <p id="bubble" role="status"></p>
+    <div id="ticket"><small>Admit one</small><b></b><span></span><i></i></div>
+  </div></div>
+
+  <section id="home">
+    <p id="dare" hidden></p>
+    <p class="lede">Name movies. Each one pours in its <b>worldwide box office</b>. Get close to the limit without spilling.</p>
+    <div class="modes">
+      <button type="button" data-mode="f"><b>Free pour</b><span>Name any five movies. Start here.</span><em></em></button>
+      <button type="button" data-mode="s"><b>Secret rule</b><span>The usher only lets some movies in. Work out why.</span><em></em></button>
+    </div>
+    <div class="row"><button type="button" id="clock" aria-pressed="true"></button><button type="button" id="more">More puzzles</button></div>
+  </section>
+
+  <section id="play">
+    <div id="timer"><i></i></div>
+    <div id="ledger"></div>
+    <div id="hints" aria-live="polite"></div>
+    <div id="field"><div id="typed" aria-label="Movie title"></div><button type="button" id="stop">Stop here</button></div>
+    <div id="keys"></div>
+  </section>
+
+  <canvas id="corn" aria-hidden="true"></canvas>
+
+  <section id="result" hidden role="dialog" aria-modal="true" aria-labelledby="score"><div class="card"></div></section>
+  <section id="list" hidden role="dialog" aria-modal="true" aria-labelledby="listh"><div class="card"></div></section>
+</div>
+<script src="movies.js?v=1"></script><script src="puzzles.js?v=1"></script><script src="popcorn.js?v=1"></script><script src="sound.js?v=1"></script><script src="game.js?v=1"></script>
+</body></html>

@@ -12,6 +12,7 @@
 @font-face{font-family:Fredoka;src:url(panic-picnic/fonts/fredoka.woff2);font-weight:300 700;font-display:swap}
 @font-face{font-family:Bowlby;src:url(line-leader/fonts/bowlby400.woff2);font-display:swap}
 @font-face{font-family:Cinzel;src:url(wandlight/fonts/cinzel-latin-600-normal.woff2);font-display:swap}
+@font-face{font-family:Chango;src:url(overpopped/fonts/chango.woff2);font-display:swap}
 /* These two hold only the letters in "The House Cup" and "Dead Level". */
 @font-face{font-family:Almendra;src:url(posters/almendra.ttf);font-display:swap}
 @font-face{font-family:Dela;src:url(posters/dela.ttf);font-display:swap}
@@ -30,6 +31,7 @@ h2{position:absolute;left:14px;right:8px;top:14px;margin:0;font:400 29px/.98 Lil
 main span{position:absolute;right:10px;bottom:10px;background:#fff;color:#111;border-radius:99px;padding:5px 11px;font-weight:600;font-size:14px}
 a[aria-busy] .d{all:unset;position:absolute;left:10px;bottom:10px;background:#111;color:#fff;border-radius:99px;padding:5px 11px;font-weight:600;font-size:14px}
 #star{background:#35b5db;color:#ffdb62}#star img{object-position:50% 100%}#star h2{font-family:Titan,Lilita,sans-serif}
+#pop{background:#1d8f93;color:#fff3cf}#pop img{object-position:50% 100%}#pop h2{font-family:Chango,Lilita,sans-serif;font-size:min(38px,9.6vw);right:0}
 #wand{background:#061524;color:#f3dfae}#wand img{object-position:50% 45%}#wand h2{font-family:Cinzel,Lilita,sans-serif}
 #house{background:#2f3560;color:#fff0c9}#house img{object-position:45% 80%}#house h2{font-family:Almendra,Lilita,sans-serif}
 #line{background:#f07a2c;color:#fff3d6}#line img{object-position:50% 100%}#line h2{font-family:Bowlby,Lilita,sans-serif}
@@ -44,7 +46,7 @@ a[aria-busy] .d{all:unset;position:absolute;left:10px;bottom:10px;background:#11
 #belly{background:#e2c3b8;color:#fff}#belly img{object-position:50% 100%}
 #dead{background:#1c343c;color:#fbe7b5}#dead img{object-position:40% 40%}#dead h2{font-family:Dela,Lilita,sans-serif}
 #drift{background:#5a93d3;color:#fff}#drift img{object-position:50% 100%}
-:is(#star,#spotted,#ricochet,#sumo,#monster,#buddy,#copilots,#core,#belly,#dead,#drift) h2{-webkit-text-stroke:7px #17203a;paint-order:stroke fill}
+:is(#star,#pop,#spotted,#ricochet,#sumo,#monster,#buddy,#copilots,#core,#belly,#dead,#drift) h2{-webkit-text-stroke:7px #17203a;paint-order:stroke fill}
 #star h2{font-size:min(46px,11.6vw);right:0}#wand h2{font-size:min(25px,6.3vw)}#house h2{font-size:32px}#line h2,#dead h2{font-size:min(25px,6.2vw)}
 #sumo img,#buddy img,#copilots img{height:84%}#ricochet img{height:78%;object-position:50% 0}
 #panic{aspect-ratio:39/42}#monster{aspect-ratio:39/43}#monster h2{font-size:33px;right:0;max-width:4.4em}#monster img{object-position:50% 50%}#line h2{max-width:5em}#dead.wide img{object-position:40% 62%}
@@ -54,7 +56,7 @@ a[aria-busy] .d{all:unset;position:absolute;left:10px;bottom:10px;background:#11
 h1{font-size:84px;padding-inline:28px}nav{padding-inline:26px}
 main{grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(260px,31vw,520px)}
 main a,main a.wide,#panic,#monster{aspect-ratio:auto}main a.wide4{grid-column:span 2}
-#star h2,.wide h2{font-size:clamp(40px,4.4vw,64px)}#wand h2,#line h2,#dead h2{font-size:clamp(22px,2.4vw,34px)}
+#star h2,.wide h2{font-size:clamp(40px,4.4vw,64px)}#pop h2{font-size:clamp(36px,3.9vw,56px)}#wand h2,#line h2,#dead h2{font-size:clamp(22px,2.4vw,34px)}
 #panic{grid-row:span 2;grid-column:3/span 2}
 #belly:is(.wide,.wide4) img{object-position:50% 60%}#dead:is(.wide,.wide4) img{object-position:40% 78%}
 }
@@ -64,6 +66,7 @@ main a,main a.wide,#panic,#monster{aspect-ratio:auto}main a.wide4{grid-column:sp
 <nav aria-label="Who's playing?"><button type="button" data-k="" aria-pressed="true">All</button><button type="button" data-k="solo" aria-pressed="false">Just me</button><button type="button" data-k="two" aria-pressed="false">Two of us</button><button type="button" data-k="group" aria-pressed="false">Family</button></nav>
 <main>
 <a id="star" data-for="group" class="wide" href="star-hop/?trip=5"><img alt="" src="posters/star.webp"><h2>Park Hopper!</h2><p class="sr d">Guess your way around six Orlando parks. Hold the phone to your forehead and tilt to score.</p><span>2 or more</span></a>
+<a id="pop" data-for="solo" class="wide" href="overpopped/"><img alt="" src="posters/overpopped.webp"><h2>Overpopped</h2><p class="sr d">A daily movie puzzle. Name movies and fill the bucket without spilling.</p><span>New every day</span></a>
 <a id="wand" data-for="solo" href="wandlight/"><img alt="" src="posters/wand.webp"><h2>Wandlight</h2><p class="sr d">Cast six Harry Potter spells with a wand, a finger or a mouse.</p><span>1 player</span></a>
 <a id="house" data-for="group" href="house-cup/"><img alt="" src="posters/house.webp"><h2>The House Cup</h2><p class="sr d">Harry Potter book trivia. Get sorted, break the seals, catch the Snitch.</p><span>1 to 16</span></a>
 <a id="line" data-for="group" href="line-leader/"><img alt="" src="posters/line.webp"><h2>Line Leader</h2><p class="sr d">A family game show for theme park lines. Six parks, one phone.</p><span>2 to 6</span></a>

@@ -4,6 +4,7 @@ Play solo or share one phone. For two-player games, lay the phone flat on the ta
 
 Play: https://egwoo.github.io/arcade/
 
+- **Every day:** [Overpopped](https://egwoo.github.io/arcade/overpopped/) — a movie puzzle that takes under five minutes. Name movies to fill a popcorn bucket with their worldwide box office and stop before it spills. In Secret rule, the usher only lets some movies in and you work out why. Everyone gets the same puzzle each day, and a shared link dares a friend to beat your score.
 - **Party game:** [Park Hopper!](https://egwoo.github.io/arcade/star-hop/?trip=5) — a forehead guessing game for two or more. Pick from 16 illustrated decks across six Orlando parks, movie worlds, park snacks, charades and Mario. Tilt down for a correct guess and up to pass. Each deck has its own postcard and bonuses for double points, extra time and a frozen clock. Works offline after the first load.
 - **Spellcasting** — [Wandlight](https://egwoo.github.io/arcade/wandlight/) recognizes six Harry Potter spells. Cast with a camera-tracked wand, a Kano Coding Kit wand over Bluetooth (beta), or touch and mouse.
 - **Family night:** [The House Cup](https://egwoo.github.io/arcade/house-cup/) — unofficial Harry Potter trivia from the books, for up to 16 people in up to four houses around one screen. Play book one or all seven; every answer cites its chapter.
