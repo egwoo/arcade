@@ -21,6 +21,7 @@ Gladiator|2000|466|o||||
 The Shawshank Redemption|1994|73|||||
 Pulp Fiction|1994|214||Samuel L. Jackson|||
 The Dark Knight|2008|1009|s h||||
+Casablanca|1942|5|o||||
 Cinderella|1950|182|a d m||||
 Aladdin|1992|504|a d m|Robin Williams|||
 Back to the Future|1985|396|||||
@@ -45,6 +46,7 @@ Inception|2010|863||Leonardo DiCaprio|||
 Zootopia|2016|1026|a d||||
 The Good, the Bad and the Ugly|1966|39|||||
 The Avengers|2012|1520|s? h d?|Samuel L. Jackson|||
+Charlotte's Web|1973|2|a m||||
 One Hundred and One Dalmatians|1961|303|a d||||
 The Jungle Book|1967|378|a d m||||
 Encanto|2021|261|a d m||||
@@ -226,6 +228,9 @@ The Shape of Water|2017|195|o||||
 Green Book|2018|322|o m?||||
 Dune|2021|423|||||
 Barbie|2023|1448|||||
+The Three Caballeros|1944|3|a? d m||||
+The Sound of Music|1965|288|o m||||
+The Odyssey|2026|1813|||||
 It's a Wonderful Life|1946|3|||||
 Roman Holiday|1953|12|||||
 Indiana Jones and the Temple of Doom|1984|333|s? d?|Harrison Ford||Steven Spielberg|Temple of Doom,Indiana Jones
@@ -263,6 +268,7 @@ The Croods|2013|587|a||||
 Thor: The Dark World|2013|645|s h d?||||The Dark World
 Finding Dory|2016|1029|a s p d||||
 Spider-Man: Into the Spider-Verse|2018|395|a h||||Into the Spider-Verse
+The Usual Suspects|1995|67|||||
 The Wizard of Oz|1939|26|m||||
 Spartacus|1960|60|||||
 Home Alone 2: Lost in New York|1992|359|s||||Home Alone 2,Lost in New York
@@ -298,6 +304,7 @@ The Imitation Game|2014|234|||||
 Suicide Squad|2016|749|h|Will Smith|||
 Arrival|2016|214|||||
 Fantastic Beasts and Where to Find Them|2016|814|s?||||
+Fun and Fancy Free|1947|3|a? d m||||
 Batman|1989|412|h||||
 Unforgiven|1992|159|o||||
 12 Monkeys|1995|169||Brad Pitt|||
@@ -345,6 +352,7 @@ Bohemian Rhapsody|2018|911|m?||||
 Captain Marvel|2019|1131|s? h d?|Samuel L. Jackson|||
 Turning Red|2022|22|a p d m?||||
 The Batman|2022|772|s? h||||
+American History X|1998|24|||||
 On the Waterfront|1954|10|o||||
 Rear Window|1954|38|||||
 Once Upon a Time in the West|1968|5|||||
@@ -366,6 +374,9 @@ Sherlock Holmes: A Game of Shadows|2011|544|s||||Sherlock Holmes,A Game of Shado
 Jurassic World|2015|1671|s||||
 The Jungle Book|2016|968|a? d||||
 Aladdin|2019|1051|d m|Will Smith|||
+Rebecca|1940|6|o||||
+Trainspotting|1996|72|||||
+Hugo|2011|186|||||
 Sunset Boulevard|1950|5|||||
 La Dolce Vita|1960|20|||||
 Breakfast at Tiffany's|1961|14|||||
@@ -395,6 +406,11 @@ The Grand Budapest Hotel|2014|176|m?||||
 Mad Max: Fury Road|2015|380|s||||Mad Max,Fury Road
 Star Wars: The Last Jedi|2017|1334|s d?||||The Last Jedi
 Despicable Me 3|2017|1035|a s||||
+Make Mine Music|1946|3|a d m||||
+The Magnificent Seven|1960|10|||||
+Scent of a Woman|1992|134|||||
+Munich|2005|131||||Steven Spielberg|
+No Time to Die|2021|774|s||||
 Doctor Zhivago|1965|112|||||
 You Only Live Twice|1967|112|s||||
 Halloween|1978|70|x?||||
@@ -423,6 +439,10 @@ It|2017|720|x?||||
 The Lion King|2019|1662|a? d m||||
 1917|2019|446|||||
 Doctor Strange in the Multiverse of Madness|2022|956|s h d?||||
+From Here to Eternity|1953|30|o||||
+Scream|1996|173|x||||
+Babel|2006|135||Brad Pitt|||
+Spider-Man: Across the Spider-Verse|2023|691|a s h||||Across the Spider-Verse
 City Lights|1931|4|||||
 North by Northwest|1959|10|||||
 The Birds|1963|11|x||||
@@ -457,6 +477,7 @@ Raya and the Last Dragon|2021|130|a d||||
 Black Widow|2021|380|s? h d?||||
 Everything Everywhere All at Once|2022|143|o m?||||
 Minions: The Rise of Gru|2022|940|a s||||Minions,The Rise of Gru
+An American in Paris|1951|7|o m||||
 Live and Let Die|1973|162|s||||
 Blue Velvet|1986|9|||||
 Ghost|1990|506|x?||||
@@ -483,6 +504,10 @@ American Hustle|2013|251|m?||||
 The Hateful Eight|2015|161||Samuel L. Jackson|||
 Incredibles 2|2018|1243|a s h p d|Samuel L. Jackson|||
 Tenet|2020|377|||||
+Midnight Cowboy|1969|45|o||||
+Hotel Rwanda|2004|34|||||
+Mean Girls|2004|130|||||
+The Reader|2008|109|||||
 The Apartment|1960|25|o m?||||
 Patton|1970|62|o||||
 Monty Python and the Holy Grail|1975|6|||||
@@ -516,6 +541,8 @@ Soul|2020|122|a p d m?||||
 Eternals|2021|402|s? h d?||||
 Dune: Part Two|2024|731|s||||Dune 2,Dune,Part Two
 Spider-Man: Brand New Day|2026|2541|s h d?||||Brand New Day
+The Graduate|1967|105|m?||||
+Johnny English|2003|160|||||
 Singin' in the Rain|1952|7|m||||
 On Her Majesty's Secret Service|1969|82|s||||
 Dirty Harry|1971|36|||||
@@ -556,6 +583,12 @@ Three Billboards Outside Ebbing, Missouri|2017|163|||||
 Deadpool 2|2018|786|s h||Brad Pitt||
 Thor: Love and Thunder|2022|761|s h d?||||Love and Thunder
 The Super Mario Bros. Movie|2023|1361|a||||
+The 400 Blows|1959|31|||||
+West Side Story|1961|44|o m||||
+Last Tango in Paris|1972|96|||||
+All About My Mother|1999|68|||||
+The Hours|2002|109||Meryl Streep|||
+Avengers: Doomsday|2026|1682|s h d?||||Doomsday
 In the Heat of the Night|1967|24|o||||
 The Man with the Golden Gun|1974|98|s||||
 The Thing|1982|21|x||||
@@ -598,6 +631,13 @@ Tom and Jerry|2021|136|a? s?||||
 Sonic the Hedgehog 2|2022|405|a? s|Jim Carrey|||
 Black Panther: Wakanda Forever|2022|859|s h d?||||Black Panther 2,Black Panther,Wakanda Forever
 Guardians of the Galaxy Vol. 3|2023|846|s h d?||||
+High Noon|1952|12|||||
+Ace Ventura: Pet Detective|1994|107||Jim Carrey|||Ace Ventura,Pet Detective
+The Butterfly Effect|2004|97|||||
+Atonement|2007|131|||||
+Dallas Buyers Club|2013|55|||||
+Avatar: Fire and Ash|2025|1490|a? s d?||||Fire and Ash
+KPop Demon Hunters|2025|25|a m?||||
 To Kill a Mockingbird|1962|13|||||
 Dog Day Afternoon|1975|53|||||
 The Spy Who Loved Me|1977|185|s||||
@@ -632,6 +672,13 @@ Mission: Impossible – Fallout|2018|791|s|Tom Cruise|||Impossible – Fallout
 Ralph Breaks the Internet|2018|529|a s d||||
 Jojo Rabbit|2019|94|||||
 Lightyear|2022|226|a s? h? p d||||
+Bonnie and Clyde|1967|70|||||
+The Wild Bunch|1969|11|||||
+The Sting|1973|257|o||||
+The Crow|1994|94|h? x?||||
+Enemy at the Gates|2001|97|||||
+3:10 to Yuma|2007|71|||||
+Despicable Me 4|2024|987|a s h?||||
 A Streetcar Named Desire|1951|8|||||
 Night of the Living Dead|1968|30|x||||
 Superman|1978|300|h||||
@@ -675,6 +722,11 @@ The Bad Guys|2022|251|a||||
 Jurassic World Dominion|2022|1004|s||||
 Deadpool & Wolverine|2024|1338|s h d?||||
 One Battle After Another|2025|213|o m?|Leonardo DiCaprio|||
+Empire of the Sun|1987|67||||Steven Spielberg|
+Rambo III|1988|189|s||||
+The Bridges of Madison County|1995|182||Meryl Streep|||
+The Beach|2000|144||Leonardo DiCaprio|||
+Room|2015|36|||||
 Lolita|1962|9|||||
 A Man for All Seasons|1966|28|o||||
 Planet of the Apes|1968|33|||||
@@ -718,6 +770,26 @@ Nomadland|2020|40|o||||
 F9|2021|726|||||Fast and Furious 9,Fast 9
 Shang-Chi and the Legend of the Ten Rings|2021|432|s? h d?||||
 Superman|2025|619|s? h||||
+Mrs. Miniver|1942|9|o||||
+The Lost Weekend|1945|11|o||||
+The Best Years of Our Lives|1946|24|o||||
+The African Queen|1951|11|||||
+Sabrina|1954|4|||||
+Rosemary's Baby|1968|33|x||||
+Easy Rider|1969|60|||||
+Manhattan|1979|40||Meryl Streep|||
+Terms of Endearment|1983|165|o||||
+Hannah and Her Sisters|1986|40|m?||||
+Thelma & Louise|1991|45|||Brad Pitt||
+Little Miss Sunshine|2006|101|||||
+Surf's Up|2007|153|a||||
+The Descendants|2011|177|||||
+Alita: Battle Angel|2019|405|d?||||Alita,Battle Angel
+Don't Look Up|2021|1||Leonardo DiCaprio,Meryl Streep|||
+Gladiator II|2024|462|s||||
+Anora|2024|59|o||||
+A Minecraft Movie|2025|961|a?||||
+Obsession|2025|523|x||||
 Around the World in 80 Days|1956|42|o m?||||
 Charade|1963|13|||||
 All the President's Men|1976|71|||||
@@ -773,6 +845,17 @@ Venom: Let There Be Carnage|2021|507|s h||||Venom,Let There Be Carnage
 Luca|2021|51|a p d||||
 Ant-Man and the Wasp: Quantumania|2023|476|s h d?||||Ant-Man and the Wasp,Quantumania
 Inside Out 2|2024|1699|a s p d||||
+The Ten Commandments|1956|123|||||
+For Your Eyes Only|1981|195|s||||
+Desperado|1995|58|s||||
+The Pebble and the Penguin|1995|4|a m||||
+Charlotte's Web|2006|149||Julia Roberts|||
+Stardust|2007|137|||||
+The Iron Lady|2011|116||Meryl Streep|||
+The Interview|2014|12|||||
+The Matrix Resurrections|2021|160|s||||
+Indiana Jones and the Dial of Destiny|2023|384|s d|Harrison Ford|||Dial of Destiny
+Toy Story 5|2026|1150|a s p d|Tom Hanks|||
 Eraserhead|1977|7|x||||
 The Gods Must Be Crazy|1980|200|||||
 Fanny and Alexander|1982|7|||||
@@ -814,6 +897,22 @@ Darkest Hour|2017|151|||||
 Dark Phoenix|2019|252|s h||||
 Terminator: Dark Fate|2019|261|s||||Terminator,Dark Fate
 Wonder Woman 1984|2020|170|s h||||
+Going My Way|1944|6|o m?||||
+All the King's Men|1949|4|o||||
+A Nightmare on Elm Street|1984|57|x||||
+What's Eating Gilbert Grape|1993|10||Leonardo DiCaprio|||
+Wag the Dog|1997|64|||||
+Magnolia|1999|48||Tom Cruise|||
+Chocolat|2000|153|||||
+21 Grams|2003|60|||||
+Closer|2004|116||Julia Roberts|||
+The Fighter|2010|129|||||
+Blue Is the Warmest Colour|2013|20|||||
+Cruella|2021|234|s? d||||
+Puss in Boots: The Last Wish|2022|484|a s||||Puss in Boots,The Last Wish
+Mission: Impossible – Dead Reckoning Part One|2023|571|s|Tom Cruise|||Impossible – Dead Reckoning Part One
+Killers of the Flower Moon|2023|159||Leonardo DiCaprio|||
+Wish|2023|255|a d m||||
 Frankenstein|1931|12|x||||
 Cat on a Hot Tin Roof|1958|11|||||
 The Longest Day|1962|50|||||
@@ -856,6 +955,24 @@ Ready Player One|2018|608||||Steven Spielberg|
 The Secret Life of Pets 2|2019|431|a s|Harrison Ford|||
 Knives Out|2019|313|||||
 John Wick: Chapter 4|2023|447|s||||Chapter 4
+The Greatest Show on Earth|1952|36|o||||
+Rocky II|1979|200|s||||
+The Last of the Mohicans|1992|143|||||
+The Swan Princess|1994|10|a m||||
+Billy Elliot|2000|109|m?||||
+The Transporter|2002|44|||||
+Cold Mountain|2003|173|||||
+Mona Lisa Smile|2003|141||Julia Roberts|||
+Resident Evil: Extinction|2007|148|s x?||||Extinction
+La Vie en Rose|2007|87|m?||||
+Beowulf|2007|196|a x?||||
+Rambo|2008|113|s||||
+Hop|2011|188|a?||||
+Cloud Atlas|2012|130||Tom Hanks|||
+Sing 2|2021|408|a s m||||
+The Substance|2024|80|m? x||||
+Captain America: Brave New World|2025|415|s h d?|Harrison Ford|||Brave New World
+The Super Mario Galaxy Movie|2026|1013|a s||||
 The Quiet Man|1952|4|||||
 The Conversation|1974|5|||Harrison Ford||
 The Blue Lagoon|1980|59|||||
@@ -913,6 +1030,27 @@ Little Women|2019|220||Meryl Streep|||
 Top Gun: Maverick|2022|1503|s|Tom Cruise|||Top Gun 2,Top Gun,Maverick
 Poor Things|2023|118|m?||||
 The Flash|2023|271|h||||
+Song of the South|1946|65|a? d m||||
+Gentlemen Prefer Blondes|1953|5|m||||
+Dial M for Murder|1954|6|||||
+Rebel Without a Cause|1955|4|||||
+Zorba the Greek|1964|24|||||
+Topaz|1969|6|||||
+Friday the 13th|1980|60|x||||
+Stand by Me|1986|54|||||
+The Age of Innocence|1993|68|||||
+Legends of the Fall|1994|161||Brad Pitt|||
+Once Upon a Time in Mexico|2003|99|||||
+An Inconvenient Truth|2006|50|||||
+Saw III|2006|165|s x||||
+Déjà Vu|2006|181|d?||||
+Bridge to Terabithia|2007|138|d||||
+The Boy in the Striped Pyjamas|2008|44|||||
+The Favourite|2018|96|m?||||
+Fast X|2023|728|s||||
+Conclave|2024|128|||||
+Mission: Impossible – The Final Reckoning|2025|599|s|Tom Cruise|||Impossible – The Final Reckoning
+The Fantastic Four: First Steps|2025|522|s? h d?||||The Fantastic Four,First Steps
 The Great Escape|1963|12|||||
 Enter the Dragon|1973|400|||||
 Murder on the Orient Express|1974|38|||||
@@ -933,7 +1071,7 @@ The Rock|1996|336|||||
 Amistad|1997|58||||Steven Spielberg|
 I Know What You Did Last Summer|1997|125|x||||
 The Full Monty|1997|258|||||
-The Parent Trap|1998|92|d||||
+The Parent Trap|1998|92|d m?||||
 The Road to El Dorado|2000|76|a m||||
 Traffic|2000|208|||||
 Unbreakable|2000|248|h? d?|Samuel L. Jackson|||
@@ -975,6 +1113,23 @@ Ford v Ferrari|2019|226|||||
 Jumanji: The Next Level|2019|801|s||||The Next Level
 The Marvels|2023|206|s h d?|Samuel L. Jackson|||
 Sonic the Hedgehog 3|2024|492|a? s|Jim Carrey|||
+Tom Jones|1963|17|o m?||||
+Deep Throat|1972|40|||||
+American Graffiti|1973|150|d? m?||Harrison Ford||
+Mean Streets|1973|3|||||
+Demolition Man|1993|159||Sandra Bullock|||
+Ed Wood|1994|14|d?||||
+Elizabeth|1998|82|||||
+Frida|2002|56|||||
+Monster|2003|64|||||
+Walk the Line|2005|187|m?||||
+Shooter|2007|96|||||
+Body of Lies|2008|119||Leonardo DiCaprio|||
+Hachi: A Dog's Tale|2009|47|||||Hachi,A Dog's Tale
+Ex Machina|2014|38|||||
+Carol|2015|42|||||
+Mulan|2020|70|d||||
+Moana 2|2024|1059|a s d m||||
 The Adventures of Robin Hood|1938|4|||||
 Notorious|1946|24|||||
 A Place in the Sun|1951|7|||||
@@ -1045,6 +1200,32 @@ Elvis|2022|289|m?|Tom Hanks|||
 Bullet Train|2022|239||Sandra Bullock,Brad Pitt|||
 Wicked|2024|764|s? m||||Wicked Part One
 Joker: Folie à Deux|2024|208|s h? m?||||Joker,Folie à Deux
+The Pink Panther|1963|11|||||
+The Lion in Winter|1968|22|||||
+M*A*S*H|1970|82|m?||||
+My Left Foot|1989|15|||||
+The Karate Kid|1984|131|||||
+Spaceballs|1987|40|||||
+Anaconda|1997|137|x?||||
+No Man's Land|2001|5|||||
+About Schmidt|2002|107|||||
+Silent Hill|2006|101|x||||
+Evan Almighty|2007|174|s||||
+Superbad|2007|171|||||
+Death Proof|2007|31|x?||||
+Burn After Reading|2008|164||Brad Pitt|||
+Planet 51|2009|106|a||||
+Johnny English Reborn|2011|160|s||||
+Zero Dark Thirty|2012|133|||||
+Baywatch|2017|178|s||||
+Dumbo|2019|353|d||||
+Elemental|2023|496|a p d||||
+Venom: The Last Dance|2024|479|s h||||The Last Dance
+Snow White|2025|206|d m||||
+Thunderbolts*|2025|382|s? h d?||||
+Jurassic World Rebirth|2025|872|||||
+Sinners|2025|372|m? x?||||
+Project Hail Mary|2026|689|||||
 Gaslight|1944|5|||||
 Spellbound|1945|6|||||
 The Man Who Knew Too Much|1956|11|||||
@@ -1115,6 +1296,41 @@ Uncharted|2022|407|||||
 Fantastic Beasts: The Secrets of Dumbledore|2022|407|s||||The Secrets of Dumbledore
 The Boy and the Heron|2023|294|a||||
 Michael|2026|1029|m?||||
+Gentleman's Agreement|1947|8|o||||
+Hamlet|1948|3|o||||
+The Treasure of the Sierra Madre|1948|4|||||
+Shane|1953|9|||||
+Giant|1956|39|||||
+Witness for the Prosecution|1957|9|||||
+Who's Afraid of Virginia Woolf?|1966|34|||||
+Guess Who's Coming to Dinner|1967|57|||||
+Oliver!|1968|40|o m||||
+The Purple Rose of Cairo|1985|11|||||
+Rocky V|1990|120|s||||
+Barton Fink|1991|6|||||
+Tom and Jerry: The Movie|1992|4|a m||||Tom and Jerry,The Movie
+True Romance|1993|13||Brad Pitt|Samuel L. Jackson||
+Gordy|1994|4|||||
+The Cable Guy|1996|103||Jim Carrey|||
+Scream 3|2000|162|s x?||||
+Legally Blonde|2001|142|||||
+The Princess Diaries|2001|165|d||||
+Daredevil|2003|180|h||||
+Sideways|2004|110|m?||||
+Shaun of the Dead|2004|39|x?||||
+The Constant Gardener|2005|82|||||
+The Brothers Grimm|2005|105|||||
+The Queen|2006|124|||||
+Saw IV|2007|139|s x||||
+Precious|2009|63|||||
+Mr. Nobody|2009|4|||||
+Friends with Benefits|2011|150|||||
+Anna Karenina|2012|69|||||
+Smurfs: The Lost Village|2017|198|a s?|Julia Roberts|||Smurfs,The Lost Village
+The Croods: A New Age|2020|216|a s||||The Croods,A New Age
+Hotel Transylvania: Transformania|2022|18|a s||||Hotel Transylvania,Transformania
+Napoleon|2023|222|||||
+F1|2025|634||Brad Pitt|||
 Judgment at Nuremberg|1961|16|||||
 Closely Watched Trains|1966|2|||||
 Kelly's Heroes|1970|10|||||
@@ -1173,6 +1389,29 @@ The New Mutants|2020|49|h d? x?||||
 Morbius|2022|168|h x?||||
 The Little Mermaid|2023|570|d m||||
 Minions & Monsters|2026|531|a s||||
+The Philadelphia Story|1940|3|||||
+The Big Sleep|1946|5|||||
+East of Eden|1955|5|||||
+Three Days of the Condor|1975|42|||||
+Miller's Crossing|1990|5|||||
+Dead Man Walking|1995|83|||||
+Romeo + Juliet|1996|148||Leonardo DiCaprio|||
+Phone Booth|2002|98|||||
+We Were Soldiers|2002|115|||||
+EuroTrip|2004|23|||||
+Match Point|2005|86|||||
+A Good Year|2006|42|||||
+Revolutionary Road|2008|80||Leonardo DiCaprio|||
+Saw V|2008|118|s x?||||
+Star Wars: The Clone Wars|2008|68|a s d?|Samuel L. Jackson|||The Clone Wars
+17 Again|2009|140|||||
+Julie & Julia|2009|130|m?|Meryl Streep|||
+Lion|2016|141|||||
+Ratchet & Clank|2016|14|a||||
+BlacKkKlansman|2018|93|||||
+Anatomy of a Fall|2023|49|||||
+The Garfield Movie|2024|257|a s?|Samuel L. Jackson|||
+Backrooms|2026|400|x||||
 Strangers on a Train|1951|7|||||
 To Catch a Thief|1955|4|||||
 Willy Wonka & the Chocolate Factory|1971|6|m||||
@@ -1228,6 +1467,42 @@ Marriage Story|2019|2|||||
 The Boss Baby: Family Business|2021|147|a s||||The Boss Baby,Family Business
 Ghostbusters: Afterlife|2021|204|s h? x?||||Ghostbusters,Afterlife
 28 Years Later|2025|151|s x||||
+La Grande Vadrouille|1966|33|||||
+The Day of the Jackal|1973|16|||||
+The King of Comedy|1982|2|||||
+Leaving Las Vegas|1995|50|||||
+Dragonheart|1996|115|||||
+Donnie Brasco|1997|125|||||
+Boys Don't Cry|1999|21|||||
+Shanghai Noon|2000|99|d?||||
+The Time Machine|2002|124|||||
+Girl with a Pearl Earring|2003|31|||||
+Freddy vs. Jason|2003|117|s x?||||
+Ray|2004|124|m?||||
+Capote|2005|50|||||
+The 40-Year-Old Virgin|2005|177|||||
+Transporter 2|2005|89|s||||
+She's the Man|2006|57|||||
+27 Dresses|2008|163|||||
+Seven Pounds|2008|170||Will Smith|||
+Frost/Nixon|2008|27|||||
+Hannah Montana: The Movie|2009|169|s? d m?||||Hannah Montana,The Movie
+Agora|2009|39|||||
+Open Season 2|2008|9|a s||||
+Saw 3D|2010|136|s x||||
+No Strings Attached|2011|149|||||
+Jack the Giant Slayer|2013|198|||||
+Gangster Squad|2013|105|||||
+Spring Breakers|2012|32|||||
+The Lobster|2015|18|||||
+Love, Simon|2018|67|||||
+First Man|2018|106|||||
+The Power of the Dog|2021|0|||||
+The Zone of Interest|2023|53|||||
+Furiosa: A Mad Max Saga|2024|174|s?||||Furiosa,A Mad Max Saga
+Emilia Pérez|2024|16|m?||||
+Kung Fu Panda 4|2024|548|a s||||
+Dune: Part Three|2026|374|s||||Part Three
 The Seven Year Itch|1955|12|m?||||
 Anatomy of a Murder|1959|8|||||
 The Guns of Navarone|1961|29|||||
@@ -1301,6 +1576,39 @@ Detective Pikachu|2019|433|a?||||
 The Gentlemen|2019|126|||||
 Free Guy|2021|332|d?||||
 The King's Man|2021|126|s? d?||||
+For Whom the Bell Tolls|1943|18|||||
+Quo Vadis|1951|21|||||
+Fahrenheit 451|1966|1|||||
+The Last Picture Show|1971|29|||||
+Sophie's Choice|1982|30||Meryl Streep|||
+Trading Places|1983|121|||||
+The Sacrifice|1986|0|||||
+1492: Conquest of Paradise|1992|7|||||1492,Conquest of Paradise
+In the Name of the Father|1993|66|||||
+This Boy's Life|1993|4||Leonardo DiCaprio|||
+Assassins|1995|83|||||
+Cube|1997|9|x||||
+City of Angels|1998|199|||||
+Ronin|1998|71|||||
+Zoolander|2001|61|||||
+The Dreamers|2003|24|||||
+Lara Croft: Tomb Raider – The Cradle of Life|2003|160|s||||Tomb Raider – The Cradle of Life
+Anacondas: The Hunt for the Blood Orchid|2004|71|s x?||||Anacondas,The Hunt for the Blood Orchid
+Joyeux Noël|2005|20|||||
+Open Season 3|2010|8|a s||||
+Easy A|2010|75|||||
+Shame|2011|20|||||
+Planes: Fire & Rescue|2014|147|a s||||Planes,Fire & Rescue
+Johnny English Strikes Again|2018|159|s||||
+Annabelle Comes Home|2019|231|s x||||
+The Two Popes|2019|1|||||
+The SpongeBob Movie: Sponge on the Run|2020|5|a?||||Sponge on the Run
+Zack Snyder's Justice League|2021|16|h||||
+Triangle of Sadness|2022|33|||||
+Aquaman and the Lost Kingdom|2023|440|s h||||
+Wonka|2023|635|s? m||||
+The Brutalist|2024|51|||||
+Kingdom of the Planet of the Apes|2024|397|s d?||||
 Suspicion|1941|4|||||
 Romeo and Juliet|1968|39|||||
 Serpico|1973|30|||||
@@ -1323,7 +1631,7 @@ Three Colours: Red|1994|4|||||
 Star Trek Generations|1994|118|s||||
 Judge Dredd|1995|114|h?||||
 Outbreak|1995|190|||||
-Ace Ventura: When Nature Calls|1995|212|s|Jim Carrey|||Ace Ventura,When Nature Calls
+Ace Ventura: When Nature Calls|1995|212|s|Jim Carrey|||When Nature Calls
 Sleepers|1996|166||Brad Pitt|||
 Austin Powers: The Spy Who Shagged Me|1999|312|s||||Austin Powers,The Spy Who Shagged Me
 Stuart Little|1999|300|a?||||
@@ -1363,6 +1671,36 @@ Maleficent: Mistress of Evil|2019|492|s d||||Maleficent,Mistress of Evil
 West Side Story|2021|76|d? m|||Steven Spielberg|
 The Whale|2022|58|||||
 How to Train Your Dragon|2025|637|a?||||
+Mildred Pierce|1945|6|||||
+Gilda|1946|6|||||
+Tora! Tora! Tora!|1970|37|||||
+Bedknobs and Broomsticks|1971|18|a? d m||||
+The Rocky Horror Picture Show|1975|170|m x?||||
+1941|1979|95||||Steven Spielberg|
+An American Werewolf in London|1981|62|x?||||
+Pink Floyd – The Wall|1982|22|m||||
+Poltergeist|1982|122|x||||
+The Killing Fields|1984|35|||||
+Working Girl|1988|103|m?|Harrison Ford|||
+Dangerous Liaisons|1988|35|||||
+A Bronx Tale|1993|17|||||
+The Basketball Diaries|1995|2||Leonardo DiCaprio|||
+Daylight|1996|159|||||
+Marvin's Room|1996|30||Leonardo DiCaprio,Meryl Streep|||
+The People vs. Larry Flynt|1996|43|||||
+Boogie Nights|1997|43|||||
+K-PAX|2001|65|||||
+Scary Movie 2|2001|141|s x?||||
+Step Up|2006|114|d? m?||||
+Lucky Number Slevin|2006|56|||||
+Antichrist|2009|7|x||||
+The Mechanic|2011|76|||||
+The Judge|2014|84|||||
+Mortal Kombat|2021|84|s?||||
+Strange World|2022|75|a d x?||||
+Migration|2023|301|a||||
+The Wild Robot|2024|334|a||||
+Sentimental Value|2025|24|||||
 20,000 Leagues Under the Sea|1954|28|d||||
 Pather Panchali|1955|21|||||
 The Nun's Story|1959|13|||||
@@ -1438,6 +1776,56 @@ Asteroid City|2023|54||Tom Hanks|||
 Scream VI|2023|169|s x||||
 Alien: Romulus|2024|351|s d? x||||Romulus
 Mufasa: The Lion King|2024|723|a? s d m||||Mufasa,The Lion King
+Born Yesterday|1950|4|m?||||
+Invasion of the Body Snatchers|1956|3|x||||
+The Man Who Shot Liberty Valance|1962|8|||||
+Reds|1981|40|||||
+An Officer and a Gentleman|1982|190|||||
+Blood Simple|1984|4|||||
+A Nightmare on Elm Street 3: Dream Warriors|1987|45|s x||||A Nightmare on Elm Street 3,Dream Warriors
+The Pelican Brief|1993|195||Julia Roberts|||
+Carlito's Way|1993|64|||||
+Hackers|1995|8|||||
+Total Eclipse|1995|0||Leonardo DiCaprio|||
+Clueless|1995|88|||||
+Practical Magic|1998|94||Sandra Bullock|||
+The Count of Monte Cristo|2002|75|d?||||
+The League of Extraordinary Gentlemen|2003|179|h?||||
+How to Lose a Guy in 10 Days|2003|178|||||
+Anchorman: The Legend of Ron Burgundy|2004|91|||||Anchorman,The Legend of Ron Burgundy
+Inside Man|2006|184|||||
+Dreamgirls|2006|155|m||||
+United 93|2006|78|||||
+Flags of Our Fathers|2006|66|||||
+Marie Antoinette|2006|61|||||
+The Ant Bully|2006|55|a|Julia Roberts,Meryl Streep|||
+P.S. I Love You|2007|157|||||
+Eagle Eye|2008|178|||||
+The Happening|2008|163|x?||||
+A Serious Man|2009|31|||||
+An Education|2009|26|||||
+Drag Me to Hell|2009|91|x?||||
+Saw VI|2009|70|s x||||
+Bride Wars|2009|116|||||
+Jennifer's Body|2009|32|x?||||
+Remember Me|2010|56|||||
+The Ides of March|2011|76|||||
+Happy Feet Two|2011|159|a s m?|Robin Williams,Brad Pitt|||
+Mars Needs Moms|2011|39|a d||||
+Beasts of the Southern Wild|2012|23|||||
+The Mortal Instruments: City of Bones|2013|95|||||The Mortal Instruments,City of Bones
+A Million Ways to Die in the West|2014|87|||||
+Inherent Vice|2014|15|||||
+The Square|2017|10|||||
+Midsommar|2019|48|x||||
+Trolls World Tour|2020|49|a s m||||
+Guillermo del Toro's Pinocchio|2022|0|a m||||
+Five Nights at Freddy's|2023|298|x||||
+Blue Beetle|2023|131|h||||
+The Beekeeper|2024|163|||||
+Frankenstein|2025|1|x||||
+Elio|2025|154|a p d||||
+Smurfs|2025|124|a s? m?||||
 How to Marry a Millionaire|1953|8|||||
 The Hustler|1961|8|||||
 Bullitt|1968|42|||||
@@ -1516,6 +1904,60 @@ Beetlejuice Beetlejuice|2024|452|s x?||||
 Hamnet|2025|109|||||
 Lilo & Stitch|2025|1038|a? d||||
 Weapons|2025|270|x?||||
+The Song of Bernadette|1943|6|||||
+To Have and Have Not|1944|5|||||
+Rio Bravo|1959|6|||||
+How the West Was Won|1962|50|||||
+They Shoot Horses, Don't They?|1969|13|m?||||
+New York, New York|1977|16|m?||||
+Julia|1977|21|||Meryl Streep||
+The Boys from Brazil|1978|28|||||
+On Golden Pond|1981|119|||||
+Christine|1983|21|x||||
+A Nightmare on Elm Street 2: Freddy's Revenge|1985|30|s x||||A Nightmare on Elm Street 2,Freddy's Revenge
+The Accused|1988|32|||||
+Crimes and Misdemeanors|1989|18|||||
+Glory|1989|27|||||
+A Perfect World|1993|135|||||
+Arizona Dream|1993|0|||||
+Little Buddha|1993|48|||||
+While You Were Sleeping|1995|182||Sandra Bullock|||
+The Postman|1997|30|||||
+Quest for Camelot|1998|38|a m||||
+28 Days|2000|62||Sandra Bullock|||
+Swordfish|2001|147|||||
+Ali|2001|88||Will Smith|||
+The Man Who Wasn't There|2001|19|||||
+Spy Game|2001|143||Brad Pitt|||
+The Tuxedo|2002|104|||||
+The Texas Chainsaw Massacre|2003|107|s? x||||
+The Cat in the Hat|2003|134|||||
+The Princess Diaries 2: Royal Engagement|2004|135|s d||||The Princess Diaries 2,Royal Engagement
+Elizabethtown|2005|52|||||
+The Interpreter|2005|163|||||
+Syriana|2005|94|||||
+Hostel|2005|82|x||||
+The Good Shepherd|2006|100|||||
+Gone Baby Gone|2007|35|||||
+The Assassination of Jesse James by the Coward Robert Ford|2007|15||Brad Pitt|||
+The Forbidden Kingdom|2008|128|||||
+Transporter 3|2008|113|s||||
+City of Ember|2008|18|||||
+The Kids Are All Right|2010|35|m?||||
+We Bought a Zoo|2011|120|||||
+What to Expect When You're Expecting|2012|84|||||
+The Pirates! In an Adventure with Scientists!|2012|123|a||||
+Red 2|2013|148|s||||
+Inside Llewyn Davis|2013|33|m?||||
+Parker|2013|46|||||
+Selma|2014|68|||||
+The Nutcracker and the Four Realms|2018|174|d||||
+The Lego Movie 2: The Second Part|2019|200|a s||||The Lego Movie 2,The Second Part
+Scoob!|2020|28|a s? h? x?||||
+Wish Dragon|2021|26|a||||
+The Fabelmans|2022|46||||Steven Spielberg|
+Nosferatu|2024|182|x||||
+Ballerina|2025|140|s? m?||||
 It's a Mad, Mad, Mad, Mad World|1963|60|||||
 Torn Curtain|1966|13|||||
 The Dirty Dozen|1967|45|||||
@@ -1606,6 +2048,72 @@ Shazam! Fury of the Gods|2023|134|s h||||
 The Holdovers|2023|46|m?||||
 The Hunger Games: The Ballad of Songbirds & Snakes|2023|364|s? m?||||The Ballad of Songbirds & Snakes
 Bugonia|2025|44|||||
+The Awful Truth|1937|3|||||
+Yankee Doodle Dandy|1942|6|m||||
+The Red Shoes|1948|5|m?||||
+Red River|1948|5|||||
+Batman|1966|4|s h||||
+Barbarella|1968|6|||||
+Funny Girl|1968|59|m||||
+Sleeper|1973|18|||||
+The Way We Were|1973|50|||||
+The Wicker Man|1973|1|m? x||||
+Excalibur|1981|47|||||
+Halloween II|1981|26|s x||||
+After Hours|1985|11|||||
+Labyrinth|1986|34|d? m?||||
+9½ Weeks|1986|100|||||
+The Brave Little Toaster|1987|2|a m||||
+Sex, Lies, and Videotape|1989|37|||||
+Days of Thunder|1990|158||Tom Cruise|||
+Falling Down|1993|96|||||
+Super Mario Bros.|1993|39|||||
+Hard Target|1993|74|||||
+The Client|1994|118|||||
+Maverick|1994|183|||||
+Don Juan DeMarco|1994|69|||||
+Balto|1995|11|a||||
+The Bone Collector|1999|152|||||
+Pay It Forward|2000|56|||||
+Dude, Where's My Car?|2000|73|||||
+From Hell|2001|75|x||||
+Agent Cody Banks|2003|59|||||
+13 Going on 30|2004|96|||||
+Secret Window|2004|92|x||||
+The Amityville Horror|2005|108|x||||
+The Ring Two|2005|164|s x||||
+Cinderella Man|2005|108|d?||||
+North Country|2005|25|||||
+Garfield: A Tail of Two Kitties|2006|143|a? s||||A Tail of Two Kitties
+30 Days of Night|2007|76|x?||||
+Becoming Jane|2007|39|||||
+Death Race|2008|76|s?||||
+Friday the 13th|2009|93|s? x||||
+Letters to Juliet|2010|80|||||
+Love & Other Drugs|2010|105|||||
+The Last Song|2010|89|d?||||
+A Dangerous Method|2011|30|||||
+The Lincoln Lawyer|2011|87|||||
+New Year's Eve|2011|142|||||
+Warrior|2011|23|||||
+Stoker|2013|12|||||
+Ender's Game|2013|126||Harrison Ford|||
+The Internship|2013|94|||||
+Justin and the Knights of Valour|2013|19|a||||
+The Book Thief|2013|77|||||
+Foxcatcher|2014|19|||||
+I, Daniel Blake|2016|16|||||
+King Arthur: Legend of the Sword|2017|149|||||King Arthur,Legend of the Sword
+Power Rangers|2017|142|s? h?||||
+The Lego Ninjago Movie|2017|124|a s? h?||||
+Rambo: Last Blood|2019|92|s||||Last Blood
+Belfast|2021|49|||||
+House of Gucci|2021|153|||||
+Moonfall|2022|67|||||
+Past Lives|2023|43|||||
+Madame Web|2024|100|h||||
+Mickey 17|2025|134|||||
+Disclosure Day|2026|248||||Steven Spielberg|
 And God Created Woman|1956|12|||||
 The Manchurian Candidate|1962|3|||||
 Mutiny on the Bounty|1962|14|||||
@@ -1683,6 +2191,87 @@ Crazy Rich Asians|2018|239|||||
 The Addams Family|2019|204|a s? x?||||
 Pet Sematary|2019|113|x||||
 Kraven the Hunter|2024|62|h||||
+Lost Horizon|1937|4|||||
+The Barefoot Contessa|1954|3|||||
+An Affair to Remember|1957|4|||||
+The Misfits|1961|4|||||
+A Countess from Hong Kong|1967|1|||||
+True Grit|1969|31|||||
+Johnny Got His Gun|1971|1|||||
+Everything You Always Wanted to Know About Sex* (*But Were Afraid to Ask)|1972|18|||||
+The Message|1976|5|||||
+King Kong|1976|91|x?||||
+Silkwood|1983|36||Meryl Streep|||
+A Passage to India|1984|40|||||
+Prizzi's Honor|1985|27|m?||||
+Cobra|1986|160|x?||||
+Children of a Lesser God|1986|102|||||
+Masters of the Universe|1987|17|h?||||
+The Lost Boys|1987|32|x?||||
+A Nightmare on Elm Street 4: The Dream Master|1988|49|s x||||A Nightmare on Elm Street 4,The Dream Master
+Steel Magnolias|1989|97||Julia Roberts|||
+Child's Play 2|1990|36|s x||||
+Hot Shots!|1991|181|||||
+Sleeping with the Enemy|1991|175||Julia Roberts|||
+Father of the Bride|1991|129|d?||||
+The Crying Game|1992|71|||||
+Robin Hood: Men in Tights|1993|72|||||Men in Tights
+The Adventures of Priscilla, Queen of the Desert|1994|30|||||
+Bullets Over Broadway|1994|38|||||
+Species|1995|113|x||||
+Everyone Says I Love You|1996|10|m|Julia Roberts|||
+I Still Know What You Did Last Summer|1998|84|s x||||
+Dark City|1998|27|||||
+Before Night Falls|2000|8|||||
+Space Cowboys|2000|129|||||
+Coyote Ugly|2000|114|d? m?||||
+Me, Myself & Irene|2000|149||Jim Carrey|||
+The Score|2001|114|||||
+Two Weeks Notice|2002|199||Sandra Bullock|||
+John Q.|2002|102|||||
+One Hour Photo|2002|52||Robin Williams|||
+The Life of David Gale|2003|39|||||
+Gothika|2003|142|x||||
+Peter Pan|2003|122|||||
+The Manchurian Candidate|2004|96||Meryl Streep|||
+The Grudge|2004|187|x||||
+Dawn of the Dead|2004|102|x?||||
+Miss Congeniality 2: Armed and Fabulous|2005|101|s|Sandra Bullock|||Miss Congeniality 2,Armed and Fabulous
+Into the Blue|2005|46|||||
+Arthur and the Minimoys|2006|108|a?||||
+Everyone's Hero|2006|17|a||Robin Williams||
+The Counterfeiters|2007|20|||||
+The Spiderwick Chronicles|2008|164|||||
+Ghosts of Girlfriends Past|2009|102|||||
+Confessions of a Shopaholic|2009|108|d?||||
+Brüno|2009|139|s?||Harrison Ford||
+The Wolfman|2010|143|x||||
+Carnage|2011|30|||||
+Hanna|2011|65|m?||||
+The Best Exotic Marigold Hotel|2011|137|||||
+Hitchcock|2012|27|||||
+Abraham Lincoln: Vampire Hunter|2012|116|x?||||Abraham Lincoln,Vampire Hunter
+The Last Stand|2013|48|||||
+Pain & Gain|2013|86|||||
+Beautiful Creatures|2013|60|||||
+The Boxtrolls|2014|112|a||||
+Paper Towns|2015|86|||||
+Dheepan|2015|5|||||
+The Huntsman: Winter's War|2016|165|s||||The Huntsman,Winter's War
+The Founder|2016|24|||||
+The Killing of a Sacred Deer|2017|11|x||||
+Robin Hood|2018|86|||||
+Dolittle|2020|251|s?||||
+Promising Young Woman|2020|19|||||
+The Invisible Man|2020|182|s? x||||
+Jungle Cruise|2021|221|d||||
+Ron's Gone Wrong|2021|61|a d?||||
+Godzilla x Kong: The New Empire|2024|572|s||||Godzilla x Kong,The New Empire
+Transformers One|2024|129|a||||
+The SpongeBob Movie: Search for SquarePants|2025|169|a s||||Search for SquarePants
+Supergirl|2026|126|s? h||||
+The Devil Wears Prada 2|2026|694|s d?|Meryl Streep|||
+Hoppers|2026|390|a p d||Meryl Streep||
 Rudyard Kipling's Jungle Book|1942|11|||||
 A Hard Day's Night|1964|14|m||||
 Family Plot|1976|13|||||
@@ -1760,6 +2349,87 @@ Hellboy|2019|55|s? h x?||||
 Mank|2020|0|||||
 The Call of the Wild|2020|111|d?|Harrison Ford|||
 The Last Duel|2021|31|d?||||
+Key Largo|1948|3|||||
+Mogambo|1953|8|||||
+Written on the Wind|1956|4|||||
+The Big Country|1958|4|||||
+Splendor in the Grass|1961|4|||||
+Fantastic Voyage|1966|12|||||
+Wait Until Dark|1967|18|||||
+Take the Money and Run|1969|3|||||
+The China Syndrome|1979|52|||||
+Being There|1979|30|m?||||
+Tess|1979|20|||||
+Zelig|1983|12|||||
+Frantic|1988|18||Harrison Ford|||
+Cocktail|1988|172|d?|Tom Cruise|||
+Fried Green Tomatoes|1991|119|||||
+Far and Away|1992|138||Tom Cruise|||
+Glengarry Glen Ross|1992|11|||||
+Malcolm X|1992|73|||||
+Junior|1994|108|||||
+The Hudsucker Proxy|1994|11|||||
+Heavenly Creatures|1994|5|||||
+Get Shorty|1995|115|m?||||
+Mighty Aphrodite|1995|26|||||
+Broken Arrow|1996|150|||||
+Breaking the Waves|1996|23|||||
+The Devil's Own|1997|141||Harrison Ford,Brad Pitt|||
+Pi|1998|5|||||
+Celebrity|1998|5||Leonardo DiCaprio|||
+Wild Things|1998|67|||||
+Battlefield Earth|2000|30|||||
+Romeo Must Die|2000|91|||||
+Sweet November|2001|66|||||
+Monster's Ball|2001|45|||||
+Murder by Numbers|2002|57||Sandra Bullock|||
+Maid in Manhattan|2002|155|||||
+The Hot Chick|2002|55|d?||||
+Cellular|2004|58|||||
+After the Sunset|2004|63|||||
+The Girl Next Door|2004|30|||||
+Nanny McPhee|2005|123|||||
+Red Eye|2005|96|||||
+Transamerica|2005|15|||||
+Hide and Seek|2005|127|x||||
+Hard Candy|2005|8|||||
+The Exorcism of Emily Rose|2005|145|x||||
+Alpha Dog|2006|32|||||
+88 Minutes|2007|33|||||
+Freedom Writers|2007|44|||||
+Disturbia|2007|118|||||
+Lust, Caution|2007|67|||||
+Vantage Point|2008|152|||||
+Speed Racer|2008|94|||||
+The Pink Panther 2|2009|76|s||||
+Winter's Bone|2010|16|||||
+The Bounty Hunter|2010|136|||||
+Dear John|2010|115|||||
+Larry Crowne|2011|72||Tom Hanks,Julia Roberts|||
+Monte Carlo|2011|40|||||
+Red Riding Hood|2011|98|x||||
+Dolphin Tale|2011|96|||||
+The Rite|2011|97|x||||
+Trouble with the Curve|2012|49|||||
+The Host|2013|63|||||
+2 Guns|2013|132|||||
+Insidious: Chapter 2|2013|162|s x||||Insidious,Chapter 2
+The Other Woman|2014|197|||||
+If I Stay|2014|79|m?||||
+In the Heart of the Sea|2015|94|||||
+Trainwreck|2015|141|||||
+Nocturnal Animals|2016|32|||||
+The Hitman's Bodyguard|2017|183||Samuel L. Jackson|||
+Charlie's Angels|2018|73|s||||
+Last Christmas|2019|123|||||
+El Camino: A Breaking Bad Movie|2019|0|s||||El Camino,A Breaking Bad Movie
+Nightmare Alley|2021|40|||||
+The Addams Family 2|2021|120|a s x?||||
+M3GAN|2022|182|x||||
+A Complete Unknown|2024|140|m?||||
+Wicked: For Good|2025|541|s m||||Wicked,For Good
+Dog Man|2025|146|a s? h?||||
+The Angry Birds Movie 3|2026|26|a||||
 Arsenic and Old Lace|1944|5|||||
 The Bad and the Beautiful|1952|3|||||
 The Trouble with Harry|1955|4|||||
@@ -1841,6 +2511,92 @@ Paw Patrol: The Movie|2021|151|a h?||||Paw Patrol,The Movie
 Nope|2022|172|x||||
 DC League of Super-Pets|2022|208|a h||||
 It Was Just an Accident|2025|10|||||
+The Thief of Bagdad|1940|13|||||
+Now, Voyager|1942|4|||||
+Meet Me in St. Louis|1944|7|m||||
+A Star Is Born|1954|6|m?||||
+The King and I|1956|21|m||||
+War and Peace|1956|12|||||
+Sayonara|1957|26|||||
+Pillow Talk|1959|8|||||
+What Ever Happened to Baby Jane?|1962|9|x||||
+Topkapi|1964|7|||||
+How to Steal a Million|1966|4|||||
+Anne of the Thousand Days|1969|6|||||
+Zabriskie Point|1970|1|||Harrison Ford||
+Westworld|1973|10|||||
+The Eiger Sanction|1975|14|||||
+Coming Home|1978|33|||||
+The Postman Always Rings Twice|1981|44|||||
+The French Lieutenant's Woman|1981|27||Meryl Streep|||
+Missing|1982|16|||||
+Gorillas in the Mist|1988|61|||||
+The Prince of Tides|1991|135|||||
+Backdraft|1991|152|||||
+Little Women|1994|95|||||
+Thumbelina|1994|17|a m||||
+The Peacemaker|1997|110|||||
+Pleasantville|1998|50|||||
+The Legend of 1900|1998|4|m?||||
+The Hurricane|1999|74|||||
+Man on the Moon|1999|47|m?|Jim Carrey|||
+Thirteen Days|2000|67|||||
+Men of Honor|2000|82|||||
+Hollow Man|2000|190|x||||
+Autumn in New York|2000|91|||||
+The Wedding Planner|2001|95|||||
+Serendipity|2001|78|||||
+Bowling for Columbine|2002|58|||||
+The Powerpuff Girls Movie|2002|16|a s? h||||
+Seabiscuit|2003|148|||||
+Cheaper by the Dozen|2003|190|||||
+Along Came Polly|2004|178|||||
+White Chicks|2004|113|||||
+Scooby-Doo 2: Monsters Unleashed|2004|181|a? s x?||||Scooby-Doo 2,Monsters Unleashed
+Coach Carter|2005|77||Samuel L. Jackson|||
+The Legend of Zorro|2005|142|||||
+Jarhead|2005|97|||||
+16 Blocks|2006|66|||||
+Basic Instinct 2|2006|39|s||||
+The Pink Panther|2006|164|s?||||
+Talladega Nights: The Ballad of Ricky Bobby|2006|163|||||Talladega Nights,The Ballad of Ricky Bobby
+The Last Legion|2007|26|||||
+Next|2007|78|x?||||
+My Blueberry Nights|2007|22|||||
+Defiance|2008|51|||||
+Definitely, Maybe|2008|56|||||
+A Single Man|2009|25|||||
+The Imaginarium of Doctor Parnassus|2009|64|||||
+Diary of a Wimpy Kid|2010|76|||||
+Beginners|2010|14|||||
+The Switch|2010|50|||||
+Date Night|2010|152|||||
+Albert Nobbs|2011|8|||||
+I Am Number Four|2011|150|h? d?||||
+The Rum Diary|2011|30|||||
+Drive Angry|2011|41|x?||||
+Killing Them Softly|2012|38||Brad Pitt|||
+This Means War|2012|156|||||
+Pompeii|2014|118|||||
+3 Days to Kill|2014|53|||||
+Blended|2014|128|||||
+Horrible Bosses 2|2014|108|s||||
+Mechanic: Resurrection|2016|126|s||||Mechanic,Resurrection
+Captain Fantastic|2016|23|||||
+The Lost City of Z|2016|19|||||
+Café Society|2016|44|||||
+Collateral Beauty|2016|88||Will Smith|||
+The Dark Tower|2017|113|x||||
+Vice|2018|76|m?||||
+Instant Family|2018|121|||||
+Duck Duck Goose|2018|20|a||||
+The Curse of La Llorona|2019|123|s? x||||
+Five Feet Apart|2019|93|||||
+Bombshell|2019|61|||||
+Last Night in Soho|2021|23|x||||
+Meg 2: The Trench|2023|399|s x||||Meg 2,The Trench
+Red One|2024|186|||||
+Wuthering Heights|2026|242|||||
 Hud|1963|10|||||
 The Great Race|1965|25|||||
 Paper Moon|1973|31|||||
@@ -1907,6 +2663,92 @@ Tár|2022|29|||||
 Smile|2022|217|x||||
 Ne Zha 2|2025|2267|a s||||
 Marty Supreme|2025|192|m?||||
+Captains Courageous|1937|3|||||
+Seven Brides for Seven Brothers|1954|9|m||||
+Bad Day at Black Rock|1955|4|||||
+Suddenly, Last Summer|1959|9|x||||
+The Professionals|1966|20|||||
+The Night of the Generals|1967|2|||||
+Hello, Dolly!|1969|33|m||||
+Mackenna's Gold|1969|41|||||
+Ryan's Daughter|1970|31|||||
+Fiddler on the Roof|1971|83|m||||
+The Last House on the Left|1972|2|x||||
+The Goodbye Girl|1977|102|m?||||
+Flashdance|1983|202|m?||||
+Legend|1985|32||Tom Cruise|||
+The Karate Kid Part II|1986|130|s||||
+Casualties of War|1989|19|||||
+Bugsy|1991|49|||||
+The Doors|1991|34|m?||||
+Child's Play 3|1991|20|s x||||
+Howards End|1992|32|||||
+Free Willy|1993|154|||||
+The River Wild|1994|94||Meryl Streep|||
+Richie Rich|1994|76|||||
+In the Mouth of Madness|1994|9|x||||
+Striptease|1996|113|||||
+Deconstructing Harry|1997|11||Robin Williams|||
+The Rainmaker|1997|46|||||
+The Horse Whisperer|1998|187|d?||||
+The Whole Nine Yards|2000|106|||||
+The Mexican|2001|148||Julia Roberts,Brad Pitt|||
+Original Sin|2001|35|||||
+Sweet Home Alabama|2002|181|d?||||
+About a Boy|2002|130|m?||||
+Tears of the Sun|2003|86|||||
+Legally Blonde 2: Red, White & Blonde|2003|125|s||||Legally Blonde 2,Red White & Blonde
+Intolerable Cruelty|2003|121|||||
+What a Girl Wants|2003|51|||||
+The Ladykillers|2004|77|d?|Tom Hanks|||
+Pinocchio 3000|2004|1|a||||
+The Jacket|2005|21|x?||||
+Kiss Kiss Bang Bang|2005|16|||||
+The Descent|2005|57|x?||||
+The New World|2005|49|||||
+Stranger than Fiction|2006|54|||||
+Paris, je t'aime|2006|18|||||
+World Trade Center|2006|164|||||
+Little Children|2006|15|||||
+Across the Universe|2007|30|m||||
+Lions for Lambs|2007|65||Tom Cruise,Meryl Streep|||
+Good Luck Chuck|2007|60|||||
+I'm Not There|2007|12|m?||||
+Step Up 2: The Streets|2008|151|s d? m?||||Step Up 2,The Streets
+The Duchess|2008|43|||||
+Surrogates|2009|122|d?||||
+Where the Wild Things Are|2009|100|||||
+Brothers|2009|44|||||
+The Next Three Days|2010|68|||||
+One Day|2011|59|||||
+Margin Call|2011|20|||||
+Hall Pass|2011|83|||||
+The Lucky One|2012|99|||||
+The Butler|2013|177||Robin Williams|||
+Khumba|2013|28|a||||
+Dumb and Dumber To|2014|170|s|Jim Carrey|||
+It Follows|2014|23|x||||
+45 Years|2015|14|||||
+Trumbo|2015|13|||||
+Dirty Grandpa|2016|105|||||
+Zoolander 2|2016|57|s||||
+The Neon Demon|2016|4|x||||
+Okja|2017|2|||||
+The Snowman|2017|43|||||
+Victoria & Abdul|2017|68|||||
+Downton Abbey|2019|195|s||||
+Midway|2019|127|||||
+The Witches|2020|29|x?||||
+The Trial of the Chicago 7|2020|0|||||
+King Richard|2021|39||Will Smith|||
+Transformers: Rise of the Beasts|2023|442|s||||Rise of the Beasts
+Winnie-the-Pooh: Blood and Honey|2023|8|x||||Winnie-the-Pooh,Blood and Honey
+The Nun II|2023|270|s x||||
+Saw X|2023|125|s? x||||
+Bad Boys: Ride or Die|2024|405|s|Will Smith|||Bad Boys,Ride or Die
+Civil War|2024|127|||||
+The Lord of the Rings: The War of the Rohirrim|2024|21|a s?||||The War of the Rohirrim
+Tron: Ares|2025|142|s d||||
 The Caine Mutiny|1954|22|||||
 Dracula|1958|4|s? x||||
 Where Eagles Dare|1968|21|||||
@@ -1989,6 +2831,105 @@ Dungeons & Dragons: Honor Among Thieves|2023|208|s?||||Dungeons & Dragons,Honor 
 Don't Worry Darling|2022|88|||||
 A Haunting in Venice|2023|122|s d? x?||||
 28 Years Later: The Bone Temple|2026|58|s x||||28 Years Later,The Bone Temple
+Goodbye, Mr. Chips|1939|3|||||
+Sergeant York|1941|8|||||
+Adam's Rib|1949|4|||||
+Imitation of Life|1959|6|||||
+The Alamo|1960|8|||||
+The Children's Hour|1961|3|||||
+Ship of Fools|1965|4|||||
+One Million Years B.C.|1966|8|||||
+El Dorado|1966|6|||||
+The Damned|1969|1|||||
+The Italian Job|1969|9|||||
+Straw Dogs|1971|8|||||
+Klute|1971|12|||||
+The Last Detail|1973|10|||||
+Hair|1979|38|m||||
+The Dead Zone|1983|21|x||||
+Fright Night|1985|25|x||||
+Police Academy 2: Their First Assignment|1985|115|s||||Police Academy 2,Their First Assignment
+The Texas Chainsaw Massacre 2|1986|8|s x?||||
+The Delta Force|1986|18|||||
+An American Tail|1986|84|a m||||
+Radio Days|1987|15|||||
+Jaws: The Revenge|1987|52|s x||||Jaws,The Revenge
+Dead Ringers|1988|14|x||||
+The Last Boy Scout|1991|114|||||
+Dazed and Confused|1993|8|||||
+Dave|1993|92|||||
+The Santa Clause|1994|190|d||||
+Wes Craven's New Nightmare|1994|20|s x||||
+Mary Shelley's Frankenstein|1994|112|x||||
+The American President|1995|108|||||
+Showgirls|1995|38|m?||||
+Anna Karenina|1997|2|||||
+Conspiracy Theory|1997|137||Julia Roberts|||
+Brother|1997|1|||||
+A Perfect Murder|1998|128|||||
+Six Days, Seven Nights|1998|165|d?|Harrison Ford|||
+The Boondock Saints|1999|0|||||
+Jeepers Creepers|2001|59|x||||
+Shallow Hal|2001|141|||||
+Not Another Teen Movie|2001|66|||||
+Blood Work|2002|32|||||
+Elephant|2003|10|||||
+The Haunted Mansion|2003|182|d x?||||
+XXX: State of the Union|2005|71|s||Samuel L. Jackson||State of the Union
+Herbie: Fully Loaded|2005|144|s d||||Herbie,Fully Loaded
+Green Street|2005|4|||||
+Cheaper by the Dozen 2|2005|135|s||||
+Failure to Launch|2006|130|||||
+Just My Luck|2006|38|m?||||
+Tristan & Isolde|2006|28|||||
+American Pie Presents: The Naked Mile|2006|28|s||||American Pie Presents,The Naked Mile
+Miami Vice|2006|164|||||
+Shoot 'Em Up|2007|27|||||
+I Now Pronounce You Chuck & Larry|2007|187|||||
+Georgia Rule|2007|25|||||
+TMNT|2007|96|a h?||||
+The House Bunny|2008|70|||||
+Superhero Movie|2008|73|h?||||
+All About Steve|2009|40||Sandra Bullock|||
+Halloween II|2009|39|s x||||
+Dorian Gray|2009|23|x||||
+Let Me In|2010|27|x||||
+How Do You Know|2010|49|||||
+Paul|2011|98|||||
+Man on a Ledge|2012|48|||||
+Chronicle|2012|127|h?||||
+Kill Your Darlings|2013|2|||||
+Lone Survivor|2013|155|||||
+Under the Skin|2013|9|x||||
+Grace of Monaco|2014|28|||||
+Aloha|2015|26|||||
+Timbuktu|2014|7|||||
+The Boy Next Door|2015|53|x||||
+Irrational Man|2015|29|||||
+Insidious: Chapter 3|2015|120|x||||Chapter 3
+The Visit|2015|98|x||||
+A Monster Calls|2016|47|||||
+Going in Style|2017|85|||||
+The Beguiled|2017|28|||||
+Beautiful Boy|2018|32|||||
+The House with a Clock in Its Walls|2018|132|x?||||
+Next Gen|2018|2|a||||
+Gemini Man|2019|174||Will Smith|||
+A Quiet Place Part II|2020|298|s x||||
+Red Notice|2021|2|||||
+Peter Rabbit 2: The Runaway|2021|157|a? s||||Peter Rabbit 2,The Runaway
+Vivo|2021|1|a m||||
+Spirit Untamed|2021|43|a s?||||
+The Menu|2022|80|x?||||
+No Hard Feelings|2023|87|||||
+Trolls Band Together|2023|210|a s m||||
+Argylle|2024|96||Samuel L. Jackson|||
+Challengers|2024|96|||||
+The Fall Guy|2024|181|||||
+Wake Up Dead Man|2025|2|s||||
+Predator: Badlands|2025|185|s d?||||Predator,Badlands
+Mortal Kombat II|2026|130|s||||
+Digger|2026|51||Tom Cruise|||
 Julius Caesar|1953|4|||||
 Two Mules for Sister Sara|1970|5|||||
 Beneath the Planet of the Apes|1970|19|s||||
@@ -2068,6 +3009,107 @@ The Northman|2022|73|||||
 Sound of Freedom|2023|251|||||
 The Mandalorian and Grogu|2026|346|d?||||
 Scream 7|2026|214|s x||||
+Fort Apache|1948|3|||||
+Twelve O'Clock High|1949|3|||||
+Father of the Bride|1950|6|||||
+Ivanhoe|1952|10|||||
+The Robe|1953|36|||||
+Stalag 17|1953|10|||||
+Love Is a Many-Splendored Thing|1955|4|||||
+We're No Angels|1955|3|||||
+Anastasia|1956|4|||||
+The Prince and the Showgirl|1957|4|||||
+Separate Tables|1958|3|||||
+The 7th Voyage of Sinbad|1958|29|||||
+Elmer Gantry|1960|5|||||
+A Shot in the Dark|1964|12|s||||
+Cat Ballou|1965|21|m?||||
+What's New Pussycat?|1965|19|||||
+The Sand Pebbles|1966|30|||||
+Two for the Road|1967|12|||||
+Avanti!|1972|2|m?||||
+Scarecrow|1973|4|||||
+The Return of the Pink Panther|1975|75|s||||
+Logan's Run|1976|25|||||
+Victor/Victoria|1982|28|m||||
+Risky Business|1983|64||Tom Cruise|||
+Three Amigos|1986|39|||||
+Salvador|1986|2|||||
+Throw Momma from the Train|1987|58|||||
+City Slickers|1991|179|||||
+The House of the Spirits|1993|61||Meryl Streep|||
+Benny & Joon|1993|30|||||
+Hot Shots! Part Deux|1993|134|s||||
+The Next Karate Kid|1994|16|s||||
+Quiz Show|1994|52|||||
+Copycat|1995|79|x||||
+Money Train|1995|77|||||
+Dracula: Dead and Loving It|1995|11|x?||||Dracula,Dead and Loving It
+Vampire in Brooklyn|1995|35|x?||||
+Secrets & Lies|1996|42|||||
+George of the Jungle|1997|174|d||||
+Affliction|1997|6|||||
+Sliding Doors|1998|67|||||
+Rounders|1998|23|||||
+Payback|1999|162|||||
+The Thomas Crown Affair|1999|125|||||
+Three Kings|1999|108|||||
+Remember the Titans|2000|137|d||||
+Frequency|2000|68|||||
+The Curse of the Jade Scorpion|2001|19|||||
+America's Sweethearts|2001|138||Julia Roberts|||
+The One|2001|80|h?||||
+Identity|2003|90|x||||
+Shall We Dance?|2004|170|m?||||
+Jersey Girl|2004|36|||Will Smith||
+Taking Lives|2004|65|||||
+Sahara|2005|119|||||
+Four Brothers|2005|92|||||
+John Tucker Must Die|2006|69|||||
+Sicko|2007|36|||||
+Music and Lyrics|2007|146|m?||||
+Four Christmases|2008|164|||||
+Pineapple Express|2008|102|||||
+Meet the Spartans|2008|85|||||
+Meet Dave|2008|51|||||
+Adventureland|2009|17|||||
+Buried|2010|21|||||
+Hereafter|2010|107|||||
+Rabbit Hole|2010|6|||||
+The Three Musketeers|2011|132|||||
+Tower Heist|2011|153|||||
+On the Road|2012|9|||||
+Savages|2012|83|||||
+Side Effects|2013|67|||||
+Scary Movie 5|2013|78|s x?||||
+The Big Wedding|2013|46||Robin Williams|||
+My Little Pony: Equestria Girls|2013|0|a s? m||||Equestria Girls
+Companion|2025|37|x||||
+Let's Be Cops|2014|138|||||
+Wild Card|2015|7|||||
+Queen of the Desert|2015|2|||||
+Beasts of No Nation|2015|0|||||
+Anomalisa|2015|6|a||||
+Downsizing|2017|55|||||
+Insidious: The Last Key|2018|173|s? x||||The Last Key
+Can You Ever Forgive Me?|2018|12|||||
+News of the World|2020|13||Tom Hanks|||
+365 Days|2020|10|||||
+Spiral|2021|41|s x|Samuel L. Jackson|||
+The Little Things|2021|31|||||
+The Gray Man|2022|0|||||
+Amsterdam|2022|31|d?||||
+Cocaine Bear|2023|90|x?||||
+Evil Dead Rise|2023|147|x||||
+Maestro|2023|1|||||
+Ruby Gillman, Teenage Kraken|2023|46|a||||
+Kinds of Kindness|2024|16|||||
+A Real Pain|2024|25|||||
+Now You See Me: Now You Don't|2025|247|s||||Now You See Me,Now You Don't
+Final Destination Bloodlines|2025|318|x||||
+The Housemaid|2025|401|||||
+Moana|2026|324|d m||||
+The Hunger Games: Sunrise on the Reaping|2026|600|s?||||Sunrise on the Reaping
 The Snows of Kilimanjaro|1952|10|||||
 The Spy Who Came In from the Cold|1965|8|||||
 The Russians Are Coming the Russians Are Coming|1966|22|m?||||
@@ -2127,6 +3169,147 @@ Trap|2024|84|m?||||
 Ghostbusters: Frozen Empire|2024|202|s h? x||||Frozen Empire
 The Naked Gun|2025|102|s||||
 The Conjuring: Last Rites|2025|499|s x||||Last Rites
+The Pride of the Yankees|1942|4|||||
+The Yearling|1946|8|||||
+Dark Passage|1947|3|||||
+Abbott and Costello Meet Frankenstein|1948|3|s x?||||
+The Snake Pit|1948|10|||||
+Moulin Rouge|1952|9|||||
+The Country Girl|1954|6|m?||||
+Ocean's 11|1960|6|||||
+Pocketful of Miracles|1961|5|m?||||
+Lilies of the Field|1963|3|||||
+Irma la Douce|1963|25|m?||||
+Those Magnificent Men in Their Flying Machines|1965|31|||||
+Help!|1965|12|m||||
+The Greatest Story Ever Told|1965|16|||||
+Yellow Submarine|1968|9|a m||||
+Nicholas and Alexandra|1971|7|||||
+Shaft|1971|13|||||
+The Three Musketeers (1973 live-action film)|1973|10|m?||||
+The Great Gatsby|1974|26|||||
+Lenny|1974|12|||||
+The Eagle Has Landed|1976|80|||||
+Cross of Iron|1977|2|||||
+Heaven Can Wait|1978|99|m?||||
+Breaking Away|1979|20|m?||||
+Norma Rae|1979|22|||||
+Caddyshack|1980|60|||||
+Arthur|1981|96|m?||||
+The Dark Crystal|1982|45|||||
+Fast Times at Ridgemont High|1982|27|||||
+Merry Christmas, Mr. Lawrence|1983|2|||||
+Cujo|1983|21|x||||
+Broadway Danny Rose|1984|11|||||
+Cocoon|1985|85|||||
+Raw Deal|1986|16|||||
+Police Academy 3: Back in Training|1986|108|s||||Police Academy 3,Back in Training
+Manhunter|1986|9|x||||
+Cry Freedom|1987|52|||||
+Police Academy 4: Citizens on Patrol|1987|77|s||||Police Academy 4,Citizens on Patrol
+The Unbearable Lightness of Being|1988|10|||||
+Mystic Pizza|1988|14||Julia Roberts|||
+Lock Up|1989|22|||||
+Always|1989|74||||Steven Spielberg|
+The Punisher|1989|30|h?||||
+The War of the Roses|1989|160|||||
+The Karate Kid Part III|1989|39|s||||
+Flatliners|1990|62|x|Julia Roberts|||
+The Witches|1990|15|x?||||
+Boyz n the Hood|1991|58|||||
+My Girl|1991|122|||||
+A River Runs Through It|1992|66||Brad Pitt|||
+The Lover|1992|34|||||
+Candyman|1992|26|x||||
+The Return of the Texas Chainsaw Massacre|1995|0|s x?||||
+Prêt-à-Porter|1994|47||Julia Roberts|||
+Dangerous Minds|1995|180|||||
+Cutthroat Island|1995|16|||||
+The Ghost and the Darkness|1996|75|||||
+The First Wives Club|1996|181|||||
+The Faculty|1998|63|x||||
+The Siege|1998|117|||||
+Double Jeopardy|1999|178|||||
+Never Been Kissed|1999|85|||||
+Road Trip|2000|120|||||
+The Legend of Bagger Vance|2000|40||Will Smith|||
+In the Bedroom|2001|45|||||
+Along Came a Spider|2001|105|s||||
+Captain Corelli's Mandolin|2001|62|||||
+Far from Heaven|2002|29|||||
+High Crimes|2002|64|||||
+Paycheck|2003|117|||||
+The Recruit|2003|101|d?||||
+Thirteen|2003|10|||||
+Monster-in-Law|2005|155|||||
+The Skeleton Key|2005|94|x||||
+The Longest Yard|2005|192|||||
+The Pacifier|2005|199|d||||
+Manderlay|2005|1|||||
+You, Me and Dupree|2006|131|||||
+Smokin' Aces|2006|57|||||
+Valley of the Wolves: Iraq|2006|28|||||Valley of the Wolves
+Fearless|2006|68|||||
+Big Momma's House 2|2006|142|s||||
+Once|2007|23|m?||||
+In the Valley of Elah|2007|30|||||
+Rendition|2007|27||Meryl Streep|||
+The Kingdom|2007|87|||||
+Cassandra's Dream|2007|23|||||
+Never Back Down|2008|42|||||
+Resident Evil: Degeneration|2008|0|a s? x?||||Degeneration
+Made of Honor|2008|106|||||
+Street Kings|2008|66|||||
+Rachel Getting Married|2008|18|||||
+Pandorum|2009|21|x?||||
+Did You Hear About the Morgans?|2009|85|||||
+My Sister's Keeper|2009|93|||||
+The Time Traveler's Wife|2009|101|||||
+I Love You Phillip Morris|2009|21||Jim Carrey|||
+The Spy Next Door|2010|45|||||
+Never Let Me Go|2010|10|||||
+Paranormal Activity 2|2010|178|s? x||||
+Ip Man 2|2010|50|||||
+Haywire|2011|34|||||
+Fright Night|2011|41|d? x?||||
+Jane Eyre|2011|41|||||
+Anonymous|2011|15|||||
+Justin Bieber: Never Say Never|2011|99|m?||||Justin Bieber,Never Say Never
+The Art of Getting By|2011|2|||||
+Wanderlust|2012|24|||||
+The Best Offer|2013|21|||||
+Safe Haven|2013|98|||||
+Grudge Match|2013|45|||||
+Identity Thief|2013|175|||||
+Anchorman 2: The Legend Continues|2013|174|s||Will Smith,Harrison Ford,Jim Carrey||Anchorman 2,The Legend Continues
+The Past|2013|11|||||
+Brick Mansions|2014|73|||||
+Sex Tape|2014|126|||||
+The Hundred-Foot Journey|2014|94|d?||||
+Blackhat|2015|20|||||
+War Dogs|2016|86|||||
+A Cure for Wellness|2016|27|x||||
+The Purge: Election Year|2016|119|s x?||||Election Year
+Neighbors 2: Sorority Rising|2016|108|s||||Neighbors 2,Sorority Rising
+American Made|2017|135||Tom Cruise|||
+Pitch Perfect 3|2017|185|s m?||||
+God's Own Country|2017|3|||||
+A Wrinkle in Time|2018|133|d||||
+Sicario: Day of the Soldado|2018|76|s||||Sicario,Day of the Soldado
+Hotel Mumbai|2018|21|||||
+Goosebumps 2: Haunted Halloween|2018|93|x?||||Goosebumps 2,Haunted Halloween
+UglyDolls|2019|32|a m||||
+Licorice Pizza|2021|33|||||
+Saltburn|2023|21|||||
+American Fiction|2023|23|||||
+Bob Marley: One Love|2024|181|m?||||Bob Marley,One Love
+Wallace & Gromit: Vengeance Most Fowl|2024|0|a s||||Vengeance Most Fowl
+M3GAN 2.0|2025|39|s||||
+The Bad Guys 2|2025|240|a s||||
+Masters of the Universe|2026|114|s? h?||||
+The End of Oak Street|2026|122|||||
+You Can See Everything|2026|140|||||
+The Cat in the Hat|2026|95|a s?||||
 King Solomon's Mines|1950|15|||||
 House of Wax|1953|24|x||||
 Blackboard Jungle|1955|8|||||
@@ -2166,6 +3349,1582 @@ Dr. Dolittle|1998|294|||||
 Office Space|1999|12|||||
 Angela's Ashes|1999|37|||||
 Bringing Out the Dead|1999|17|d? x||||
+Vertical Limit|2000|216|||||
+My Sassy Girl|2001|36|||||
+Dog Soldiers|2002|4|x?||||
+Windtalkers|2002|77|||||
+Reign of Fire|2002|82|d?||||
+Confessions of a Teenage Drama Queen|2004|33|d m?||||
+Night Watch|2004|50|x||||
+The Hills Have Eyes|2006|70|x||||
+The Break-Up|2006|206|||||
+12|2007|8|||||
+Lars and the Real Girl|2007|11|||||
+W.|2008|28|||||
+Stargate: Continuum|2008|9|s||||Continuum
+Tinker Bell|2008|9|a||||
+Zack and Miri Make a Porno|2008|43|||||
+Untraceable|2008|53|x||||
+Bedtime Stories|2008|213|d||||
+Whatever Works|2009|35|||||
+The Way Back|2010|24|||||
+The American|2010|68|||||
+The Raid|2011|9|||||
+The Lunchbox|2013|4|||||
+Asterix: The Mansions of the Gods|2014|51|a||||Asterix,The Mansions of the Gods
+Run All Night|2015|72|||||
+Amy|2015|24|m?||||
+The Dressmaker|2015|26|||||
+The Last Witch Hunter|2015|147|x?||||
+The Red Turtle|2016|7|a||||
+A Silent Voice|2016|31|a||||
+Live by Night|2016|23|||||
+Perfect Strangers|2016|32|||||
+Gifted|2017|43|||||
+Ballerina|2016|120|a m?||||
+The Star|2017|64|a||||
+Asterix: The Secret of the Magic Potion|2018|73|a||||The Secret of the Magic Potion
+12 Strong|2018|71|||||
+Ready or Not|2019|58|x?||||
+Greenland|2020|52|||||
+Escape Room: Tournament of Champions|2021|66|x||||Escape Room,Tournament of Champions
+Creed III|2023|276|s||||
+Teenage Mutant Ninja Turtles: Mutant Mayhem|2023|182|a s? h?||||Mutant Mayhem
+The Equalizer 3|2023|191|s||||
+Megalopolis|2024|14|||||
+Mr Nobody Against Putin|2025|1|||||
+Lassie Come Home|1943|5|||||
+Leave Her to Heaven|1945|8|||||
+Anchors Aweigh|1945|8|m||||
+Johnny Belinda|1948|4|||||
+River of No Return|1954|4|||||
+The Rose Tattoo|1955|4|||||
+All That Heaven Allows|1955|3|||||
+The Young Lions|1958|4|||||
+Darling|1965|4|||||
+Repulsion|1965|3|x||||
+If....|1968|2|||||
+The Omega Man|1971|4|||||
+Sleuth|1972|6|||||
+The Long Goodbye|1973|1|||||
+Black Christmas|1974|4|x||||
+A Woman Under the Influence|1974|6|||||
+Places in the Heart|1984|35|||||
+Silverado|1985|32|||||
+Friday the 13th: A New Beginning|1985|22|s x||||A New Beginning
+Heartburn|1986|53||Meryl Streep|||
+The Mosquito Coast|1986|14||Harrison Ford|||
+Blind Date|1987|39|||||
+Henry V|1989|10|||||
+Sea of Love|1989|111|||Samuel L. Jackson||
+K-9|1989|43|||||
+She-Devil|1989|15||Meryl Streep|||
+Cry-Baby|1990|8|m||||
+Bird on a Wire|1990|139|||||
+Air America|1990|58|||||
+Young Guns II|1990|59|s||||
+Joe Versus the Volcano|1990|39||Tom Hanks|||
+Not Without My Daughter|1991|43|||||
+Stop! Or My Mom Will Shoot|1992|71|||||
+Sneakers|1992|105|||||
+Husbands and Wives|1992|11|||||
+Poison Ivy|1992|2|||Leonardo DiCaprio||
+The Three Musketeers|1993|111|d||||
+Sister Act 2: Back in the Habit|1993|125|s d? m?||||Sister Act 2,Back in the Habit
+Jason Goes to Hell: The Final Friday|1993|16|s x||||Jason Goes to Hell,The Final Friday
+Wolf|1994|131|x||||
+Jack|1996|78||Robin Williams|||
+Character|1997|1|||||
+The Ice Storm|1997|16|||||
+Flubber|1997|178|d|Robin Williams|||
+Stepmom|1998|160||Julia Roberts|||
+Mercury Rising|1998|93|||||
+Gods and Monsters|1998|6|||||
+Urban Legend|1998|72|x||||
+One True Thing|1998|27||Meryl Streep|||
+The Haunting|1999|180|x||||
+True Crime|1999|17|||||
+Wonder Boys|2000|33|||||
+The Man Who Cried|2000|2|||||
+Finding Forrester|2000|80|||||
+Bring It On|2000|90|||||
+Ghosts of Mars|2001|14|x?||||
+Osmosis Jones|2001|14|a?||||
+The Majestic|2001|37||Jim Carrey|||
+40 Days and 40 Nights|2002|95|||||
+I Spy|2002|60|||||
+Hart's War|2002|33|||||
+The Sweetest Thing|2002|69|||||
+Out of Time|2003|56|||||
+The Lizzie McGuire Movie|2003|56|s d m?||||
+Kinsey|2004|17|||||
+Flight of the Phoenix|2004|34|||||
+Starsky & Hutch|2004|170|s?||||
+Napoleon Dynamite|2004|46|||||
+Alfie|2004|35|||||
+Domino|2005|24|||||
+Son of the Mask|2005|60|s h?||||
+Are We There Yet?|2005|98|||||
+Revolver|2005|7|||||
+Stealth|2005|79|||||
+Bewitched|2005|131|||||
+Firewall|2006|83||Harrison Ford|||
+Notes on a Scandal|2006|51|||||
+RV|2006|88||Robin Williams|||
+The Covenant|2006|38|x||||
+When a Stranger Calls|2006|67|x||||
+In the Name of the King|2007|13|||||
+War|2007|41|||||
+The Brave One|2007|69|||||
+Love in the Time of Cholera|2007|31|||||
+Before the Devil Knows You're Dead|2007|25|||||
+Mr. Magorium's Wonder Emporium|2007|70|||||
+Inkheart|2008|62|||||
+Religulous|2008|14|||Tom Cruise||
+Bangkok Dangerous|2008|42|||||
+The Stoning of Soraya M.|2008|1|||||
+Step Brothers|2008|128|||||
+The Uninvited|2009|43|x||||
+Gamer|2009|42|||||
+Case 39|2009|28|x||||
+Charlie St. Cloud|2010|48|||||
+Leap Year|2010|33|||||
+Piranha 3D|2010|83|s? x?||||
+Hot Tub Time Machine|2010|65|||||
+Cats & Dogs: The Revenge of Kitty Galore|2010|112|s||||Cats & Dogs,The Revenge of Kitty Galore
+Salmon Fishing in the Yemen|2011|35|||||
+Detachment|2011|2|||||
+The Flowers of War|2011|98|||||
+Big Mommas: Like Father, Like Son|2011|83|s||||Big Mommas,Like Father Like Son
+Season of the Witch|2011|92|x?||||
+The Darkest Hour|2011|65|x||||
+The Watch|2012|68|||||
+Searching for Sugar Man|2012|9|m?||||
+CZ12|2012|171|||||
+Rock of Ages|2012|59|m|Tom Cruise|||
+The Words|2012|16|||||
+Snitch|2013|58|||||
+I, Frankenstein|2014|77|||||
+The November Man|2014|35|||||
+Pawn Sacrifice|2014|6|||||
+Legend|2015|43|||||
+Me and Earl and the Dying Girl|2015|9|||||
+Nerve|2016|85|||||
+The Edge of Seventeen|2016|19|||||
+Patriots Day|2016|52|||||
+The Babysitter|2017|0|x?||||
+Mudbound|2017|0|||||
+Daddy's Home 2|2017|181|s||||
+The House That Jack Built|2018|6|x||||
+Widows|2018|76|||||
+The 15:17 to Paris|2018|57|||||
+Slender Man|2018|52|x||||
+If Beale Street Could Talk|2018|21|||||
+Boy Erased|2018|12|||||
+A Rainy Day in New York|2019|24|||||
+Scary Stories to Tell in the Dark|2019|104|x||||
+A Beautiful Day in the Neighborhood|2019|68||Tom Hanks|||
+Sound of Metal|2019|1|||||
+Richard Jewell|2019|45|||||
+Emma|2020|29|||||
+The Midnight Sky|2020|3|||||
+Clifford the Big Red Dog|2021|118|a?||||
+Judas and the Black Messiah|2021|8|||||
+Spencer|2021|25|||||
+Barbarian|2022|46|d? x||||
+Marry Me|2022|56|m?||||
+Halloween Ends|2022|105|s x||||
+Operation Fortune: Ruse de Guerre|2023|49|||||Operation Fortune,Ruse de Guerre
+The Lost City|2022|193||Sandra Bullock,Brad Pitt|||
+65|2023|61|||||
+Expend4bles|2023|51|s||||
+Knock at the Cabin|2023|55|x?||||
+May December|2023|5|||||
+Air|2023|90|||||
+The Pope's Exorcist|2023|77|x||||
+Twisters|2024|372|s||||
+The Apprentice|2024|17|||||
+Clayface|2026|138|h? x||||
+The Bells of St. Mary's|1945|21|s||||
+The Curse of Frankenstein|1957|8|x||||
+The Vikings|1958|15|||||
+Becket|1964|9|||||
+The Fortune Cookie|1966|7|||||
+Arabesque|1966|5|||||
+The Thomas Crown Affair|1968|14|||||
+The Andromeda Strain|1971|12|||||
+Play Misty for Me|1971|11|||||
+McCabe & Mrs. Miller|1971|8|||||
+Death Race 2000|1975|14|||||
+The Passenger|1975|1|||||
+Smokey and the Bandit|1977|300|||||
+Fame|1980|42|m?||||
+The Outsiders|1983|26||Tom Cruise|||
+Supergirl|1984|14|s? h||||
+Starman|1984|29|||||
+Critters|1986|13|x?||||
+Psycho III|1986|14|s x||||
+Innerspace|1987|95|||||
+Killer Klowns from Outer Space|1988|44|x?||||
+Evil Angels|1988|7||Meryl Streep|||
+We're No Angels|1989|10|||||
+Pet Sematary|1989|58|x?||||
+Road House|1989|62|||||
+Jacob's Ladder|1990|26|x||||
+Arachnophobia|1990|53|x?||||
+Hard to Kill|1990|75|||||
+Presumed Innocent|1990|221||Harrison Ford|||
+Reality Bites|1994|41|||||
+Disclosure|1994|214|||||
+Mallrats|1995|2|s?||||
+Last Man Standing|1996|47|||||
+Lost in Space|1998|136|||||
+Psycho|1998|37|x||||
+The Thirteenth Floor|1999|18|||||
+Mohabbatein|2000|13|m||||
+Rabbit-Proof Fence|2002|16|||||
+Spy Kids 2: The Island of Lost Dreams|2002|119|s||||Spy Kids 2,The Island of Lost Dreams
+House of 1000 Corpses|2003|17|x?||||
+Coffee and Cigarettes|2003|8|||||
+Basic|2003|43||Samuel L. Jackson|||
+Timeline|2003|44|||||
+Hidalgo|2004|108|d?||||
+Vera Drake|2004|13|||||
+Super Size Me|2004|22|||||
+Garden State|2004|36|||||
+Mindhunters|2004|21|x?||||
+Seed of Chucky|2004|25|s x?||||
+Angel-A|2005|10|||||
+The Marine|2006|22|||||
+Paprika|2006|2|a||||
+Battle for Terra|2007|6|a||||
+Grindhouse|2007|25|x?||||
+Underdog|2007|65|h d||||
+New York, I Love You|2008|10|||||
+Eden Lake|2008|4|x||||
+The Secret of Kells|2009|4|a||||
+The Invention of Lying|2009|33|||||
+The Boat That Rocked|2009|36|||||
+Uncle Boonmee Who Can Recall His Past Lives|2010|1|||||
+The Losers|2010|30|||||
+The Eagle|2011|39|||||
+Don 2|2011|32|s||||
+A Royal Affair|2012|8|||||
+In the House|2012|16|||||
+A Thousand Words|2012|22|||||
+The Cold Light of Day|2012|25|||||
+Serena|2014|5|||||
+The Legend of Hercules|2014|61|||||
+The DUFF|2015|44|||||
+Krampus|2015|62|x?||||
+Swiss Army Man|2016|6|x?||||
+Why Him?|2016|118|||||
+Office Christmas Party|2016|114|||||
+Mirai|2018|30|a||||
+The Commuter|2018|120|||||
+Den of Thieves|2018|80|||||
+Mary Queen of Scots|2018|48|||||
+The Dead Don't Die|2019|15|x?||||
+Dora and the Lost City of Gold|2019|121|||||
+Angel Has Fallen|2019|147|s||||
+The Hustle|2019|97|||||
+Bloodshot|2020|40|h||||
+X|2022|15|x||||
+Ticket to Paradise|2022|170||Julia Roberts|||
+Godzilla Minus One|2023|117|s? x||||
+Longlegs|2024|128|x||||
+The Good Earth|1937|4|||||
+Boys Town|1938|4|||||
+National Velvet|1944|6|||||
+The Postman Always Rings Twice|1946|5|||||
+The Bishop's Wife|1947|3|||||
+On the Town|1949|4|m||||
+The Man from Laramie|1955|3|||||
+Friendly Persuasion|1956|8|||||
+Gunfight at the O.K. Corral|1957|11|||||
+The Unforgiven|1960|3|||||
+The 300 Spartans|1962|77|||||
+Zulu|1964|8|||||
+The Collector|1965|4|x||||
+Battle of the Bulge|1965|4|||||
+Is Paris Burning?|1966|37|||||
+The Holy Mountain|1973|0|||||
+A Star Is Born|1976|80|m?||||
+Interiors|1978|10|||||
+Tender Mercies|1983|8|||||
+Birdy|1984|1|||||
+Weird Science|1985|39|||||
+St. Elmo's Fire|1985|38|||||
+Prince of Darkness|1987|14|x||||
+Hope and Glory|1987|10|m?||||
+Moonwalker|1988|67|h? m||||
+Police Academy 5: Assignment Miami Beach|1988|54|s||||Police Academy 5,Assignment Miami Beach
+Internal Affairs|1990|48|||||
+Reversal of Fortune|1990|15|||||
+White Hunter Black Heart|1990|2|||||
+White Men Can't Jump|1992|91|||||
+Lorenzo's Oil|1992|7|||||
+Braindead|1992|0|x?||||
+Honey, I Blew Up the Kid|1992|96|s d||||
+Kalifornia|1993|2|x|Brad Pitt|||
+Dragon: The Bruce Lee Story|1993|64|||||Dragon,The Bruce Lee Story
+The Madness of King George|1994|27|||||
+The Jungle Book|1994|70|d||||
+Color of Night|1994|47|x?||||
+The Pagemaster|1994|14|a?||||
+Wyatt Earp|1994|56|||||
+Fair Game|1995|12|||||
+Congo|1995|152|||||
+French Kiss|1995|102|||||
+Courage Under Fire|1996|101|||||
+The Quest|1996|57|||||
+Selena|1997|36|m?||||
+Great Expectations|1998|56|||||
+Who Am I?|1998|19|||||
+Paulie|1998|27|||||
+Blast from the Past|1999|40|||||
+Sweet and Lowdown|1999|4|||||
+Shaft|2000|107|s|Samuel L. Jackson|||
+Quills|2000|18|||||
+Pollock|2000|10|||||
+Save the Last Dance|2001|132|m?||||
+Thirteen Ghosts|2001|68|x||||
+Kiss of the Dragon|2001|64|||||
+Riding in Cars with Boys|2001|36|||||
+The Shipping News|2001|25|||||
+Jason X|2001|17|s x||||
+Life or Something Like It|2002|17|||||
+Whale Rider|2002|41|||||
+Mr. Deeds|2002|171|||||
+Enough|2002|52|||||
+Cabin Fever|2002|31|x?||||
+Lilya 4-ever|2002|1|||||
+The Mothman Prophecies|2002|55|x||||
+Changing Lanes|2002|95||Samuel L. Jackson|||
+The Rules of Attraction|2002|12|||||
+The Medallion|2003|34|||||
+House of Sand and Fog|2003|17|||||
+Harold & Kumar Go to White Castle|2004|24|||||
+The Merchant of Venice|2004|21|||||
+Ella Enchanted|2004|27|||||
+Vanity Fair|2004|19|||||
+Spanglish|2004|55|||||
+Mysterious Skin|2004|2|||||
+In Her Shoes|2005|84|||||
+The Squid and the Whale|2005|11|||||
+Rumor Has It|2005|89|||||
+The Painted Veil|2006|27|||||
+The Wicker Man|2006|39|m? x||||
+Amazing Grace|2006|32|||||
+Bobby|2006|21|||||
+The Guardian|2006|95|d?||||
+Goya's Ghosts|2006|9|||||
+The Grudge 2|2006|71|s x||||
+Accepted|2006|39|||||
+Copying Beethoven|2006|6|m?||||
+The Heartbreak Kid|2007|128|||||
+Premonition|2007|84|x?|Sandra Bullock|||
+No Reservations|2007|93|||||
+Awake|2007|33|||||
+Epic Movie|2007|87|||||
+Hostel: Part II|2007|36|s x||||Hostel,Part II
+The Nanny Diaries|2007|48|||||
+The Love Guru|2008|41|||||
+The Bank Job|2008|66|||||
+Punisher: War Zone|2008|10|s? h?||||Punisher,War Zone
+Doomsday|2008|22|||||
+Harold & Kumar Escape from Guantanamo Bay|2008|43|s||||
+Funny People|2009|71|||||
+I Love You, Man|2009|92|||||
+Paul Blart: Mall Cop|2009|186|||||Paul Blart,Mall Cop
+Astro Boy|2009|42|a h?|Samuel L. Jackson|||
+Marmaduke|2010|90|a?||||
+Step Up 3D|2010|159|s d? m?||||
+Burlesque|2010|90|m||||
+Get Him to the Greek|2010|96|s? m?||||
+What's Your Number?|2011|30|||||
+Your Highness|2011|28|||||
+The Change-Up|2011|76|||||
+That's My Boy|2012|58|||||
+Red Dawn|2012|51|||||
+End of Watch|2012|58|||||
+Kon-Tiki|2012|23|||||
+Getaway|2013|12|||||
+Diana|2013|22|||||
+R.I.P.D.|2013|78|||||
+Before I Go to Sleep|2014|15|||||
+Skiptrace|2016|137|||||
+Colonia|2015|4|||||
+Monster Trucks|2016|64|||||
+Pride and Prejudice and Zombies|2016|16|x?||||
+The Birth of a Nation|2016|17|||||
+How to Be Single|2016|112|||||
+The Space Between Us|2017|16|||||
+Suburbicon|2017|13|||||
+Midnight Sun|2018|27|||||
+The First Purge|2018|137|s? x?||||
+Long Shot|2019|54|||||
+Extremely Wicked, Shockingly Evil and Vile|2019|10|||||
+Yesterday|2019|155|m?||||
+Judy|2019|46|m?||||
+Booksmart|2019|25|||||
+After|2019|70|||||
+The Prom|2020|0|m|Meryl Streep|||
+Beau Is Afraid|2023|12|||||
+Priscilla|2023|33|||||
+Borderlands|2024|33|||||
+IF|2024|190|a?||||
+A Quiet Place: Day One|2024|262|s? x||||A Quiet Place,Day One
+Fly Me to the Moon|2024|42|||||
+Paddington in Peru|2024|211|a? s||||
+Smile 2|2024|138|s m? x||||
+The Bride!|2026|24|x||||
+The Drama|2026|135|||||
+Send Help|2026|94|d? x||||
+The Invite|2026|63|m?||||
+Fjord|2026|4|||||
+Duel in the Sun|1946|20|||||
+The Stranger|1946|3|||||
+Journey to the Center of the Earth|1959|10|||||
+Days of Wine and Roses|1962|8|||||
+Alfie|1966|19|||||
+Cactus Flower|1969|26|||||
+Jeremiah Johnson|1972|45|||||
+The Taking of Pelham One Two Three|1974|19|||||
+The Last Tycoon|1976|2|||||
+The Gauntlet|1977|35|||||
+Stardust Memories|1980|10|||||
+Body Heat|1981|24|||||
+Outland|1981|18|||||
+Evil Under the Sun|1982|6|||||
+Rumble Fish|1983|2|||||
+Children of the Corn|1984|15|x?||||
+The Cotton Club|1984|26|m?||||
+My Beautiful Laundrette|1985|3|||||
+Desperately Seeking Susan|1985|27|||||
+Sid and Nancy|1986|3|m?||||
+Friday the 13th Part VII: The New Blood|1988|19|s x||||Friday the 13th Part VII,The New Blood
+Cyborg|1989|10|||||
+Turner & Hooch|1989|71|d?|Tom Hanks|||
+Teenage Mutant Ninja Turtles II: The Secret of the Ooze|1991|80|s h?||||Teenage Mutant Ninja Turtles II,The Secret of the Ooze
+Highlander II: The Quickening|1991|16|s||||Highlander II,The Quickening
+The Rocketeer|1991|47|h? d||||
+Teenage Mutant Ninja Turtles III|1993|54|s h?||||
+Sliver|1993|124|||||
+Rumble in the Bronx|1995|76|||||
+Chain Reaction|1996|60|||||
+Mortal Kombat Annihilation|1997|51|s||||
+Breakdown|1997|50|||||
+The Saint|1997|169|||||
+Central Station|1998|22|||||
+Lake Placid|1999|57|x?||||
+The General's Daughter|1999|150|||||
+Inspector Gadget|1999|134|h? d||||
+Brother 2|2000|1|s||||
+Rules of Engagement|2000|72||Samuel L. Jackson|||
+Little Nicky|2000|58|||||
+The Cell|2000|104|x||||
+Heartbreakers|2001|58|||||
+The Last Castle|2001|28|||||
+Dr. Dolittle 2|2001|176|s||||
+Sympathy for Mr. Vengeance|2002|2|||||
+Big Fat Liar|2002|53|||||
+Simone|2002|20|||||
+Just Married|2003|102|||||
+Honey|2003|65|m?||||
+Lady Vengeance|2005|24|||||
+Sydney White|2007|14|||||
+Wild Hogs|2007|254|d?||||
+Blindness|2008|20|x||||
+Admiral|2008|39|||||
+Daybreakers|2009|51|x?||||
+12 Rounds|2009|17|||||
+The Girl with the Dragon Tattoo|2009|104|||||
+Coco Before Chanel|2009|51|||||
+30 Minutes or Less|2011|41|||||
+Spy Kids: All the Time in the World|2011|86|s||||Spy Kids,All the Time in the World
+Only God Forgives|2013|11|||||
+What We Do in the Shadows|2014|7|x?||||
+A Walk Among the Tombstones|2014|62|||||
+Unfriended|2014|64|x||||
+Paterson|2016|11|||||
+What Happened to Monday|2017|28|||||
+A Bad Moms Christmas|2017|130|s||||
+Hunter Killer|2018|32|||||
+The Guilty|2018|5|||||
+The Wandering Earth|2019|700|||||
+Dark Waters|2019|23|||||
+Cold Pursuit|2019|76|||||
+Happy Death Day 2U|2019|65|s x?||||
+Bad Luck Banging or Loony Porn|2021|0|||||
+Where the Crawdads Sing|2022|144|||||
+Babygirl|2024|65|||||
+Nuremberg|2025|71|||||
+So Dear to My Heart|1948|4|a? d m||||
+Jailhouse Rock|1957|4|m||||
+Peyton Place|1957|26|||||
+I Want to Live!|1958|4|||||
+BUtterfield 8|1960|10|||||
+Never on Sunday|1960|4|||||
+El Cid|1961|27|||||
+The Nutty Professor|1963|19|||||
+55 Days at Peking|1963|10|||||
+The Cardinal|1963|11|||||
+The Flight of the Phoenix|1965|3|||||
+Major Dundee|1965|2|||||
+Dracula: Prince of Darkness|1966|2|s x||||Prince of Darkness
+Khartoum|1966|3|||||
+Barefoot in the Park|1967|30|||||
+Doctor Dolittle|1967|9|m||||
+In Cold Blood|1967|13|||||
+The Party|1968|3|||||
+Hang 'Em High|1968|11|||||
+Women in Love|1969|4|||||
+Joe Kidd|1972|6|||||
+What's Up, Doc?|1972|66|||||
+The Parallax View|1974|3|||||
+The Turning Point|1977|34|m?||||
+Pumping Iron|1977|50|||||
+Exorcist II: The Heretic|1977|31|s x||||Exorcist II,The Heretic
+Pretty Baby|1978|6|||||
+Brubaker|1980|37|||||
+Firestarter|1984|17|x||||
+Poltergeist II: The Other Side|1986|75|s x||||Poltergeist II,The Other Side
+Hoosiers|1986|29|||||
+No Retreat, No Surrender|1985|5|||||
+Bagdad Cafe|1987|4|||||
+Red Scorpion|1988|4|||||
+A Dry White Season|1989|4|||||
+Music Box|1989|6|||||
+Leatherface: The Texas Chainsaw Massacre III|1990|6|s x||||Leatherface,The Texas Chainsaw Massacre III
+Havana|1990|36|||||
+Alice|1990|7|||||
+Frankie & Johnny|1991|67|||||
+Curly Sue|1991|34|||||
+School Ties|1992|15|||||
+Forever Young|1992|128|||||
+Single White Female|1992|84|||||
+Leprechaun|1993|8|x?||||
+Nell|1994|107|||||
+On Deadly Ground|1994|78|||||
+Police Academy: Mission to Moscow|1994|4|s||||Police Academy,Mission to Moscow
+Sabrina|1995|87||Harrison Ford|||
+To Wong Foo, Thanks for Everything! Julie Newmar|1995|48|||Robin Williams||
+The Fan|1996|42|||||
+Sling Blade|1996|34|||||
+Volcano|1997|123|||||
+Blues Brothers 2000|1998|32|s m?||||
+The Wedding Singer|1998|123|m?||||
+Message in a Bottle|1999|118|||||
+Virus|1999|31|x||||
+Random Hearts|1999|75||Harrison Ford|||
+The Astronaut's Wife|1999|20|x||||
+The End of the Affair|1999|11|||||
+Music of the Heart|1999|15|m?|Meryl Streep|||
+Pushing Tin|1999|8|||||
+Election|1999|17|||||
+Proof of Life|2000|63|||||
+Sexy Beast|2000|10|||||
+The Believer|2001|1|||||
+Bandits|2001|68|||||
+Driven|2001|55|||||
+The Four Feathers|2002|29|||||
+Femme Fatale|2002|17|||||
+Punch-Drunk Love|2002|25|||||
+The Adventures of Pluto Nash|2002|7|||||
+Interstate 60|2002|0|||||
+Under the Tuscan Sun|2003|59|d?||||
+Bulletproof Monk|2003|38|||||
+Daddy Day Care|2003|164|||||
+National Security|2003|55|||||
+Two Brothers|2004|62|||||
+The Forgotten|2004|118|x?||||
+Christmas with the Kranks|2004|97|||||
+Everything Is Illuminated|2005|4|||||
+Water|2005|10|s||||
+Rescue Dawn|2006|7|||||
+Infamous|2006|3||Sandra Bullock|||
+The Omen|2006|120|x||||
+American Pie Presents: Beta House|2007|19|s||||Beta House
+Reign Over Me|2007|22|||||
+The 11th Hour|2007|1|||Leonardo DiCaprio||
+Planet Terror|2007|11|x?||||
+The Hills Have Eyes 2|2007|38|s x||||
+Garfield Gets Real|2007|2|a||||
+Nim's Island|2008|100|||||
+Wild Child|2008|22|||||
+Aliens in the Attic|2009|60|||||
+Couples Retreat|2009|172|||||
+She's Out of My League|2010|50|||||
+Faster|2010|36|||||
+Nanny McPhee and the Big Bang|2010|93|s||||
+Cop Out|2010|56|||||
+Devil|2010|63|x||||
+Coriolanus|2011|2|||||
+Paranormal Activity 4|2012|143|x||||
+Secret of the Wings|2012|67|a s||||
+Texas Chainsaw 3D|2013|47|s x||||
+The Spectacular Now|2013|7|||||
+The Way, Way Back|2013|27|||||
+Into the Storm|2014|162|||||
+Predestination|2014|5|||||
+Pride|2014|19|||||
+The Pirate Fairy|2014|74|a s||||
+Knight of Cups|2015|1|||||
+Hitman: Agent 47|2015|82|s?||||Hitman,Agent 47
+Macbeth|2015|16|||||
+Southpaw|2015|94|||||
+Woman in Gold|2015|62|||||
+Vacation|2015|107|s||||
+Concussion|2015|50||Will Smith|||
+The Man Who Knew Infinity|2015|12|||||
+Free State of Jones|2016|25|||||
+Anthropoid|2016|5|||||
+Sing Street|2016|14|m?||||
+Rough Night|2017|47|||||
+Wonder Wheel|2017|16|||||
+At Eternity's Gate|2018|12|||||
+Searching|2018|76|||||
+Bad Times at the El Royale|2018|32|||||
+Mr. Jones|2019|3|||||
+Crawl|2019|92|x||||
+Good Boys|2019|111|||||
+Fantasy Island|2020|49|s? x||||
+Chaos Walking|2021|27|||||
+The Tomorrow War|2021|19|||||
+Tick, Tick... Boom!|2021|0|m||||
+Flee|2021|2|a||||
+Downton Abbey: A New Era|2022|93|s||||Downton Abbey,A New Era
+Talk to Me|2022|92|x||||
+The Exorcist: Believer|2023|137|s x||||The Exorcist,Believer
+Renfield|2023|27|x?||||
+Monkey Man|2024|35|||||
+No Other Land|2024|4|||||
+The Room Next Door|2024|22|||||
+Karate Kid: Legends|2025|117|s||||Karate Kid,Legends
+The Voice of Hind Rajab|2025|6|||||
+Coyote vs. Acme|2026|126|a? s?||||
+The Sheep Detectives|2026|133|||||
+Scary Movie|2026|232|s x?||||
+I Play Rocky|2026|54|||||
+Resident Evil|2026|427|s? x?||||
+Hatari!|1962|13|||||
+Coogan's Bluff|1968|3|||||
+The Devils|1971|11|x||||
+My Name Is Nobody|1973|11|||||
+Thunderbolt and Lightfoot|1974|25|||||
+The Hills Have Eyes|1977|25|x||||
+Snake in the Eagle's Shadow|1978|3|||||
+Convoy|1978|45|||||
+Coup de Torchon|1981|16|||||
+The Howling|1981|19|x||||
+Creepshow|1982|21|x?||||
+To Live and Die in L.A.|1985|17|m?||||
+Little Shop of Horrors|1986|54|m x?||||
+Little Vera|1988|1|||||
+The Bear|1988|32|||||
+Bill & Ted's Excellent Adventure|1989|40|||||
+The Russia House|1990|23|||||
+Raise the Red Lantern|1991|3|||||
+Armour of God II: Operation Condor|1991|24|s||||Armour of God II,Operation Condor
+Sudden Death|1995|64|||||
+A Walk in the Clouds|1995|91|||||
+Spawn|1997|88|h x?||||
+Soldier|1998|15|||||
+The X-Files|1998|189|s x||||
+Blue Streak|1999|118|||||
+101 Reykjavík|2000|1|||||
+Under Suspicion|2000|1|||||
+High Fidelity|2000|47|d?||||
+The Tigger Movie|2000|96|a s d m||||
+Millennium Actress|2001|0|||||
+Crocodile Dundee in Los Angeles|2001|39|s||||
+The Quiet American|2002|28|||||
+Piglet's Big Movie|2003|63|a s m||||
+Wicker Park|2004|22|||||
+The Weather Man|2005|19|||||
+Brick|2005|4|||||
+Pooh's Heffalump Movie|2005|53|a m||||
+This Is England|2006|8|||||
+Take the Lead|2006|66|m?||||
+Synecdoche, New York|2008|4|||||
+Black Lightning|2009|22|h||||
+Love Happens|2009|36|||||
+State of Play|2009|89|||||
+Submarine|2010|5|||||
+Repo Men|2010|18|||||
+Beastly|2011|43|x||||
+Paranormal Activity 3|2011|207|s? x||||
+Citizenfour|2014|3|||||
+Jersey Boys|2014|68|m||||
+Son of God|2014|71|||||
+By the Sea|2015|3||Brad Pitt|||
+The Gunman|2015|24|||||
+The Brand New Testament|2015|16|||||
+Victor Frankenstein|2015|34|x||||
+Jungle|2017|2|||||
+Burning|2018|8|||||
+Adrift|2018|60|||||
+22 July|2018|4|||||
+I Feel Pretty|2018|98|||||
+Anna|2019|33|||||
+Vivarium|2019|0|x||||
+Ne Zha|2019|743|a||||
+Underwater|2020|41|x?||||
+Wrath of Man|2021|104|||||
+Holy Spider|2022|2|||||
+Dog|2022|85|||||
+The Woman King|2022|98|||||
+Plane|2023|74|||||
+No Other Choice|2025|40|||||
+Dracula|2025|42|x||||
+The Hunchback of Notre Dame|1939|3|||||
+Wilson|1944|3|||||
+Easter Parade|1948|7|m||||
+Little Women|1949|6|||||
+Battleground|1949|6|||||
+Samson and Delilah|1949|26|||||
+The Naked Spur|1953|4|||||
+White Christmas|1954|33|m||||
+Picnic|1955|9|||||
+Moby Dick|1956|5|||||
+The Blob|1958|4|x||||
+Auntie Mame|1958|23|m?||||
+The Horse Soldiers|1959|4|||||
+Solomon and Sheba|1959|12|||||
+Birdman of Alcatraz|1962|3|||||
+The Cincinnati Kid|1965|7|||||
+Seconds|1966|2|x||||
+The Taming of the Shrew|1967|8|||||
+The Odd Couple|1968|44|||||
+Pink Floyd: Live at Pompeii|1972|6|m?||||Pink Floyd,Live at Pompeii
+A Touch of Class|1973|17|m?||||
+Conversation Piece|1974|0|||||
+Shampoo|1975|60|||||
+The Pink Panther Strikes Again|1976|75|s||||
+The Wiz|1978|22|m||||
+10|1979|107|||||
+The Champ|1979|65|||||
+Bronco Billy|1980|24|||||
+9 to 5|1980|104|||||
+Blow Out|1981|14|||||
+Frances|1982|5|||||
+A Midsummer Night's Sex Comedy|1982|9|||||
+Cat People|1942|8|x||||
+Captain Horatio Hornblower|1951|5|||||
+Mister Roberts|1955|21|||||
+Operation Petticoat|1959|9|||||
+Grand Prix|1966|21|||||
+The Shootist|1976|13|||||
+Sorcerer|1977|6|||||
+Invasion of the Body Snatchers|1978|25|x||||
+Phantasm|1979|22|x||||
+Zombi 2|1979|2|s x||||
+Scanners|1981|6|x?||||
+Diva|1981|20|m?||||
+The Transformers: The Movie|1986|11|a s||||The Transformers,The Movie
+The Hitcher|1986|6|x||||
+Hellbound: Hellraiser II|1988|12|s x||||Hellbound,Hellraiser II
+The Cook, the Thief, His Wife & Her Lover|1989|8|||||
+Police Academy 6: City Under Siege|1989|33|s||||Police Academy 6,City Under Siege
+The Adventures of Ford Fairlane|1990|21|m?||||
+What About Bob?|1991|64|d?||||
+Bad Lieutenant|1992|2|||||
+Cool World|1992|14|a?|Brad Pitt|||
+Serial Mom|1994|8|||||
+Muriel's Wedding|1994|16|||||
+The Preacher's Wife|1996|57|d? m?||||
+Bottle Rocket|1996|1|||||
+First Strike|1996|53|s||||
+Air Bud|1997|29|d||||
+Mr. Nice Guy|1997|32|||||
+Fallen|1998|25|x||||
+Universal Soldier: The Return|1999|11|s||||Universal Soldier,The Return
+Van Wilder|2002|38|||||
+In the Cut|2003|24|||||
+Anything Else|2003|14|||||
+Melinda and Melinda|2004|20|||||
+Primer|2004|1|||||
+The Alamo|2004|26|d?||||
+Land of the Dead|2005|47|s x?||||
+Clerks II|2006|27|s||||
+Date Movie|2006|85|||||
+Shortbus|2006|5|||||
+Alatriste|2006|23|||||
+Undisputed II: Last Man Standing|2006|11|s||||Undisputed II,Last Man Standing
+Rogue|2007|5|x?||||
+Winx Club: The Secret of the Lost Kingdom|2007|19|a||||Winx Club,The Secret of the Lost Kingdom
+Cleaner|2007|6||Samuel L. Jackson|||
+The Strangers|2008|82|x||||
+Arthur and the Revenge of Maltazard|2009|78|||||
+The Box|2009|33|x||||
+Animal Kingdom|2010|7|||||
+Apollo 18|2011|26|x||||
+Priest|2011|78|x?||||
+White Tiger|2012|7|||||
+Safe|2012|41|||||
+Tad, The Lost Explorer|2012|61|a||||
+The Green Inferno|2013|13|x?||||
+That Awkward Moment|2014|53|||||
+Mommy|2014|13|||||
+The 33|2015|28|||||
+Barely Lethal|2015|1||Samuel L. Jackson|||
+We Are Your Friends|2015|11|m?||||
+The Wailing|2016|51|x||||
+Underworld: Blood Wars|2016|81|s x?||||Blood Wars
+First Reformed|2017|4|||||
+Roman J. Israel, Esq.|2017|13|||||
+A Dog's Purpose|2017|205|||||
+Attraction|2017|19|||||
+The Darkest Minds|2018|41|||||
+Holmes & Watson|2018|42|||||
+Girl|2018|4|m?||||
+Playmobil: The Movie|2019|16|a m||||Playmobil,The Movie
+The Green Knight|2021|20|||||
+Candyman|2021|77|s x||||
+The Unbearable Weight of Massive Talent|2022|29|||||
+Asterix & Obelix: The Middle Kingdom|2023|46|||||The Middle Kingdom
+Gran Turismo|2023|122|||||
+Black Phone 2|2025|133|s x||||
+The Beast from 20,000 Fathoms|1953|5|x||||
+The Conqueror|1956|9|||||
+The Fly|1958|3|x||||
+Von Ryan's Express|1965|17|||||
+Harper|1966|12|||||
+Point Blank|1967|9|||||
+The Bride Wore Black|1968|10|||||
+The Green Berets|1968|32|||||
+Airport '77|1977|91|s||||
+Dracula|1979|31|x||||
+The Final Countdown|1980|57|||||
+Endless Love|1981|32|||Tom Cruise||
+Airplane II: The Sequel|1982|27|s||||Airplane II,The Sequel
+The Last Unicorn|1982|6|a||||
+Blue Thunder|1983|42|||||
+Body Double|1984|9|x?||||
+Enemy Mine|1985|12|||||
+Brewster's Millions|1985|46|||||
+Spies Like Us|1985|77|||||
+Mona Lisa|1986|6|||||
+Stakeout|1987|66|d?||||
+The Blob|1988|8|x||||
+Scrooged|1988|100|||||
+Uncle Buck|1989|79|||||
+The Rookie|1990|22|||||
+Oscar|1991|24|d?||||
+Red Rock West|1993|2|||||
+Death and the Maiden|1994|8|||||
+Village of the Damned|1995|9|x?||||
+Smoke|1995|38|||||
+Fear|1996|21|||||
+Wishmaster|1997|16|x||||
+Bulworth|1998|29|||||
+Bowfinger|1999|99|||||
+Mystery Men|1999|34|h?||||
+The Taste of Others|2000|24|||||
+Nine Queens|2000|12|||||
+The Crimson Rivers|2000|60|||||
+Bounce|2000|53|||||
+Don't Say a Word|2001|100|||||
+Undisputed|2002|15|||||
+Interstella 5555: The 5tory of the 5ecret 5tar 5ystem|2003|7|a m||||Interstella 5555,The 5tory of the 5ecret 5tar 5ystem
+Zatōichi|2003|34|||||
+Uptown Girls|2003|45|||||
+Wolf Creek|2005|48|x||||
+Bug|2006|8|x||||
+Asterix and the Vikings|2006|22|a||||
+Hollywoodland|2006|17|||||
+Nacho Libre|2006|99|h?||||
+December Boys|2007|1|||||
+Happy-Go-Lucky|2008|19|m?||||
+Fish Tank|2009|6|m?||||
+The Girl Who Kicked the Hornets' Nest|2009|44|s||||
+Skyline|2010|68|||||
+A Monster in Paris|2011|27|a m x?||||
+Pietà|2012|4|||||
+Frances Ha|2012|11|m?||||
+Katy Perry: Part of Me|2012|33|m?||||Katy Perry,Part of Me
+The Zero Theorem|2013|1|||Robin Williams||
+Coherence|2013|0|||||
+Labor Day|2013|20|||||
+Metegol|2013|33|a||||
+The Drop|2014|19|||||
+Regression|2015|18|||||
+The Transporter Refueled|2015|73|s?||||
+Fire at Sea|2016|1|||||
+Grimsby|2016|28|||||
+A Hologram for the King|2016|12||Tom Hanks|||
+Shin Godzilla|2016|83|s? x?||||
+Good Time|2017|4|||||
+Mary and the Witch's Flower|2017|42|a||||
+Loving Pablo|2017|18|||||
+Mandy|2018|2|x?||||
+The Strangers: Prey at Night|2018|32|s x||||The Strangers,Prey at Night
+Dragon Ball Super: Broly|2018|124|a||||Dragon Ball Super
+The Man Who Killed Don Quixote|2018|2|||||
+Serenity|2019|14|||||
+Unhinged|2020|44|||||
+Belle|2021|65|a m?||||
+Major Grom: Plague Doctor|2021|4|h||||Major Grom,Plague Doctor
+Orphan: First Kill|2022|46|s? x||||Orphan,First Kill
+Nickel Boys|2024|3|||||
+Street Fighter|2026|103|||||
+White Zombie|1932|8|x||||
+A Tree Grows in Brooklyn|1945|3|||||
+Sands of Iwo Jima|1949|4|||||
+Summertime|1955|4|||||
+Somebody Up There Likes Me|1956|3|||||
+The Train|1964|7|||||
+Woodstock|1970|50|m?||||
+Airport 1975|1974|103|s||||
+Orca|1977|15|x||||
+The Black Hole|1979|36|d||||
+Krull|1983|17|||||
+The Hunger|1983|12|x||||
+Yentl|1983|69|m||||
+Streets of Fire|1984|8|m?||||
+Moscow on the Hudson|1984|25||Robin Williams|||
+Tightrope|1984|48|||||
+The Return of the Living Dead|1985|14|s x?||||
+Subway|1985|50|||||
+Young Sherlock Holmes|1985|64|||||
+Critters 2: The Main Course|1988|4|s x?||||Critters 2,The Main Course
+Black Rain|1989|134|||||
+The 'Burbs|1989|49||Tom Hanks|||
+Cadillac Man|1990|28||Robin Williams|||
+The Man in the Moon|1991|3|||||
+Return to the Blue Lagoon|1991|3|s||||
+FernGully: The Last Rainforest|1992|33|a m|Robin Williams|||FernGully,The Last Rainforest
+Wayne's World 2|1993|72|s||||
+Grumpy Old Men|1993|80|||||
+Renaissance Man|1994|24|d?||||
+The Shadow|1994|48|h?||||
+Muppet Treasure Island|1996|47|d m||||
+Fierce Creatures|1997|40|||||
+Oscar and Lucinda|1997|5|||||
+Deuce Bigalow: Male Gigolo|1999|93|d?||||Deuce Bigalow,Male Gigolo
+Help! I'm a Fish|2000|6|a m||||
+Nutty Professor II: The Klumps|2000|166|s||||Nutty Professor II,The Klumps
+Hearts in Atlantis|2001|31|x||||
+Monsieur Ibrahim|2003|12|||||
+The Hunted|2003|46|||||
+Nobody Knows|2004|2|||||
+New York Minute|2004|21|||||
+Derailed|2005|58|||||
+The Fall|2006|4|||||
+Tell No One|2006|33|||||
+Man on Wire|2008|5|||||
+Leatherheads|2008|41|||||
+Bad Lieutenant: Port of Call New Orleans|2009|11|||||Bad Lieutenant,Port of Call New Orleans
+A Perfect Getaway|2009|23|||||
+Capitalism: A Love Story|2009|17|||||Capitalism,A Love Story
+The Last Station|2009|21|||||
+I Saw the Devil|2010|13|||||
+Tucker & Dale vs. Evil|2010|5|x?||||
+Take Shelter|2011|5|||||
+Blitz|2011|16|||||
+Sanctum|2011|109|||||
+Universal Soldier: Day of Reckoning|2012|1|s||||Day of Reckoning
+The Angels' Share|2012|13|||||
+Diary of a Wimpy Kid: Dog Days|2012|77|s||||Diary of a Wimpy Kid,Dog Days
+The Railway Man|2013|22|||||
+The Immigrant|2013|6|||||
+Lovelace|2013|2|||||
+Behind the Candelabra|2013|13|||||
+The Way He Looks|2014|1|||||
+Calvary|2014|17|||||
+Tusk|2014|2|x?||||
+Left Behind|2014|27|s?||||
+Vampire Academy|2014|15|x?||||
+Alexander and the Terrible, Horrible, No Good, Very Bad Day|2014|101|d||||
+Heist|2015|4|||||
+From Afar|2015|0|||||
+Far from the Madding Crowd|2015|31|||||
+The Gift|2015|59|||||
+Frantz|2016|6|||||
+Gold|2016|15|||||
+Blair Witch|2016|45|s x||||
+Guardians|2017|15|h||||
+Kung Fu Yoga|2017|258|s||||
+Leave No Trace|2018|8|||||
+Upgrade|2018|17|||||
+Second Act|2018|72|||||
+Les Misérables|2019|55|||||
+Love and Monsters|2020|1|||||
+Honest Thief|2020|33|||||
+The Battle at Lake Changjin|2021|913|||||
+The Mauritanian|2021|8|||||
+Lyle, Lyle, Crocodile|2022|111|m||||
+The Challenge|2023|23|||||
+The First Omen|2024|54|s? d? x||||
+Terrifier 3|2024|98|s x||||
+Destination Moon|1950|5|||||
+Hondo|1953|4|||||
+House on Haunted Hill|1958|3|x||||
+The Parent Trap|1961|25|d m?||||
+The Heart Is a Lonely Hunter|1968|1|||||
+Shalako|1968|1|||||
+Ice Station Zebra|1968|5|||||
+Paint Your Wagon|1969|32|m||||
+We All Loved Each Other So Much|1974|5|||||
+The First Great Train Robbery|1978|13|||||
+The Big Red One|1980|7|||||
+Jesus|1979|4|||||
+Possession|1981|1|x||||
+Thief|1981|12|||||
+Porky's|1981|160|||||
+The Philadelphia Experiment|1984|8|||||
+Return to Oz|1985|11|s d||||
+Clue|1985|15|||||
+The Man with One Red Shoe|1985|9||Tom Hanks|||
+Maximum Overdrive|1986|7|m? x||||
+Youngblood|1986|15|||||
+Allan Quatermain and the Lost City of Gold|1986|4|s||||
+Batteries Not Included|1987|70|||||
+Near Dark|1987|3|x||||
+Appointment with Death|1988|1|||||
+Pumpkinhead|1988|4|x||||
+The Fly II|1989|39|s x||||
+Revenge|1990|27|||||
+Narrow Margin|1990|11|||||
+The People Under the Stairs|1991|31|x?||||
+The Muppet Christmas Carol|1992|34|d m||||
+Sniper|1993|19|||||
+That Thing You Do!|1996|35|m?|Tom Hanks|||
+Happy Together|1997|9|||||
+The Avengers|1998|55|||||
+Species II|1998|19|s x?||||
+Metropolis|2001|4|a||||
+Orange County|2002|43|||||
+Down with Love|2003|40|||||
+Stuck on You|2003|66|||Meryl Streep||
+Secondhand Lions|2003|48|||||
+A Man Apart|2003|44|||||
+Beauty Shop|2005|37|s||||
+Candy|2006|2|||||
+Day Watch|2006|43|s x?||||
+Timecrimes|2007|1|x?||||
+How to Lose Friends & Alienate People|2008|19|||||
+The Spirit|2008|39|h?|Samuel L. Jackson|||
+Triangle|2009|1|x||||
+The Limits of Control|2009|2|||||
+Mother|2009|17|||||
+Trollhunter|2010|4|x||||
+A Turtle's Tale: Sammy's Adventures|2010|71|a||||A Turtle's Tale,Sammy's Adventures
+Weekend|2011|1|||||
+The Hidden Face|2011|6|||||
+Killer Joe|2011|5|||||
+Byzantium|2012|1|x||||
+Hard to Be a God|2013|1|||||
+Like Father, Like Son|2013|31|||||
+The Hundred-Year-Old Man Who Climbed Out of the Window and Disappeared|2013|51|||||
+Free Birds|2013|110|a||||
+Miracle in Cell No. 7|2013|82|||||
+Maggie|2015|2|x||||
+Dragon Ball Z: Resurrection 'F'|2015|62|a||||Dragon Ball Z,Resurrection 'F'
+Our Little Sister|2015|16|||||
+Green Room|2015|4|m? x||||
+Self/less|2015|34|||||
+The Second Best Exotic Marigold Hotel|2015|89|s||||
+Viking|2016|27|||||
+Queen of Katwe|2016|10|d||||
+Pelé: Birth of a Legend|2016|2|||||Pelé,Birth of a Legend
+My Big Fat Greek Wedding 2|2016|92|s||||
+Ouija: Origin of Evil|2016|82|s? x||||Ouija,Origin of Evil
+A Taxi Driver|2017|87|||||
+The Breadwinner|2017|4|a||||
+Wolf Warrior 2|2017|870|s||||
+Everything, Everything|2017|62|||||
+Only the Brave|2017|26|||||
+Salyut 7|2017|17|||||
+The Girl in the Spider's Web|2018|35|s||||
+Border|2018|2|||||
+T-34|2019|37|||||
+War|2019|61|||||
+The Aeronauts|2019|7|||||
+Countdown|2019|48|x||||
+Boss Level|2020|2|||||
+Lamb|2021|4|x||||
+Dear Evan Hansen|2021|19|m||||
+Bodies Bodies Bodies|2022|14|x?||||
+Doraemon: Nobita's Little Star Wars 2021|2022|22|a||||Doraemon,Nobita's Little Star Wars 2021
+KGF: Chapter 2|2022|111|s||||KGF,Chapter 2
+Eden|2024|3|||||
+Shenandoah|1965|17|||||
+Hombre|1967|12|||||
+Bob & Carol & Ted & Alice|1969|32|||||
+Young Winston|1972|2|||||
+The Stepford Wives|1975|4|x?||||
+Midway|1976|100|||||
+High Anxiety|1977|31|||||
+Spider-Man|1977|9|h||||
+Slap Shot|1977|28|||||
+Every Which Way but Loose|1978|104|||||
+The Rose|1979|29|m?||||
+Frankenweenie|1984|11|d x?||||
+Blame It on Rio|1984|19|||||
+A Chinese Ghost Story|1987|4|x||||
+Adventures in Babysitting|1987|34|d?||||
+Maniac Cop|1988|1|x?||||
+Alien Nation|1988|32|||||
+Harley Davidson and the Marlboro Man|1991|7|||||
+Bill & Ted's Bogus Journey|1991|38|s||||
+Of Mice and Men|1992|6|||||
+Toys|1992|23||Robin Williams|||
+Trapped in Paradise|1994|8|||||
+To Live|1994|2|||||
+Angels in the Outfield|1994|50|d||||
+Basquiat|1996|3|||||
+One Eight Seven|1997|6||Samuel L. Jackson|||
+Fathers' Day|1997|36||Robin Williams|||
+Holy Smoke!|1999|4|||||
+Muppets from Space|1999|22|||||
+Yi Yi|2000|2|||||
+The Way of the Gun|2000|13|||||
+Charlotte Gray|2001|5|||||
+Serving Sara|2002|20|||||
+A Tale of Two Sisters|2003|1|x||||
+Cold Creek Manor|2003|29|d? x||||
+Yours, Mine & Ours|2005|73|||||
+Hot Rod|2007|14|||||
+Bronson|2008|3|||||
+Appaloosa|2008|28|||||
+Shutter|2008|48|x||||
+Thirst|2009|14|x||||
+Bright Star|2009|14|||||
+The Girl Who Played with Fire|2009|67|s||||
+Heartbreaker|2010|48|||||
+Attack the Block|2011|6|x?||||
+The Raven|2012|30|||||
+Dragon Ball Z: Battle of Gods|2013|50|a||||Battle of Gods
+Horns|2013|4|x?||||
+Runner Runner|2013|63|||||
+Legend No. 17|2013|29|||||
+A Little Chaos|2014|10|||||
+Muppets Most Wanted|2014|80|s d m||||
+Remember|2015|4|||||
+The Invitation|2015|0|x||||
+Kedi|2016|5|||||
+Lady Macbeth|2016|6|||||
+Love & Friendship|2016|24|||||
+Seoul Station|2016|2|a s? x?||||
+Nine Lives|2016|58|||||
+The Finest Hours|2016|52|d||||
+A Ghost Story|2017|2|m?||||
+The Belko Experiment|2016|11|x?||||
+It Comes at Night|2017|20|x||||
+CHiPs|2017|27|||||
+The Son of Bigfoot|2017|47|a||||
+The Art of Racing in the Rain|2019|34|||||
+The King of Staten Island|2020|2|||||
+Riders of Justice|2020|7|||||
+Decision to Leave|2022|22|||||
+Crimes of the Future|2022|5|x||||
+Pearl|2022|10|s? x||||
+Memory|2022|14|||||
+One Piece Film: Red|2022|246|m?||||One Piece Film
+Ladybug & Cat Noir: The Movie|2023|40|a h m||||Ladybug & Cat Noir,The Movie
+Crime 101|2026|73|||||
+Ramayana|2026|210|||||
+The Brothers Karamazov|1958|5|||||
+Bonjour Tristesse|1958|13|||||
+Hell in the Pacific|1968|3|||||
+Vanishing Point|1971|12|||||
+Big Jake|1971|8|||||
+Silver Streak|1976|51|||||
+Blue Collar|1978|6|||||
+F.I.S.T.|1978|28|||||
+Coma|1978|50|x||||
+The Concorde... Airport '79|1979|65|s||||
+Game of Death II|1980|0|s||||
+Alligator|1980|6|x||||
+My Dinner with Andre|1981|5|||||
+Fire and Ice|1983|1|a||||
+Silent Night, Deadly Night|1984|2|x||||
+Once Bitten|1985|10|x?|Jim Carrey|||
+The Emerald Forest|1985|24|||||
+At Close Range|1986|2|||||
+The Clan of the Cave Bear|1986|2|||||
+Without a Clue|1988|8|||||
+Vampire's Kiss|1988|1|||||
+Say Anything...|1989|22|||||
+I Come in Peace|1990|4|||||
+Romper Stomper|1992|3|||||
+3 Ninjas|1992|29|d?||||
+Eat Drink Man Woman|1994|24|||||
+Exotica|1994|4|||||
+Fallen Angels|1995|8|||||
+Murder in the First|1995|30|||||
+Screamers|1995|6|x||||
+Mighty Morphin Power Rangers: The Movie|1995|66|h?||||Mighty Morphin Power Rangers,The Movie
+All Dogs Go to Heaven 2|1996|9|a s m||||
+The Visitors II: The Corridors of Time|1998|66|s||||The Visitors II,The Corridors of Time
+Venus Beauty Institute|1999|7|||||
+Freddy Got Fingered|2001|14|||||
+Rollerball|2002|26|||||
+Taxi|2004|71|||||
+The Proposition|2005|5|||||
+Tom-Yum-Goong|2005|27|||||
+The Shaggy Dog|2006|87|d||||
+Jackass Number Two|2006|85|||||
+Evangelion: 1.0 You Are (Not) Alone|2007|20|s?||||Evangelion,1.0 You Are (Not) Alone
+Death Defying Acts|2007|8|||||
+Waitress|2007|22|||||
+A Cat in Paris|2010|3|a||||
+Animals United|2010|2|a||||
+Monsters|2010|4|x||||
+The Last Exorcism|2010|70|x||||
+Little Big Soldier|2010|30|||||
+Gambit|2012|14|||||
+To the Wonder|2012|3|||||
+Red Lights|2012|14|x?||||
+The Congress|2013|0|a?||||
+Free Fall|2013|1|||||
+This Is Where I Leave You|2014|41|||||
+Men, Women & Children|2014|2|||||
+The Best of Me|2014|41|||||
+The Assassin|2015|12|||||
+Paul Blart: Mall Cop 2|2015|107|s||||Mall Cop 2
+I Am Not Your Negro|2016|10|||Samuel L. Jackson||
+Colossal|2016|4|||||
+Batman: The Killing Joke|2016|4|a h||||The Killing Joke
+Panfilov's 28 Men|2016|6|||||
+Leatherface|2017|2|s? x||||
+Revenge|2017|1|x?||||
+Hostiles|2017|37|||||
+High Life|2018|3|x||||
+Overlord|2018|42|x?||||
+They Shall Not Grow Old|2018|22|||||
+Earwig and the Witch|2020|1|a||||
+Pig|2021|5|||||
+Official Competition|2021|5|||||
+Three Thousand Years of Longing|2022|20|||||
+The Teachers' Lounge|2023|5|||||
+Presence|2024|11|x?||||
+Together|2025|35|x?||||
+Teenage Sex and Death at Camp Miasma|2026|9|x?||||
+Iron Lung|2026|51|x||||
+The Knack ...and How to Get It|1965|2|||||
+State of Siege|1972|8|||||
+The Heartbreak Kid|1972|6|||||
+The Yakuza|1974|2|||||
+New Fist of Fury|1976|0|s||||
+Meteor|1979|8|||||
+Breaker Morant|1980|5|||||
+Buddy Buddy|1981|7|||||
+True Confessions|1981|13|||||
+White Dog|1982|0|x||||
+The Beastmaster|1982|14|||||
+The Keep|1983|4|x||||
+Runaway|1984|7|||||
+Sheena|1984|6|h?||||
+Mishima: A Life in Four Chapters|1985|1|d?||||Mishima,A Life in Four Chapters
+Earth Girls Are Easy|1988|4|m|Jim Carrey|||
+Tucker: The Man and His Dream|1988|20|d?||||Tucker,The Man and His Dream
+Shirley Valentine|1989|38|||||
+Ju Dou|1990|2|||||
+Memphis Belle|1990|27|||||
+Dragon Ball Z: Broly – The Legendary Super Saiyan|1993|22|a||||Broly – The Legendary Super Saiyan
+Darr|1993|3|||||
+Double Dragon|1994|4|||||
+The Scarlet Letter|1995|35|||||
+The Substitute|1996|15|||||
+Buena Vista Social Club|1999|23|m?||||
+Vampire Hunter D: Bloodlust|2000|0|x?||||Vampire Hunter D,Bloodlust
+Chopper|2000|7|||||
+Happening|2021|2|||||
+Kung Pow! Enter the Fist|2002|17|||||
+The Importance of Being Earnest|2002|17|||||
+The Guru|2002|24|||||
+The Crime of Padre Amaro|2002|27|||||
+Barbershop|2002|77|||||
+Alex & Emma|2003|15|||||
+Birth|2004|24|||||
+Grizzly Man|2005|4|||||
+Peaceful Warrior|2006|4|||||
+Fur|2006|2|||||
+Loving Annabelle|2006|4|||||
+Death Note|2006|31|x||||
+Pulse|2006|30|x||||
+Teeth|2007|2|x?||||
+Angus, Thongs and Perfect Snogging|2008|15|||||
+Batman: Gotham Knight|2008|8|a s? h||||Gotham Knight
+Hannah Montana & Miley Cyrus: Best of Both Worlds Concert|2008|71|d||||Hannah Montana & Miley Cyrus,Best of Both Worlds Concert
+Evangelion: 2.0 You Can (Not) Advance|2009|44|||||2.0 You Can (Not) Advance
+Senna|2010|11|||||
+Black Bread|2010|4|||||
+Furry Vengeance|2010|39|||||
+Shaolin|2011|33|||||
+The Devil's Double|2011|5|||||
+Headhunters|2011|16|||||
+Rec 3: Genesis|2012|10|s x||||Rec 3,Genesis
+Into the White|2012|1|||||
+Legends of Oz: Dorothy's Return|2013|22|a m||||Legends of Oz,Dorothy's Return
+Force Majeure|2014|4|||||
+While We're Young|2014|18|||||
+The Voices|2014|2|x?||||
+Viy|2014|39|x||||
+Afterimage|2016|1|||||
+A Street Cat Named Bob|2016|18|||||
+Collide|2016|7|||||
+In This Corner of the World|2016|24|||||
+Keeping Up with the Joneses|2016|30|||||
+Flight Crew|2016|29|||||
+Surf's Up 2: WaveMania|2017|1|a s||||Surf's Up 2,WaveMania
+Kursk|2018|7|||||
+The Golden Glove|2019|1|x||||
+The Truth|2019|5|||||
+My Little Pony: A New Generation|2021|4|a||||A New Generation
+Evangelion: 3.0+1.0 Thrice Upon a Time|2021|96|a s||||3.0+1.0 Thrice Upon a Time
+Operation Mincemeat|2021|16|||||
+The Vault|2021|9|||||
+Blacklight|2022|16|||||
+All the Beauty and the Bloodshed|2022|2|||||
+Dragon Ball Super: Super Hero|2022|102|a h?||||Super Hero
+Arco|2025|5|a||||
+Colony|2026|57|x?||||
+Come to the Stable|1949|3|||||
+Too Late the Hero|1970|2|||||
+The Tamarind Seed|1974|8|||||
+The Last Wave|1977|1|||||
+The Dogs of War|1980|5|||||
+The Final Conflict|1981|20|s x||||
+Explorers|1985|10|||||
+House|1985|22|x?||||
+Mystery Train|1989|2|||||
+Shocker|1989|17|x||||
+Dad|1989|27|||||
+The Hairdresser's Husband|1990|3|||||
+Dragon Ball Z: The World's Strongest|1990|18|a||||The World's Strongest
+The Hitman|1991|5|||||
+Fortress|1992|56|||||
+Sleepwalkers|1992|30|x||||
+Searching for Bobby Fischer|1993|7|||||
+Swingers|1996|5|||||
+Tin Cup|1996|76|||||
+Gummo|1997|0|||||
+Wrongfully Accused|1998|10|||||
+Godzilla 2000|1999|28|s||||
+Hedwig and the Angry Inch|2001|4|m||||
+The Twilight Samurai|2002|10|||||
+FeardotCom|2002|19|x||||
+Noi the Albino|2003|1|||||
+Tideland|2005|1|||||
+A Bittersweet Life|2005|10|||||
+Russian Dolls|2005|24|s||||
+Priceless|2006|28|||||
+The Secret of the Grain|2007|15|||||
+Walk Hard: The Dewey Cox Story|2007|21|m?||||Walk Hard,The Dewey Cox Story
+The Chaser|2008|36|x||||
+Superman/Batman: Public Enemies|2009|8|a h||||Superman/Batman,Public Enemies
+The Founding of a Republic|2009|62|||||
+Exit Through the Gift Shop|2010|5|||Brad Pitt||
+The Disappearance of Haruhi Suzumiya|2010|8|||||
+The Edge|2010|5|||||
+Aftershock|2010|108|||||
+Yolki|2010|25|||||
+Red State|2011|2|x?||||
+A Simple Life|2011|6|||||
+Elena|2011|2|||||
+Footloose|2011|64|m?||||
+Evangelion: 3.0 You Can (Not) Redo|2012|67|||||3.0 You Can (Not) Redo
+Joe|2013|2|||||
+New World|2013|32|||||
+In Order of Disappearance|2014|1|||||
+Frank|2014|2|m?||||
+'71|2014|3|||||
+Wish I Was Here|2014|7|||||
+The Signal|2014|2|||||
+Z for Zachariah|2015|0|||||
+Desierto|2015|5|||||
+The Wave|2015|13|||||
+Zama|2017|0|||||
+Free Fire|2016|4|||||
+The Girl with All the Gifts|2016|4|x?||||
+The Mermaid|2016|554|||||
+Marrowbone|2017|12|x||||
+The Young Karl Marx|2017|5|||||
+Bad Genius|2017|45|||||
+I Want to Eat Your Pancreas|2018|6|a||||
+Taxi 5|2018|39|s||||
+Case Closed: Zero the Enforcer|2018|108|a||||Case Closed,Zero the Enforcer
+Maquia: When the Promised Flower Blooms|2018|4|||||Maquia,When the Promised Flower Blooms
+Colette|2018|16|||||
+Zeroville|2019|0|||||
+The Lodge|2019|3|x||||
+Come Away|2020|2|||||
+The Forgotten Battle|2020|6|||||
+Broker|2022|19|||||
+The Quiet Girl|2022|7|||||
+Buddy|2026|27|x?||||
+Citizen Vigilante|2026|67|||||
+Thirty Seconds Over Tokyo|1944|6|||||
+Objective, Burma!|1945|4|||||
+Elephant Walk|1954|3|||||
+The Comedians|1967|5|||||
+The Valachi Papers|1972|17|||||
+Behind the Green Door|1972|50|||||
+The Swarm|1978|8|x?||||
+Hopscotch|1980|13|||||
+Happy Birthday to Me|1981|11|x||||
+To Kill a Cop|1981|18|||||
+Dead Men Don't Wear Plaid|1982|18|||||
+Deathtrap|1982|19|||||
+Le Dernier Combat|1983|2|||||
+Brainstorm|1983|10|||||
+The Last Starfighter|1984|29|||||
+The Bride|1985|4|x||||
+Lifeforce|1985|12|x||||
+From Beyond|1986|1|x||||
+Night of the Creeps|1986|1|x?||||
+Extreme Prejudice|1987|11|||||
+Powaqqatsi|1988|1|s||||
+Class of 1999|1990|2|x||||
+The Return of Swamp Thing|1989|6|s h x||||
+Until the End of the World|1991|1|||||
+Dragon Ball Z: Lord Slug|1991|16|a||||Lord Slug
+Sonatine|1993|0|||||
+Dragon Ball Z: Fusion Reborn|1995|24|a||||Fusion Reborn
+The Doom Generation|1995|0|||||
+Steel|1997|2|h||||
+Paradise Road|1997|4|||||
+Fools Rush In|1997|42|||||
+Can't Hardly Wait|1998|26|||||
+Wet Hot American Summer|2001|1|||||
+Mad Love|2001|9|||||
+Dolls|2002|5|||||
+24 Hour Party People|2002|3|m?||||
+Full Frontal|2002|3||Julia Roberts|Brad Pitt||
+The Twins Effect|2003|28|x?||||
+Bon Voyage|2003|15|||||
+Tupac: Resurrection|2003|8|||||Tupac,Resurrection
+Dead End|2003|75|x||||
+Initial D|2005|11|||||
+MirrorMask|2005|1|||||
+The Turkish Gambit|2005|18|||||
+The Promise|2005|31|||||
+Love Wrecked|2005|4|m?||||
+The Ten|2007|1|||||
+Big Stan|2007|9|||||
+Superman: Doomsday|2007|9|a h||||Superman,Doomsday
+Repo! The Genetic Opera|2008|0|m x||||
+Harry Brown|2009|10|||||
+Unthinkable|2010|6||Samuel L. Jackson|||
+Space Battleship Yamato|2010|50|||||
+Another Year|2010|20|||||
+Shark Night|2011|41|x||||
+Courageous|2011|36|||||
+Little Brother, Big Trouble: A Christmas Adventure|2012|24|a s||||Little Brother Big Trouble,A Christmas Adventure
+The F Word|2013|10|||||
+Witching & Bitching|2013|8|x?||||
+The Rover|2014|3|||||
+A Girl Walks Home Alone at Night|2014|1|x||||
+The Admiral: Roaring Currents|2014|138|||||The Admiral,Roaring Currents
+Kill Your Friends|2015|1|m?||||
+Mistress America|2015|3|||||
+Momentum|2015|1|||||
+The Clan|2015|14|||||
+The Throne|2015|46|||||
+Things to Come|2016|6|||||
+Popstar: Never Stop Never Stopping|2016|10|m?||||Popstar,Never Stop Never Stopping
+The Book of Henry|2017|5|||||
+See You up There|2017|16|||||
+Snatched|2017|61|||||
+C'est la vie!|2017|30|||||
+Birds of Passage|2018|2|||||
+Zoe|2018|0|||||
+Gnome Alone|2017|11|a m||||
+Operation Red Sea|2018|579|||||
+First Cow|2019|1|||||
+Guns Akimbo|2019|1|||||
+Color Out of Space|2019|1|x||||
+3 from Hell|2019|2|s x||||
+Trouble|2019|14|a||||
+One Piece: Stampede|2019|95|||||One Piece,Stampede
+Alcarràs|2022|3|||||
+Mrs. Harris Goes to Paris|2022|31|||||
+Empire of Light|2022|11|||||
+The Old Oak|2023|8|||||
+How to Have Sex|2023|1|||||
+Late Night with the Devil|2023|17|x||||
+Bitter Christmas|2026|7|||||
+Wake in Fright|1971|0|||||
+The Drowning Pool|1975|3|s||||
+Black Sunday|1977|16|||||
+Saturn 3|1980|9|x||||
+Used Cars|1980|12|||||
+Prince of the City|1981|8|||||
+10 to Midnight|1983|7|x?||||
+Better Off Dead|1985|10|||||
+Into the Night|1985|8|||||
+The Bedroom Window|1987|13|||||
+Suspect|1987|19|||||
+Dragon Ball: Mystical Adventure|1988|22|a||||Dragon Ball,Mystical Adventure
+Short Circuit 2|1988|22|s||||
+Repossessed|1990|1|x?||||
+Quigley Down Under|1990|21|||||
+Graveyard Shift|1990|12|x||||
+Flirting|1991|4|s||||
+Deep Cover|1992|17|||||
+Passion Fish|1992|4|||||
+Dragon Ball Z: Bojack Unbound|1993|20|a||||Bojack Unbound
+Mixed Nuts|1994|7|||||
+Dragon Ball Z: Broly – Second Coming|1994|24|a||||Broly – Second Coming
+Irma Vep|1996|0|||||
+The Associate|1996|13|||||
+The Ignorant Fairies|2001|6|||||
+Spun|2002|1|||||
+The Best of Youth|2003|3|||||
+Time of the Wolf|2003|0|||||
+Head of State|2003|39|||||
+A Home at the End of the World|2004|2|||||
+The Upside of Anger|2005|28|||||
+Little Fish|2005|3|||||
+Azur & Asmar: The Princes' Quest|2006|12|a||||Azur & Asmar,The Princes' Quest
+The Last Mimzy|2007|28|||||
+Youth Without Youth|2007|3|||||
+Sukiyaki Western Django|2007|3|||||
+The Irony of Fate 2|2007|56|s||||
+Revanche|2008|0|||||
+The Brothers Bloom|2008|6|||||
+Space Chimps|2008|65|a||||
+Tetro|2009|3|||||
+Extraordinary Measures|2010|15||Harrison Ford|||
+Batman: Year One|2011|2|h||||Year One
+The Guard|2011|21|||||
+Rurouni Kenshin|2012|37|||||
+Romeo & Juliet|2013|3|||||
+Filth|2013|9|||||
+The German Doctor|2013|3|||||
+Metro|2013|12|||||
+Black Sea|2014|2|||||
+United Passions|2014|0|||||
+American Heist|2014|2|||||
+Sunstroke|2014|2|||||
+Miles Ahead|2015|5|m?||||
+The 9th Life of Louis Drax|2016|1|x?||||
+Hot Tub Time Machine 2|2015|13|s||||
+The Last Face|2016|1|||||
+The Innocents|2016|7|||||
+A Family Man|2016|2|||||
+Two Is a Family|2016|33|||||
+One Piece Film: Gold|2016|71|||||
+Chocolat|2016|15|||||
+Earthquake|2016|4|||||
+Tom of Finland|2017|2|||||
+The Wall|2017|4|||||
+The Vanishing|2018|1|||||
+Day of the Dead: Bloodline|2017|0|x?||||Day of the Dead,Bloodline
+Miracle in Cell No. 7|2019|17|||||
+The Wolf's Call|2019|24|||||
+Better Days|2019|232|||||
+Sputnik|2020|0|x||||
+After Yang|2021|1|||||
+Case Closed: The Scarlet Bullet|2021|102|a||||The Scarlet Bullet
+Joyland|2022|1|||||
+Marlowe|2022|6|||||
+Arcadian|2024|1|x?||||
+Her Private Hell|2026|1|||||
 `.trim().split('\n').map((line, rank) => {
   const [title, year, gross, facts, cast, small, by, also] = line.split('|'), list = s => s ? s.split(',') : [];
   return { rank, title, year: +year, gross: +gross, flags: facts.split(' '), cast: list(cast), small: list(small), by: list(by), also: list(also) };
