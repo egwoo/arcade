@@ -338,18 +338,16 @@ function finish() {
       label.prepend(stamp);
     }
     row.append(label);
+    list.append(row);
+    if (a.unanswered) continue;
     const tag = document.createElement('b');
-    if (a.unanswered) {
-      row.className = 'last-card';
-      tag.textContent = 'Last card';
-    } else if (a.correct) {
+    if (a.correct) {
       tag.textContent = (a.power ? bonusName(a.source,a.power)+' ' : '')+'+'+a.points;
     } else {
       tag.textContent = 'Pass';
       tag.className = 'skip';
     }
     row.append(tag);
-    list.append(row);
   }
   show('results');
   list.scrollTop = 0;

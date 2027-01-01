@@ -1,4 +1,4 @@
-const cacheName = 'star-hop-v4';
+const cacheName = 'star-hop-v5';
 const assets = ['./','index.html','style.css','rules.js','game.js','icon.png','icon.svg','art.svg',
   'postcards.js','manifest.webmanifest',...['titan','fredoka','lilita'].map(f=>'../panic-picnic/fonts/'+f+'.woff2')];
 self.addEventListener('install',event => event.waitUntil(
@@ -13,7 +13,7 @@ self.addEventListener('activate', event => event.waitUntil((async()=>{
   // Earlier releases serve the old menu even for a new query string.
   // Refresh only windows that explicitly opened the trip upgrade link.
   if (keys.some(key => key.startsWith('star-hop-') && key !== cacheName)) {
-    const upgrade = new URL('./?trip=4',self.location).href;
+    const upgrade = new URL('./?trip=5',self.location).href;
     for (const client of await self.clients.matchAll({type:'window'})) {
       // Navigation can depend on this activation finishing.
       if (client.url === upgrade) client.navigate(self.registration.scope).catch(()=>{});

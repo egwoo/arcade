@@ -138,7 +138,7 @@ class Round {
   }
   get recap() {
     if (!this.revealed || !this.word) return this.answers;
-    return [{word:this.word, source:this.source, unanswered:true}, ...this.answers];
+    return [...this.answers, {word:this.word, source:this.source, unanswered:true}];
   }
   tick(ms) {
     const frozen = Math.min(this.freeze, ms);

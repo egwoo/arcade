@@ -124,14 +124,14 @@ test('All Parks keeps the source of each guess for the bonus and recap', () => {
   }
 });
 
-test('a timed-out bonus is shown first with its park and does not count as an answer', () => {
+test('a timed-out bonus is shown last with its park and does not count as an answer', () => {
   const r = new Round('parks',45);
   r.answer(true);
   const {word,source} = r;
   assert.ok(r.power);
   r.revealed = true;
   r.tick(45000);
-  assert.deepEqual(r.recap,[{word,source,unanswered:true},r.answers[0]]);
+  assert.deepEqual(r.recap,[r.answers[0],{word,source,unanswered:true}]);
   assert.equal(r.score,1);
   assert.equal(r.answers.length,1);
   assert.equal(r.recap.length,2);
